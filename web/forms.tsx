@@ -4,7 +4,11 @@ import { domainNames, type Resource, type Match } from '../src/types'
 import { api, Dialog, kinds, labels, short, status, Badge, KindIcon, Criteria } from './lib'
 export type Draft = Partial<Resource>
 const builtins: readonly string[] = domainNames
-function splitEntries(raw: string, delimiter: RegExp) {
+function editedEntries(raw: string, original: string[] = [], multiline = false) {
+  // Packs can contain commas in one tag or line breaks within one check.
+  // Only parse separators after an edit to that particular input.
+  if (raw === original.join(multiline ? '\n' : '，')) return original
+  const delimiter = multiline ? /\r?\n/ : /[,，、\n]/
   return [
     ...new Set(
       raw
@@ -62,10 +66,10 @@ export function Editor({
     ...initial,
   })
   const [tags, setTags] = useState(r.tags?.join('，') || '')
-  const [selected, select] = useState((initial.domains ?? []).filter((d) => builtins.includes(d)))
-  const [custom, setCustom] = useState(
-    (initial.domains ?? []).filter((d) => !builtins.includes(d)).join('，'),
-  )
+  const initialDomains = initial.domains ?? []
+  const aliases = initialDomains.filter((d) => !builtins.includes(d))
+  const [selected, select] = useState(initialDomains.filter((d) => builtins.includes(d)))
+  const [custom, setCustom] = useState(aliases.join('，'))
   const [criteria, setCriteria] = useState(initial.checks?.join('\n') || '')
   const picker = useRef<HTMLFieldSetElement>(null)
   const date = useRef<HTMLInputElement>(null)
@@ -79,8 +83,10 @@ export function Editor({
     picker.current?.querySelector('button')?.focus()
     picker.current?.scrollIntoView({ block: 'center' })
   }, [focusDomains, focusDate])
-  const domains = [...new Set([...selected, ...splitEntries(custom, /[,，、\n]/)])]
-  const checks = splitEntries(criteria, /\r?\n/)
+  // The feedback digest includes domain order. Keep existing labels in place.
+  const chosen = new Set([...selected, ...editedEntries(custom, aliases)])
+  const domains = [...new Set([...initialDomains.filter((d) => chosen.has(d)), ...chosen])]
+  const checks = editedEntries(criteria, initial.checks, true)
   const [files, attach] = useState<Record<string, File | undefined>>({})
   const [err, error] = useState(''),
     [busy, setBusy] = useState(false)
@@ -102,7 +108,7 @@ export function Editor({
         expiresOn: r.expiresOn || '',
         domains,
         checks,
-        tags: splitEntries(tags, /[,，、\n]/),
+        tags: editedEntries(tags, initial.tags),
       }
       if (data.tags.length > 20 || data.tags.some((t) => t.length > 48)) {
         return error('检索标签最多 20 项，每项最多 48 个字符。')

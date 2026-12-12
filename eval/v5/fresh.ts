@@ -1,12 +1,21 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { mock } from 'node:test'
+import { parseArgs } from 'node:util'
 import { Library } from '../../src/store.js'
 import { discover } from '../../src/discover.js'
 import { fingerprint } from '../ab/experiment.js'
 import { query, groups, exact } from './metrics.js'
 import { evaluate, report } from './engine.js'
 import { archived } from './archived.js'
+import { regressionFailures } from './regression.js'
 
+const { values } = parseArgs({
+  options: {
+    first: { type: 'boolean' },
+    verify: { type: 'boolean' },
+    strict: { type: 'boolean' },
+  },
+})
 const read = (name: string) => JSON.parse(readFileSync(new URL(name + '.json', import.meta.url), 'utf8'))
 const queries = query.array().length(120).parse(read('fresh'))
 const seen = new Set<string>(
@@ -28,10 +37,10 @@ mock.timers.enable({ apis: ['Date'], now: 1700000000000 })
 const live = evaluate({ Library, discover }, data)
 mock.timers.reset()
 const evidence = { hash: fingerprint(data), live }
-if (process.argv.includes('--first'))
+if (values.first)
   writeFileSync(new URL('validation.json', import.meta.url), JSON.stringify(evidence) + '\n', { flag: 'wx' })
 const record = read('validation')
-if (process.argv.includes('--verify')) {
+if (values.verify) {
   mock.timers.enable({ apis: ['Date'], now: 1700000000000 })
   const checked = await archived('fresh', (engine) => evaluate(engine, data))
   mock.timers.reset()
@@ -57,7 +66,10 @@ console.log(
     2,
   ),
 )
+const failures = values.strict ? regressionFailures('fresh', result) : []
+if (failures.length) console.error('v0.5.0 regression:', failures.join(', '))
 if (
+  failures.length ||
   result.leaks !== 0 ||
   result.retrieval.exact.n < initial.retrieval.exact.n ||
   result.groups.override.exact.n < initial.groups.override.exact.n

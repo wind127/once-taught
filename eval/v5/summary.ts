@@ -55,7 +55,15 @@ export function markdown({ hash, sizes, first: f, result: r, sim, checks }: type
   )
   for (const [c, m] of Object.entries(r.byEdit))
     lines.push('| ' + c + ' | ' + show(f.byEdit[c]) + ' | ' + show(m) + ' |')
-  lines.push('', '## 各领域召回', '', '| 领域 | 首次 | 回归 |', '| --- | ---: | ---: |')
+  lines.push(
+    '',
+    '## 各领域召回',
+    '',
+    '双任务请求中，每个目标领域各计一次，命中其中一个只计入该领域。v0.5.1 修正了旧表将两个领域共同计入每一行的错误。修正后每行分母为 68，合计 1,020。总召回和首次预测不变。',
+    '',
+    '| 领域 | 首次 | 回归 |',
+    '| --- | ---: | ---: |',
+  )
   for (const [d, m] of Object.entries(r.byDomain))
     lines.push('| ' + d + ' | ' + show(f.byDomain[d]) + ' | ' + show(m) + ' |')
   lines.push(
@@ -123,11 +131,11 @@ export function markdown({ hash, sizes, first: f, result: r, sim, checks }: type
     'npm run benchmark',
     'npm run benchmark -- --details',
     'npm run benchmark -- --json',
-    'npm run benchmark -- --verify',
-    'npm run benchmark -- --strict',
+    'npm run benchmark:check',
+    'npm run benchmark:verify',
     '~~~',
     '',
-    '常规命令检查数据一致性、隔离、过期、迁移、两次接触后排序表现及整题命中数相对首轮无下降。严格模式额外要求上表中全部可测目标达标。',
+    '常规命令检查数据一致性、隔离、过期、迁移、两次接触后排序表现及整题命中数相对首轮无下降。严格模式额外检查上表的可测目标，以及 [v0.5.0 回归下限](../eval/v5/regression.ts)。回归下限仅适用于现行实现，检查各组整题命中数、找回的标签数和额外标签数。',
     '',
     '解析后的语料 SHA-256 为 ' + hash + '。',
   )

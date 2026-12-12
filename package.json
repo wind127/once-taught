@@ -1,6 +1,6 @@
 {
   "name": "once-taught",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/wind127/once-taught.git"
@@ -42,6 +42,7 @@
     "pretest": "npm run build",
     "test": "tsx --test --test-concurrency=1 tests/*.test.ts",
     "test:ui": "node tests/browser.mjs",
+    "test:package": "node tests/package.mjs",
     "eval": "tsx eval/run.ts",
     "eval:report": "tsx eval/run.ts --report",
     "eval:check": "tsc -p eval/tsconfig.json",
@@ -49,6 +50,8 @@
     "ab:recheck": "tsx eval/ab/recheck.ts",
     "benchmark": "tsx eval/v5/run.ts",
     "benchmark:fresh": "tsx eval/v5/fresh.ts",
+    "benchmark:check": "tsx eval/v5/run.ts --strict && tsx eval/v5/fresh.ts --strict",
+    "benchmark:verify": "tsx eval/v5/run.ts --strict --verify && tsx eval/v5/fresh.ts --strict --verify",
     "study": "tsx eval/study/run.ts",
     "format": "prettier --write src tests eval/**/*.ts eval/*.ts web/*.tsx web/*.css web/index.html",
     "cli": "node dist/cli.js",

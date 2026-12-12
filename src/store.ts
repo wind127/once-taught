@@ -92,14 +92,9 @@ const digestFor = (r: Resource) =>
       ...(r.expiresOn ? [r.expiresOn] : []),
     ]),
   )
-// Compare inferred labels only when editing. Keep stored v3 digests valid
-// even if the classifier changes between releases.
-function inferredScope(r: Resource) {
-  return tasks([r.title, r.rule, ...r.tags].join(' '))
-    .sort()
-    .join('\0')
-}
 const parse = (row: any): Resource => JSON.parse(row.data)
+// Compare inferred tasks and subjects when editing, keeping older delivery
+// digests valid across changes to the classifier.
 function scopeKey(r: Resource) {
   const scope = resourceScope(r)
   return JSON.stringify([scope.restricted, scope.tasks.sort(), scope.topics.sort()])
@@ -168,8 +163,18 @@ export function methodKey(r: Method) {
 function findMethod(rows: unknown[], o: Method, legacy: boolean) {
   const resources = rows.map(parse).filter((r) => instruction(r.rule) === instruction(o.rule))
   const key = methodKey(o)
-  const exact = resources.find((r) => methodKey(r) === key)
-  if (exact || !legacy || resources.length !== 1) return exact
+  const exact = resources.filter((r) => methodKey(r) === key)
+  // A merge may leave an identical archived copy. Voting can reorder the
+  // rows, but only a live copy in the same scope may take its place.
+  const first = exact.find((r) => r.scope === 'project') ?? exact[0]
+  if (first)
+    return (
+      exact.find(
+        (r) =>
+          r.project === first.project && r.scope === first.scope && r.status === 'active' && !isExpired(r),
+      ) ?? first
+    )
+  if (!legacy || resources.length !== 1) return
   const [r] = resources
   if (r.checks?.length || o.checks?.length || r.avoid !== (o.avoid ?? '')) return
   const inferred = tasks(r.rule)
@@ -474,10 +479,7 @@ export class Library {
         ? { ...old, ...fields, project, status, version: old.version + 1, updatedAt: now() }
         : this.create(fields, project, 'manual', status)
       if (!r.expiresOn) delete r.expiresOn
-      if (
-        old &&
-        (digestFor(old) !== digestFor(r) || (!r.domains?.length && inferredScope(old) !== inferredScope(r)))
-      ) {
+      if (old && (digestFor(old) !== digestFor(r) || scopeKey(old) !== scopeKey(r))) {
         this.db.prepare('DELETE FROM signals WHERE id=?').run(r.id)
         this.db.prepare('DELETE FROM votes WHERE id=?').run(r.id)
         r.confirmations = r.helpful = r.unhelpful = 0

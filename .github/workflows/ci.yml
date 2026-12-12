@@ -13,6 +13,9 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node }}
@@ -23,8 +26,10 @@ jobs:
       - run: npm run eval
       - run: npm run ab
       - run: npm run ab:recheck
-      - run: npm run benchmark -- --strict
-      - run: npm run benchmark:fresh
+      - if: matrix.os == 'ubuntu-latest' && matrix.node == 22
+        run: npm run benchmark:verify
+      - if: matrix.os != 'ubuntu-latest' || matrix.node != 22
+        run: npm run benchmark:check
       - run: npm run study
       - if: matrix.os == 'ubuntu-latest' && matrix.node == 22
         run: python3 -I -B eval/ab/check_code.py
@@ -34,3 +39,45 @@ jobs:
         run: npm run test:ui
         env:
           OT_BROWSER: chrome
+      - if: matrix.os == 'ubuntu-latest' && matrix.node == 22
+        run: npm run test:package -- --stage
+      - if: matrix.os == 'ubuntu-latest' && matrix.node == 22 && github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && !github.event.deleted
+        run: |
+          test "$GITHUB_REF_NAME" = "v$(node -p "require('./package.json').version")"
+          test -f "release-artifacts/once-taught-${GITHUB_REF_NAME#v}.tgz"
+      - if: matrix.os == 'ubuntu-latest' && matrix.node == 22 && github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && !github.event.deleted
+        uses: actions/upload-artifact@v4
+        with:
+          name: verified-package
+          path: |
+            release-artifacts/*.tgz
+            release-artifacts/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 7
+
+  release:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && !github.event.deleted
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-package
+          path: release-artifacts
+      - name: Verify and publish the tested tarball
+        working-directory: release-artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          file="once-taught-${GITHUB_REF_NAME#v}.tgz"
+          sha256sum -c SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" "$file" SHA256SUMS --repo "$GITHUB_REPOSITORY" \
+            --verify-tag --title "OnceTaught $GITHUB_REF_NAME" --notes-from-tag
+          gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json url,tagName,assets

@@ -9,11 +9,65 @@ import { parse as toml } from 'smol-toml'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
 import { CallToolResultSchema } from '@modelcontextprotocol/sdk/types.js'
+import { Library, canonical } from '../src/store.js'
 
 const script = fileURLToPath(new URL('../dist/cli.js', import.meta.url))
 type Host = 'codex' | 'claude'
 type Command = { command: string; args: string[] }
 const text = (file: string) => readFileSync(file, 'utf8')
+
+test('CLI export keeps shared methods but limits examples to the selected workspace', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'ot-export-'))
+  t.after(() => rmSync(dir, { recursive: true, force: true, maxRetries: 3 }))
+  const home = join(dir, 'library')
+  const project = join(dir, 'project A')
+  const other = join(dir, 'project B')
+  mkdirSync(project)
+  mkdirSync(other)
+  const lib = new Library(home)
+  try {
+    for (const [origin, label] of [
+      [canonical(project), 'A'],
+      [canonical(other), 'B'],
+      ['@local', 'Local'],
+    ]) {
+      lib.save(
+        {
+          kind: 'habit',
+          title: label,
+          rule: 'Shared-' + label,
+          scope: 'global',
+          before: 'Before-' + label,
+          after: 'After-' + label,
+        },
+        origin,
+      )
+    }
+    lib.save({ kind: 'habit', title: 'Private', rule: 'Project-only-B' }, canonical(other))
+  } finally {
+    lib.close()
+  }
+  for (const ext of ['md', 'json']) {
+    for (const local of [true, false]) {
+      const path = join(dir, String(local) + '.' + ext)
+      const run = spawnSync(
+        process.execPath,
+        [script, 'export', path, '--home', home, '--examples', ...(local ? [] : ['--workspace', project])],
+        { encoding: 'utf8', windowsHide: true, timeout: 30000 },
+      )
+      assert.equal(run.status, 0, run.stderr)
+      assert.equal(JSON.parse(run.stdout).exported, 3)
+      const result = text(path)
+      assert.doesNotMatch(result, /Project-only-B/)
+      for (const label of ['A', 'B', 'Local']) {
+        assert.ok(result.includes('Shared-' + label))
+        for (const side of ['Before-', 'After-']) {
+          assert.equal(result.includes(side + label), label === (local ? 'Local' : 'A'), side + label)
+        }
+      }
+    }
+  }
+})
 
 test('built CLI transfers guidance both ways via installed hooks and gates live MCP tools by host', async (t) => {
   const dir = mkdtempSync(join(tmpdir(), 'once-taught-cli-'))

@@ -170,6 +170,24 @@ test('HTTP shares methods without private examples by default and stages imports
   assert.equal(restored.project, '@local')
 })
 
+test('including examples in a pack requires one consistent source project', async (t) => {
+  const { post, lib } = await fixture(t)
+  const first = lib.save(resource, project)
+  const second = lib.save({ ...resource, scope: 'global', rule: '共享标题', after: '私有短例' }, '@local')
+  const ids = [first.id, second.id]
+  const without = await post<{ text: string }>('export', { ids })
+  assert.equal(JSON.parse(without.text).resources.length, 2)
+  assert.doesNotMatch(without.text, /改后短例|私有短例/)
+  for (const format of ['md', 'json']) {
+    const args = { format, includeExamples: true, project }
+    await post('export', { ...args, ids }, 400)
+    await post('export', { ...args, ids: [second.id] }, 400)
+    await post('export', { ids, format, includeExamples: true }, 400)
+    const own = await post<{ text: string }>('export', { ...args, ids: [first.id] })
+    assert.match(own.text, /改后短例/)
+  }
+})
+
 test('media uses explicit image copies, restricts references to the project and checks the instance key', async (t) => {
   const { base, key, headers, post } = await fixture(t)
   const png = Buffer.from(

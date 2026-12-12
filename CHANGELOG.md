@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.1 · 2026-12-12
+
+- **Review previously exported packs before sharing.** Earlier CLI exports with `--examples` could include excerpts from other projects' global methods. Re-export to a new filename. The CLI now includes examples only from the named workspace, or from standalone resources if no workspace is specified. The browser requires a single source project for examples.
+- Preserve tags, domain order, multiline checks and ratings when editing an unrelated field. Detect changes to the subject of a method within a domain. Repeated observations after a merge prefer the active copy. Restoring a historical version respects concurrent edits.
+- Correct per-domain recall for paired tasks. Each domain has 68 opportunities. Aggregate scores and frozen predictions are unchanged. CI now checks the published regression floors and replays both historical engines.
+- Added [installation, backup and rollback instructions](docs/install.md) and a clean install test for the prebuilt package. Database schema 4 and pack formats v1 and v2 are unchanged. Stop older processes and update all clients together.
+
 ## 0.5.0 · 2026-12-12
 
 - Compare drafts locally in **改稿提炼**, with `discover FILE.json`, or via the new MCP tool `discover_edits`. Suggestions contain predefined methods and checks. New discoveries require review and remain in their project. Try [an example](examples/edit.json).

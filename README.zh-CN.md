@@ -22,7 +22,16 @@
 
 ## 先试一次
 
-安装 Node.js 22.17 或更高版本。已下载 ZIP 的用户请解压并进入项目根目录，从 `npm ci` 开始。安装依赖时需要访问 npm，演示本身不需要联网或 API Key。
+安装 Node.js 22.17 或更高版本。安装依赖时需要访问 npm，演示本身不需要联网或 API Key。
+
+**直接试用**　从 [GitHub Releases](https://github.com/wind127/once-taught/releases/latest) 下载 `.tgz` 安装包和 `SHA256SUMS`，按[安装及升级指南](docs/install.md)核对文件。在一个空目录中运行下面的命令。将安装包放在该目录即可，无需解压。
+
+~~~sh
+npm install --prefix . --ignore-scripts ./once-taught-0.5.1.tgz
+npx --no-install once-taught serve --demo
+~~~
+
+**从源码运行**　后面的开发和评测命令使用源码目录。已下载源码 ZIP 的用户请解压并进入项目根目录，从 `npm ci` 开始。
 
 ~~~sh
 git clone https://github.com/wind127/once-taught.git
@@ -35,7 +44,7 @@ npm run quickstart
 
 ### 从自己改过的内容开始
 
-打开「改稿提炼」，点「填入示例」和「提炼经验」。例如，初稿只有“整理样册”，定稿多了“负责人”和“截止时间”。系统会建议你以后给会议行动项补齐这两个字段，材料中没有的标为待定。新经验先存入待确认，手动启用后才能在下一次任务中使用。
+打开「改稿提炼」，选择「会议」，点「填入示例」和「提炼经验」。初稿要求补齐调研问卷、汇总反馈，定稿多了“负责人”和“截止日期”。系统会建议你以后给会议行动项补齐这两个字段，材料中没有的标为待定。新经验先存入待确认，手动启用后才能在下一次任务中使用。
 
 可以对照文字、代码、音视频制作说明等短片段。系统通过可观察的改动提出建议，无法仅凭一次选择读懂个人意图。改稿提炼不会将两版原文写入资源库。若宿主能看到两个版本，也可以通过 [MCP](docs/mcp.md) 自动提交脱敏短段。
 
@@ -55,7 +64,9 @@ node dist/cli.js discover examples/edit.json
 
 ## 开始使用
 
-从旧版升级时，先关闭旧进程并备份整个资料目录。v0.5 沿用 v0.4 的数据库结构。更早版本首次启动会升级到结构版本 4 并使旧的工具凭据失效。请核对是否要让助手使用新增的改稿工具，升级后重启助手。
+从旧版升级时，先关闭旧进程并备份整个资料目录。v0.5 沿用 v0.4 的数据库结构，但旧客户端仍可能推荐已过期的经验。请[同时升级所有接入端](docs/install.md)。如果曾用旧版加 `--examples` 导出，请在分享前检查文件中是否夹带其他项目的改稿短例。
+
+下面按源码安装介绍。使用安装包时，将 `npm start` 换为 `npx --no-install once-taught serve`，将 `node dist/cli.js` 换为 `npx --no-install once-taught`。
 
 运行 `npm start`，打开[本地资源库](http://127.0.0.1:4272)。和演示库相互独立。可以手动添加资源，或通过「导入」选择[跨任务资源包](examples/multitask.json)或[写作示例](examples/writing.json)。导入的经验需要确认才会生效。未接入项目时，“独立收藏”里的项目内经验只用于本地整理。需要跨项目使用时请明确改为通用，或移到已连接的项目。
 
@@ -107,7 +118,7 @@ node dist/cli.js disconnect claude --workspace "../studio"
 
 | 想知道什么 | 本地复算 | 结果 |
 | --- | --- | --- |
-| 换一种说法还能找到经验吗 | `npm run benchmark:fresh` | [120 道独立复验](docs/validation.md) |
+| 换一种说法还能找到经验吗 | `npm run benchmark:check` | [120 道独立复验](docs/validation.md) |
 | 改稿能提炼出什么，长期反馈如何影响推荐 | `npm run benchmark` | [1,410 条样本与 180 天模拟](docs/benchmark-v5.md) |
 | 换模型后成品还能提升吗 | `npm run study` | [64 份新成品与两轮盲评](docs/study.md) |
 

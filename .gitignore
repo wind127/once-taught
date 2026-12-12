@@ -8,6 +8,7 @@ ui/
 .trial-*
 .ab-*/
 coverage/
+/release-artifacts/
 .DS_Store
 *.log
 .vite/

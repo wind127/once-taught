@@ -512,6 +512,68 @@ try {
   await editor.waitFor({ state: 'hidden' })
   assert.equal(blank.get(wide.id).status, 'disabled')
   assert.equal(blank.get(tall.id).status, 'active')
+
+  // Imported arrays may contain delimiters and interleave custom and built-in domains.
+  const original = blank.save(
+    {
+      kind: 'workflow',
+      title: '客户周报的检查方法',
+      rule: '先列出客户的问题。',
+      domains: ['客户周报', '写作', '门店,分组'],
+      tags: ['weekly,team'],
+      checks: ['内容包括两段：\n问题和建议。'],
+    },
+    '@local',
+  )
+  const event = blank.log('reuse', original, 'codex', '匹配场景', original.project, '写作')
+  blank.evaluateDelivery(event, true)
+  await p.setViewportSize({ width: 1400, height: 920 })
+  await p.evaluate(() => window.dispatchEvent(new Event('focus')))
+  await p.locator('.row').filter({ hasText: original.title }).click()
+  await click('编辑')
+  const renamed = '客户周报验收'
+  await p.getByLabel('标题', { exact: true }).fill(renamed)
+  await click('保存资源')
+  await p.locator('.inspector h2').filter({ hasText: renamed }).waitFor()
+  const revised = blank.get(original.id)
+  for (const field of ['tags', 'domains', 'checks']) assert.deepEqual(revised[field], original[field])
+  assert.equal(revised.helpful, 1)
+
+  // Refresh the background list while the user still sees an older history snapshot.
+  await click('更多操作')
+  await click('版本记录')
+  await see('以此版为基础编辑')
+  const concurrent = blank.save(
+    { ...revised, title: '另一页提交的新版本' },
+    revised.project,
+    revised.id,
+    revised.status,
+    revised.version,
+  )
+  await p.evaluate(() => window.dispatchEvent(new Event('focus')))
+  await p.locator('.inspector h2').filter({ hasText: concurrent.title }).waitFor()
+  await click('以此版为基础编辑')
+  await click('保存资源')
+  await alert.filter({ hasText: '此资源已有更新' }).waitFor()
+  assert.deepEqual(blank.get(original.id), concurrent)
+  await click('取消')
+  // Mixed projects can share methods, but examples require a single origin and a new opt-in.
+  const foreign = blank.save(
+    { kind: 'habit', title: '另一项目的例子', scope: 'global', rule: '先写提要。', after: '私有改稿' },
+    '其他项目',
+  )
+  await p.evaluate(() => window.dispatchEvent(new Event('focus')))
+  await click('资源包')
+  const examples = p.getByLabel('包含改前改后文字')
+  const choose = (title) => p.locator('.packrow').filter({ hasText: title }).getByRole('checkbox')
+  await choose(concurrent.title).check()
+  await examples.check()
+  await choose(foreign.title).check()
+  assert.equal(await examples.isDisabled(), true)
+  assert.equal(await examples.isChecked(), false)
+  await choose(concurrent.title).uncheck()
+  assert.equal(await examples.isEnabled(), true)
+  assert.equal(await examples.isChecked(), false)
   assert.deepEqual(errors, [])
   console.log(
     'Browser passed: revision discovery, expiration, renewal, merging, conflict resolution, impact, review, independent feedback, cross-domain retrieval, custom aliases, acceptance criteria, image recovery, templates, create/edit, history, activation, import/export, mobile filters, empty library and dialog recovery.',

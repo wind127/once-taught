@@ -96,6 +96,7 @@ async function main() {
         .filter(
           (r) => r.status === 'active' && !isExpired(r) && (r.project === project || r.scope === 'global'),
         )
+        .map((r) => lib.visible(r, project))
       const text = (arg.endsWith('.md') ? markdown : pack)(resources, values.examples)
       writeFileSync(arg, text, { flag: 'wx', mode: 0o600 })
       return print({ exported: resources.length, file: arg })

@@ -22,7 +22,18 @@ The matcher recognizes [15 task domains](docs/learning.md) in English and Chines
 
 ## Try it offline
 
-With Node.js 22.17+ and npm, run these commands in the repository root. Installation needs access to the npm registry. The running demo uses no network services or model keys.
+You need Node.js 22.17+ and npm. Installation needs access to the npm registry. The running demo uses no network services or model keys.
+
+For a prebuilt install, download the tarball and `SHA256SUMS` from [GitHub Releases](https://github.com/wind127/once-taught/releases/latest), [verify the checksum](docs/install.md), then run these commands in a fresh directory containing the tarball.
+
+~~~sh
+npm install --prefix . --ignore-scripts ./once-taught-0.5.1.tgz
+npx --no-install once-taught serve --demo
+~~~
+
+With the tarball, use `npx --no-install once-taught serve` for your private library and substitute `npx --no-install once-taught` for `node dist/cli.js` below. Development and evaluation require the source tree.
+
+To run from source, clone and build the project.
 
 ~~~sh
 git clone https://github.com/wind127/once-taught.git
@@ -67,7 +78,7 @@ In **复用记录**, mark whether a method helped and whether you had to repeat 
 
 ![Local feedback by task domain with suggestions for review using synthetic data](docs/impact.png)
 
-Before upgrading, stop old processes and back up the whole data directory. Version 0.5 keeps the v0.4 database format. Earlier versions upgrade to schema 4. See the [upgrade notes](CHANGELOG.md).
+Before upgrading, stop old processes and back up the whole data directory. Version 0.5 keeps the v0.4 database format. Earlier versions upgrade to schema 4. Update every connected client because v0.4 can still deliver expired resources. Check any packs exported with `--examples` before v0.5.1 for excerpts from other projects before sharing. See the [upgrade notes](docs/install.md).
 
 ## Privacy and limits
 
@@ -81,7 +92,7 @@ The local UI binds to loopback and is intended for a trusted single-user device.
 
 Two models each won 10 of 14 paired comparisons with guidance derived from revisions. The same eight tasks improved for both. Both preserved objective requirements, while only one reached the 90% preference target. Feedback was simulated and actual user rework is still unmeasured.
 
-Run `npm run benchmark`, `npm run benchmark:fresh` and `npm run study` to recompute results locally. No API keys are required.
+Run `npm run benchmark:check` and `npm run study` to recompute results locally. A full clone also supports `npm run benchmark:verify` to replay both historical engines and enforce the same regression checks. No API keys are required.
 
 ### Earlier comparisons
 

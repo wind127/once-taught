@@ -1,7 +1,7 @@
 import { mock } from 'node:test'
 import { domainNames } from '../../src/types.js'
 import { context } from '../../src/rules.js'
-import { groups, metrics, type Dataset } from './metrics.js'
+import { count, groups, metrics, type Dataset } from './metrics.js'
 import { canary } from '../ab/experiment.js'
 
 export type Engine = {
@@ -58,7 +58,11 @@ export function report(data: Dataset, result: Results) {
     ),
     singleSlot: metrics(rows(combo, result.composition)),
     byDomain: Object.fromEntries(
-      domainNames.map((d) => [d, metrics(queries.filter((r) => r.expected.includes(d))).recall]),
+      domainNames.map((d) => {
+        // A paired request contributes one opportunity to each requested domain.
+        const wanted = queries.filter((r) => r.expected.includes(d))
+        return [d, count(wanted.filter((r) => r.actual.includes(d)).length, wanted.length)]
+      }),
     ),
     byEdit: Object.fromEntries(
       ['bullets', 'ordered', 'headings', 'noHype', 'noEmoji', 'plain', 'concise'].map((c) => [

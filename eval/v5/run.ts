@@ -8,6 +8,7 @@ import { fingerprint } from '../ab/experiment.js'
 import { evaluate, report, type Engine, type Results } from './engine.js'
 import { corpus, exact } from './metrics.js'
 import { simulate } from './scenarios.js'
+import { regressionFailures } from './regression.js'
 import { Library } from '../../src/store.js'
 import { discover } from '../../src/discover.js'
 
@@ -110,4 +111,7 @@ else {
     )
   console.log({ transfer, checks, sound })
 }
-if (!sound || (values.strict && !Object.values(checks).every(Boolean))) process.exitCode = 1
+const failures = values.strict ? regressionFailures('corpus', result) : []
+if (failures.length) console.error('v0.5.0 regression:', failures.join(', '))
+if (!sound || failures.length || (values.strict && !Object.values(checks).every(Boolean)))
+  process.exitCode = 1

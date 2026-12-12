@@ -3,6 +3,40 @@ import assert from 'node:assert/strict'
 import { extract } from '../src/rules.js'
 import { Library, canonical } from '../src/store.js'
 
+test('changing the subject within one domain retires votes, corrections and old delivery links', (t) => {
+  const lib = new Library('', true)
+  t.after(() => lib.close())
+  for (const domains of [['绘图'], []]) {
+    const project = domains.length ? 'explicit' : 'inferred'
+    const item = lib.save(
+      { kind: 'workflow', title: '人像摄影', domains, rule: '保留原有画幅', tags: ['绘图'] },
+      project,
+    )
+    assert.equal(lib.deliver(project, '画一张人像摄影作品', 'codex')[0]?.resource.id, item.id)
+    const event = lib.activity()[0].id
+    lib.evaluateDelivery(event, false)
+    lib.correction(event, true)
+    const saveTitle = (title: string, version: number) =>
+      lib.save({ ...item, title }, project, item.id, 'active', version)
+    const renamed = saveTitle('人像摄影的构图', item.version)
+    assert.equal(renamed.unhelpful, 1)
+    assert.equal(renamed.domainCorrections?.绘图.corrected, 1)
+    const changed = saveTitle('产品摄影', renamed.version)
+    assert.deepEqual(lib.search(project, '画一张人像摄影作品'), [])
+    assert.equal(lib.search(project, '画一张产品摄影作品')[0]?.resource.id, item.id)
+    assert.equal(changed.unhelpful, 0)
+    assert.equal(changed.domainFeedback, undefined)
+    assert.equal(changed.domainCorrections, undefined)
+    assert.throws(() => lib.evaluateDelivery(event, true), /已改写/)
+    assert.throws(() => lib.correction(event, false), /已改写/)
+    const restored = saveTitle(item.title, changed.version)
+    assert.equal(restored.unhelpful, 0)
+    assert.throws(() => lib.evaluateDelivery(event, true), /已改写/)
+  }
+  assert.equal(lib.impact().all.unhelpful, 2)
+  assert.equal(lib.impact().all.corrected, 2)
+})
+
 test('the no-save boundary also covers MCP model suggestions on the same ticket', (t) => {
   const lib = new Library('', true)
   t.after(() => lib.close())

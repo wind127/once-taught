@@ -174,6 +174,8 @@ export function server(lib: Library) {
             .parse(b.ids)
             .map((id) => lib.get(id))
           if (rs.some((r) => isExpired(r))) throw Error('请先移除已过期的经验，或在编辑后续期')
+          if (b.includeExamples === true && rs.some((r) => r.project !== (b.project ?? rs[0].project)))
+            throw Error('请只选择同一项目的资源，或取消包含改前改后文字')
           return json({ text: (b.format === 'md' ? markdown : pack)(rs, b.includeExamples === true) })
         }
         case '/api/import':

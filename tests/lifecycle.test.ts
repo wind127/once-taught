@@ -54,6 +54,41 @@ test('merge appends distinct checks, preserves both histories, keeps private exa
   assert.equal(restored.status, 'active')
 })
 
+test('a vote after merging does not redirect repeated edits to the archived copy', (t) => {
+  const lib = library(t)
+  const edit = { before: '**风铃**从街角传来清脆声响。', after: '风铃从街角传来清脆声响。', domain: '写作' }
+  const collect = () => lib.collect(edit, project, 'edits', 'manual', ['plain'])[0]
+  const other = collect()
+  const keep = lib.save({ ...other, checks: [] }, project)
+  const merged = lib.resolve(pair(keep, other))
+  const archived = lib.get(other.id)
+  assert.deepEqual(merged.checks, archived.checks)
+  lib.deliver(project, '写一篇文章', 'codex')
+  lib.evaluateDelivery(lib.activity()[0].id, true)
+  assert.equal(collect().id, keep.id)
+  const repeated = lib.observe({ ...other, signal: 'explicit' }, project, 'later', 'codex')
+  assert.equal(repeated.id, keep.id)
+  assert.equal(repeated.helpful, 1)
+  assert.equal(repeated.confirmations, 1)
+  assert.deepEqual(lib.get(other.id), archived)
+  assert.equal(lib.list().length, 2)
+})
+
+test('a global copy cannot override a local decision when learning the same method', (t) => {
+  for (const sharedProject of [project, 'other']) {
+    for (const expired of [false, true]) {
+      const lib = library(t)
+      const global = lib.save({ ...method, scope: 'global' }, sharedProject)
+      const local = expired
+        ? lib.save({ ...method, expiresOn: '2000-01-01' }, project)
+        : lib.save(method, project, undefined, 'disabled')
+      const result = lib.observe({ ...method, signal: 'explicit', scope: 'global' }, project, 'two', 'codex')
+      assert.deepEqual(result, local)
+      assert.deepEqual(lib.get(global.id), global)
+    }
+  }
+})
+
 test('no cross-project, cross-scope, unrelated or ambiguous merges, including stale secondary versions', (t) => {
   const lib = library(t)
   const a = lib.save(method, project)

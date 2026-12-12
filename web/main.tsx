@@ -127,9 +127,13 @@ function App() {
     [more, options] = useState(false)
   const [toast, message] = useState(''),
     timer = useRef(0)
-  const [selected, mark] = useState<string[]>([]),
+  const [selected, setSelected] = useState<string[]>([]),
     [incl, include] = useState(false),
     [values, fill] = useState<Record<string, string>>({})
+  const mark = (ids: string[]) => {
+    setSelected(ids)
+    include(false)
+  }
   const [logView, setLogView] = useState('最近投递')
   const [pair, compare] = useState<Comparison>()
   const { resources, activity, workspaces, conflicts, duplicates } = data
@@ -141,6 +145,10 @@ function App() {
     return !state || (!expired.has(item.id) && item.status === state)
   }
   const exportable = selected.filter((key) => !expired.has(key))
+  const exportIds = new Set(exportable)
+  const origins = new Set(resources.filter((item) => exportIds.has(item.id)).map((item) => item.project))
+  const [origin] = origins
+  const withExamples = incl && origins.size === 1
   const projects = Array.from(
     new Set([...workspaces.map((w) => w.project), ...resources.map((r) => r.project), '@local']),
   )
@@ -333,7 +341,12 @@ function App() {
   const copyRule = (r: Resource, params: Record<string, string>) =>
     reusable(r).replace(/\{\{([^{}]+)\}\}/g, (all, key) => (Object.hasOwn(params, key) && params[key]) || all)
   async function download(format: string) {
-    const { text } = await api('export', { format, ids: exportable, includeExamples: incl })
+    const { text } = await api('export', {
+      format,
+      ids: exportable,
+      includeExamples: withExamples,
+      project: withExamples ? origin : undefined,
+    })
     const a = document.createElement('a')
     a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }))
     a.download = 'once-taught.' + format
@@ -919,7 +932,9 @@ function App() {
                 <KindIcon box kind={item.kind} />
                 <span>
                   <strong>{item.title}</strong>
-                  <small>{item.rule}</small>
+                  <small>
+                    {short(item.project)} · {item.rule}
+                  </small>
                 </span>
                 <Badge value={item.status} />
               </label>
@@ -927,10 +942,19 @@ function App() {
             {!rows.length && <Blank>没有可选择的资源</Blank>}
             <div className="export">
               <label className="check">
-                <input type="checkbox" checked={incl} onChange={(e) => include(e.target.checked)} />
+                <input
+                  type="checkbox"
+                  disabled={origins.size !== 1}
+                  checked={withExamples}
+                  onChange={(e) => include(e.target.checked)}
+                />
                 包含改前改后文字
               </label>
-              <small>包含任务领域与验收标准，不含图片、路径和学习依据。分享前请核对正文。</small>
+              <small>
+                {origins.size > 1
+                  ? '已选多个项目。要包含改前改后文字，请按项目分别导出。'
+                  : '包含任务领域与验收标准，不含图片、路径和学习依据。分享前请核对正文。'}
+              </small>
               <div className="line">
                 <strong>已选 {exportable.length} 条</strong>
                 <button disabled={!exportable.length} className="btn" onClick={() => download('md')}>
@@ -1046,8 +1070,12 @@ function App() {
       {modal === 'preview' && (
         <Preview {...props} domain={domain} open={open} demo={data.demo} refresh={refresh} />
       )}
-      {modal === 'history' && r && (
-        <History close={close} versions={versions} restore={(old) => edit({ ...old, version: r.version })} />
+      {modal === 'history' && (
+        <History
+          close={close}
+          versions={versions}
+          restore={(old) => edit({ ...old, version: versions[0].version })}
+        />
       )}
       {modal === 'zoom' && r && <Zoom r={r} initial={pic} close={close} />}
       {modal === 'copy' && r && (
