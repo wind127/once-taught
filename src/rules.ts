@@ -105,7 +105,7 @@ const explicit =
 const correction =
   /不要|别用|别再|别写|别以|不再用|避免|换成|改成|改为|改用|去掉|删掉|减少|保留|更喜欢|太.{1,6}了|^别|\b(?:instead|change .{1,32} to|replace|avoid|stop using|remove|don['’]t|do not|too (?:long|short|formal|bright))\b/i
 const selection =
-  /(?:选|喜欢|偏好|用|采用|保留)(?:择)?(?:第[一二三四五六七八九十\d]+|这|那)[张个幅篇版种稿]|第[一二三四五六七八九十\d]+[张个幅篇版种稿].{0,8}(?:更好|最好|不错|合适|可以)|\b(?:choose|like|prefer|pick|keep) (?:the )?(?:first|second|third|last|this|that|option [a-z\d])\b/i
+  /(?:(?:选|喜欢|偏好|采用|保留)(?:择)?(?:这|那)|(?:选|喜欢|偏好|用|采用|保留)(?:择)?第[一二三四五六七八九十\d]+)[张个幅篇版种稿套份条组段]|第[一二三四五六七八九十\d]+[张个幅篇版种稿套份条组段].{0,8}(?:更好|最好|不错|合适|可以)|(?:选|喜欢|采用)(?:择)?(?:方案|版本|选项)\s*[a-z\d]|\b(?:choose|like|prefer|pick|keep|go with) (?:the )?(?:first|second|third|last|this|that|option [a-z\d]|version [a-z\d])\b|\b(?:use|take) (?:the )?(?:first|second|third|last) (?:version|one|option|draft)\b/i
 const variant =
   /(?:选|用|喜欢|保留)(?:择)?[左右上下]边的?(?:这|那)?[张个幅版种稿]|[左右上下]边的?.{0,8}(?:更好|更合适|更喜欢)|^i (?:like|prefer|choose|pick) the [\w -]{1,28} (?:that|with|which)\b|^(?:the )?(?:first|second|third|last|previous|left|right) .{0,48}\b(?:better|best|works well)\b/i
 // Reject the whole turn before splitting. A later "from now on" clause
@@ -115,7 +115,22 @@ const privateField =
 const optOut =
   /不要记|不用记|别记|忘掉|忘记|不要保存|不要学习|不要学|不要存|别保存|别记录|(?:don['’]t|do not|never) (?:remember|save|store|learn|record)|\bforget\b/i
 const diagnosis =
-  /漏[了掉译]|缺少|缺了|缺乏|太(?:满|挤|长|短|多|少|慢|快|空|亮|暗|重|轻|密)|过于|不够|还没定|不对|有误|错了|别放|移到|挪到|补上|补回|\b(?:is|was|are|were|looks?|sounds?|feels?) (?:too \w+|wrong|incorrect|unclear|distorted|metallic|missing|inconsistent|incomplete)\b/i
+  /漏[了掉译]|缺少|缺了|缺乏|太(?:满|挤|长|短|多|少|慢|快|空|亮|暗|重|轻|密|高|低|突兀|生硬|复杂)|过于|不够|还没定|不对|有误|错了|别放|补回|\b(?:is|was|are|were|looks?|sounds?|feels?) (?:too \w+|wrong|incorrect|unclear|distorted|metallic|missing|inconsistent|incomplete)|\b(?:still (?:fails?|crashes?|breaks?)|left out|forgot to|missed|omitted|cut off|misinterpreted|misunderstood)\b/i
+
+// Evidence of a specific result plus a revision request is useful in the
+// review queue. Repetition alone must not promote this inferred preference.
+const observedResult =
+  /刚才|你(?:的|把|写|给|做|排|画|生成|翻译)|[这那上前](?:个|一)?[版段份篇页张条稿幅套]|第.{1,3}版|只.{1,4}了|混在|一模一样|把.{1,25}(?:成了|算进|当作)|\b(?:you|your|previous|last|current|this|that|still|again)\b/i
+const revision =
+  /[,。].{0,20}(?:改|换|补|填|加|删|去掉|移|挪|拆|调整|重新|撤|剔除|再|麻烦|别)|\b(?:please|try|reduce|change|fix|move|correct|add|put|include|use|keep|replace|switch|drop|split|rewrite|revise|bring back)\b/i
+const inspection =
+  /是否|有没有|检查有无|帮我分析|哪些|为什么|^请(?:根据|分析|检查|解释)|\b(?:check whether|find out|explain why|what if)\b/i
+function draftReference(line: string) {
+  return (
+    observedResult.test(line) &&
+    !temporary.test(line.replace(/刚才|这[版段篇稿张]|\bthis (?:draft|version)\b/gi, ''))
+  )
+}
 function statements(input: string) {
   const parts = input.split(/(?:[。!;]|\.(?:\s|$)|,(?=以后|今后|这次|本次))/u).map((s) => s.trim())
   const out: string[] = []
@@ -128,9 +143,11 @@ function statements(input: string) {
       diagnosis.test(part) &&
       !explicit.test(part) &&
       !temporary.test(next) &&
-      /^(?:use|move|turn|dial|keep|remove|adjust|add|change|reduce|replace|try)\b/i.test(next) &&
+      /^(?:use|move|turn|dial|keep|remove|adjust|add|change|reduce|replace|try|include|check|fix|rewrite|please|put|restore)\b/i.test(
+        next,
+      ) &&
       part.length + next.length <= 158 &&
-      tasks(part).length
+      (tasks(part).length || tasks(next).length)
     ) {
       out.push(part + '. ' + next)
       i++
@@ -202,8 +219,17 @@ export function extract(prompt: string): Observation[] {
     const directChoice = choice && /^(?:我更?喜欢|我选|i (?:prefer|like|choose))/i.test(line)
     // A critique of a draft is a weak, project-bound signal. A one-time
     // instruction about that same draft must still be ignored.
-    const critique = !explicit.test(line) && diagnosis.test(line)
-    const draftCritique = critique && /^这段/.test(line) && !temporary.test(line.slice(2))
+    const specific = draftReference(line)
+    const critique = !explicit.test(line) && !inspection.test(line) && diagnosis.test(line)
+    const inferred =
+      specific &&
+      !explicit.test(line) &&
+      !inspection.test(line) &&
+      revision.test(line) &&
+      /只.{1,5}了|混在|一模一样|把.{1,25}(?:成了|算进|当作)|刚才.{1,45}了|引用的是|弄反|弄错|遗漏|\b(?:instead of|rather than|should have|you used|you put|you made)\b/i.test(
+        line,
+      )
+    const draftCritique = specific && (critique || inferred || choice)
     if (temporary.test(line) && !directChoice && !draftCritique) oneOff = true
     else if (label || explicit.test(line)) oneOff = false
     if (
@@ -217,9 +243,11 @@ export function extract(prompt: string): Observation[] {
       ? 'choice'
       : label || explicit.test(line)
         ? 'explicit'
-        : critique || correction.test(line)
-          ? 'correction'
-          : undefined
+        : inferred && !critique
+          ? 'inferred'
+          : critique || correction.test(line)
+            ? 'correction'
+            : undefined
     if (!signal) continue
     const rule = line
       .replace(
@@ -228,11 +256,20 @@ export function extract(prompt: string): Observation[] {
       )
       .trim()
     const task = label ? [label] : tasks(rule)
+    if (!task.length && (critique || inferred)) {
+      for (const part of rule.split(/[,。]/)) {
+        const found = tasks(part)
+        if (found.length) {
+          task.push(...found)
+          break
+        }
+      }
+    }
     if (!task.length && !choice) continue
     if (rule.length < 3) continue
     const tags = [...new Set([...task, ...tagsOf(topics, rule)])].slice(0, 20)
     const scopes = task.filter((name) => name !== '通用')
-    const isProject = choice || critique || localOnly
+    const isProject = choice || critique || inferred || specific || localOnly
     results.push({
       kind: choice ? 'example' : kindOf(rule, task),
       title: rule.length > 30 ? rule.slice(0, 29) + '…' : rule,

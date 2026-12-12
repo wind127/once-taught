@@ -29,7 +29,7 @@ const vocabulary: Record<Domain, Vocabulary> = {
   电子表格: {
     artifact:
       /电子表格|工作簿|工作表|单元格|数据透视表|条件格式|表格公式|冻结[首标]行|\b(?:spreadsheets?|workbooks?|worksheets?|pivot tables?|formulas?|vlookup|xlookup|sumifs?|google sheets|xlsx)\b/i,
-    cue: /表格|透视表|列宽|行高|下拉列表|表头|公式|\b(?:excel|cells?|csv|sheets?)\b/i,
+    cue: /表格|透视表|列宽|行高|下拉列表|表头|公式|\b(?:excel|csv)\b/i,
   },
   演示文稿: {
     artifact:
@@ -64,7 +64,7 @@ const vocabulary: Record<Domain, Vocabulary> = {
   教学: {
     artifact:
       /教学|教案|课程|(?:一节|一堂|一门|这堂|这节|两节|几节).{0,24}课|公开课|示范课|学案|课堂|课件|教材|练习题|试卷|测验|考题|出题|备课|讲义|培训计划|辅导|课程大纲|\b(?:teach\w*|lessons?|quizzes|quiz|courses?|syllabus|exercises?|worksheets? for students|curriculum|tutoring|homework|exam questions?)\b/i,
-    cue: /学生|初学者|小白|讲解|练习|知识点|作业|培训|学习目标|讲给|\b(?:students?|beginners?|learners?|tutorials?|explain .{0,24} to)\b/i,
+    cue: /学生|初学者|小白|讲解|课堂练习|课后练习|知识点|作业|培训|学习目标|讲给|\b(?:students?|beginners?|learners?|tutorials?|explain .{0,24} to)\b/i,
   },
   研究: {
     artifact:
@@ -123,6 +123,16 @@ function artifact(text: string) {
 // Ambiguous nouns need an accompanying action or signal. Only use these
 // combinations when the requested artifact itself was not identified.
 const contextPairs: [Domain, RegExp, RegExp][] = [
+  [
+    '电子表格',
+    /\b(?:sheets?|cells?)\b/i,
+    /\b(?:rows?|columns?|totals?|formula|format|values?|numbers?|range|sum|table|budget)\b/i,
+  ],
+  [
+    '数据分析',
+    /问卷|数据|调查|日均|客流|满意度|访问量/,
+    /差多少|比较|差异|变化|差别|如何|统计|算进|剔除|占比|趋势|分析/,
+  ],
   [
     '数据分析',
     /日志|埋点|事件流|分母|分子分母|样本|\b(?:logs?|events?|cohorts?|denominators?)\b/i,
@@ -187,6 +197,7 @@ function classify(input: string): string | undefined {
     !/文章|文案/.test(focused)
   )
     return '编程'
+  if (/(?:汇报|述职)/.test(head) && /^(?:.{0,12})?(?:讲稿|稿子|发言稿)$/.test(target)) return '汇报'
   const name =
     artifact(focused) ??
     contextual(focused) ??

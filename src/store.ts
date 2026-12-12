@@ -352,7 +352,7 @@ export class Library {
         explicit: '明确的长期要求',
         correction: '独立会话纠正 ' + n + ' 次',
         choice: '单次选择，尚不推断长期偏好',
-        inferred: active ? '补充观察依据' : '助手提炼，等待确认',
+        inferred: active ? '补充观察依据' : '根据反馈提炼，等待确认',
       }[o.signal]
       if (source === 'import') this.log('import', r, source, '从资源包导入 · 待确认', project)
       else this.log('learn', r, source, why + (active ? ' · 已生效' : ' · 待确认'), project)
