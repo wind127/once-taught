@@ -18,9 +18,9 @@ const { values } = parseArgs({
     report: { type: 'boolean' },
   },
 })
-const available = ['dev', 'holdout', 'confirmation']
+const available = ['dev', 'holdout', 'confirmation', 'audit']
 const splits = values.split === undefined ? available : [values.split]
-if (!splits.every((s) => available.includes(s))) throw Error('Expected --split dev, holdout or confirmation')
+if (!splits.every((s) => available.includes(s))) throw Error('Expected --split ' + available.join(', '))
 if (values.report && (values.split || values.baseline || values.json)) throw Error('Use --report on its own')
 
 // Never check out or execute a caller-supplied Git reference. Reuse the same
