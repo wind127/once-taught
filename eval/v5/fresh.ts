@@ -5,6 +5,7 @@ import { discover } from '../../src/discover.js'
 import { fingerprint } from '../ab/experiment.js'
 import { query, groups, exact } from './metrics.js'
 import { evaluate, report } from './engine.js'
+import { archived } from './archived.js'
 
 const read = (name: string) => JSON.parse(readFileSync(new URL(name + '.json', import.meta.url), 'utf8'))
 const queries = query.array().length(120).parse(read('fresh'))
@@ -30,6 +31,12 @@ const evidence = { hash: fingerprint(data), live }
 if (process.argv.includes('--first'))
   writeFileSync(new URL('validation.json', import.meta.url), JSON.stringify(evidence) + '\n', { flag: 'wx' })
 const record = read('validation')
+if (process.argv.includes('--verify')) {
+  mock.timers.enable({ apis: ['Date'], now: 1700000000000 })
+  const checked = await archived('fresh', (engine) => evaluate(engine, data))
+  mock.timers.reset()
+  if (fingerprint(checked) !== fingerprint(record.live)) throw Error('Archived validation differs')
+}
 if (record.hash !== evidence.hash) throw Error('Validation inputs changed')
 const initial = report(data, record.live)
 const result = report(data, live)
@@ -40,6 +47,7 @@ console.log(
   JSON.stringify(
     {
       initial: initial.retrieval,
+      initialGroups: Object.fromEntries(groups.map((k) => [k, initial.groups[k].exact])),
       retrieval: result.retrieval,
       groups: Object.fromEntries(groups.map((k) => [k, result.groups[k].exact])),
       leaks: result.leaks,

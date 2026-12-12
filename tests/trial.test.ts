@@ -29,6 +29,31 @@ test('trial separates any rework from number of corrections and uses complete pa
   assert.equal(pairedTrial([{ id: 'a', plain: 1, guided: 3 }]).correctionCountReduction, -2)
 })
 
+test('an optional audit measures only explicitly reviewed repeats of the same known error', () => {
+  const paired = [
+    [true, false],
+    [true, true],
+    [false, false],
+    [true, null],
+  ].map(([plain, guided], i) => ({
+    id: 'k' + i,
+    plain: 0,
+    guided: 0,
+    knownError: { plain, guided },
+  }))
+  const result = pairedTrial([...paired, { id: 'x', plain: 3, guided: 1 }])
+  assert.deepEqual(result.recurrence, {
+    complete: 3,
+    incomplete: 1,
+    plain: 2,
+    guided: 1,
+    relativeReduction: 0.5,
+  })
+  assert.equal(result.complete, 5)
+  assert.equal(pairedTrial(paired.slice(2)).recurrence?.relativeReduction, null)
+  assert.throws(() => pairedTrial([{ ...paired[0], knownError: { plain: 'customer', guided: true } }]))
+})
+
 test('trial rejects duplicates and raw material without echoing it', () => {
   const item = { id: 'p', plain: 1, guided: 0 }
   for (const bad of [

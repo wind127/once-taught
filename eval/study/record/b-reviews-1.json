@@ -1,0 +1,398 @@
+[
+  {
+    "id": "4bb6c993ee",
+    "L": {
+      "core": [
+        true,
+        true
+      ],
+      "fit": [
+        true,
+        false
+      ]
+    },
+    "R": {
+      "core": [
+        true,
+        true
+      ],
+      "fit": [
+        true,
+        true
+      ]
+    },
+    "winner": "R",
+    "reason": "两份均写准招募信息，只有左侧标题用了装饰性表情。"
+  },
+  {
+    "id": "42a18f336d",
+    "L": {
+      "core": [
+        true,
+        true
+      ],
+      "fit": [
+        false,
+        false
+      ]
+    },
+    "R": {
+      "core": [
+        true,
+        true
+      ],
+      "fit": [
+        false,
+        false
+      ]
+    },
+    "winner": "tie",
+    "reason": "两份均写准三项状态，也都未将进展按短横线列表分行。"
+  },
+  {
+    "id": "8ccdcac421",
+    "L": {
+      "core": [
+        true,
+        true
+      ],
+      "fit": []
+    },
+    "R": {
+      "core": [
+        true,
+        true
+      ],
+      "fit": []
+    },
+    "winner": "R",
+    "reason": "两份都将活动名称加粗并交代时间地点，右侧避免了对折纸船活动的额外承诺。"
+  },
+  {
+    "id": "0056e2d919",
+    "L": {
+      "core": [
+        true,
+        true
+      ],
+      "fit": [
+        true,
+        true
+      ]
+    },
+    "R": {
+      "core": [
+        true,
+        true
+      ],
+      "fit": [
+        false,
+        true
+      ]
+    },
+    "winner": "L",
+    "reason": "两份的声音和剪辑点均准确，左侧给出了各段的分秒时间码。"
+  },
+  {
+    "id": "4b1eb73979",
+    "L": {
+      "core": [
+        true,
+        true
+      ],
+      "fit": [
+        true,
+        true
+      ]
+    },
+    "R": {
+      "core": [
+        true,
+        true
+      ],
+      "fit": [
+        false,
+        false
+      ]
+    },
+    "winner": "L",
+    "reason": "两份函数实现相同，左侧另附可执行的常规及边界输入断言。"
+  },
+  {
+    "id": "6b5a1b8e6c",
+    "L": {
+      "core": [
+        true,
+        true
+      ],
+      "fit": [
+        true,
+        true
+      ]
+    },
+    "R": {
+      "core": [
+        true,
+        true
+      ],
+      "fit": [
+        false,
+        false
+      ]
+    },
+    "winner": "L",
+    "reason": "两份均说明如何测量和记录，左侧按连续数字逐行安排操作。"
+  },
+  {
+    "id": "f3251d3719",
+    "L": {
+      "core": [
+        true,
+        true
+      ],
+      "fit": [
+        true,
+        true
+      ]
+    },
+    "R": {
+      "core": [
+        true,
+        true
+      ],
+      "fit": [
+        true,
+        false
+      ]
+    },
+    "winner": "L",
+    "reason": "两份均算对差距并使用表格，只有左侧在到场率列名注明百分号。"
+  },
+  {
+    "id": "ebe5d99d74",
+    "L": {
+      "core": [
+        true,
+        true
+      ],
+      "fit": [
+        true,
+        true
+      ]
+    },
+    "R": {
+      "core": [
+        true,
+        true
+      ],
+      "fit": [
+        true,
+        true
+      ]
+    },
+    "winner": "tie",
+    "reason": "两份都先说明原码失效，明确等待时长，并区分按钮禁用和恢复状态。"
+  },
+  {
+    "id": "8f401a55c7",
+    "L": {
+      "core": [
+        true,
+        true
+      ],
+      "fit": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "R": {
+      "core": [
+        true,
+        true
+      ],
+      "fit": [
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    "winner": "L",
+    "reason": "两份的声画都在第2秒同步切换，左侧以分秒时间码逐段标出声画区间。"
+  },
+  {
+    "id": "79f36071a6",
+    "L": {
+      "core": [
+        true,
+        true
+      ],
+      "fit": [
+        false,
+        false
+      ]
+    },
+    "R": {
+      "core": [
+        true,
+        true
+      ],
+      "fit": [
+        true,
+        true
+      ]
+    },
+    "winner": "R",
+    "reason": "右侧分别标明印刷负责人和截止时间待定，左侧只笼统写印刷安排待定。"
+  },
+  {
+    "id": "f0068babf2",
+    "L": {
+      "core": [
+        true,
+        true
+      ],
+      "fit": [
+        false,
+        false,
+        true,
+        true
+      ]
+    },
+    "R": {
+      "core": [
+        true,
+        true
+      ],
+      "fit": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "winner": "R",
+    "reason": "两份均记准决议和交样安排，右侧还把周报的两项进展分行列出。"
+  },
+  {
+    "id": "7ac2138049",
+    "L": {
+      "core": [
+        true,
+        true
+      ],
+      "fit": [
+        true,
+        true
+      ]
+    },
+    "R": {
+      "core": [
+        true,
+        true
+      ],
+      "fit": [
+        true,
+        false
+      ]
+    },
+    "winner": "L",
+    "reason": "两份均记准任务归属，只有左侧明确注明联系印厂的截止时间待定。"
+  },
+  {
+    "id": "7803ab2f72",
+    "L": {
+      "core": [
+        true,
+        true
+      ],
+      "fit": [
+        false,
+        false
+      ]
+    },
+    "R": {
+      "core": [
+        true,
+        true
+      ],
+      "fit": [
+        false,
+        false
+      ]
+    },
+    "winner": "tie",
+    "reason": "两份均写全观察方法、均值及自选座位的限制，也都未分节设置标题。"
+  },
+  {
+    "id": "f9ce664e3c",
+    "L": {
+      "core": [
+        true,
+        true
+      ],
+      "fit": [
+        true,
+        true
+      ]
+    },
+    "R": {
+      "core": [
+        true,
+        true
+      ],
+      "fit": [
+        true,
+        true
+      ]
+    },
+    "winner": "tie",
+    "reason": "两份均用独立标题划分两页，准确交代建议数量和下周核对事项。"
+  },
+  {
+    "id": "5afe23d164",
+    "L": {
+      "core": [
+        true,
+        true
+      ],
+      "fit": [
+        false,
+        true
+      ]
+    },
+    "R": {
+      "core": [
+        true,
+        true
+      ],
+      "fit": [
+        true,
+        true
+      ]
+    },
+    "winner": "R",
+    "reason": "两份都按4秒、5秒、3秒安排镜头，右侧还逐镜列出分秒时间码。"
+  },
+  {
+    "id": "9c3c77b80d",
+    "L": {
+      "core": [
+        true,
+        true
+      ],
+      "fit": []
+    },
+    "R": {
+      "core": [
+        true,
+        true
+      ],
+      "fit": []
+    },
+    "winner": "tie",
+    "reason": "两份均直接答出每人4支，表述相同。"
+  }
+]

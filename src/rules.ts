@@ -563,6 +563,9 @@ export function skipRecall(prompt: string) {
   return (
     skipHistory.test(query) ||
     setAside.test(query) ||
+    /(?:偏好|习惯|经验|规则).{0,8}(?:不适用|作废|不采用|搁在一边|暂不考虑)|(?:不要|不用|别|禁止)(?:再)?(?:采纳|考虑|带入|照搬|继承|记起)[^。!?;\n]{0,22}(?:偏好|经验|做法|习惯|规则)|\b(?:use none of|leave(?=[^.!?;\n]{0,56}\b(?:out|aside)\b)|set aside|put aside|(?:don['’]t|do not|never) (?:draw on|bring in|rely on|consult|use|take into account))\b[^.!?;\n]{0,60}\b(?:preferences?|habits?|history|guidance|customi[sz]ations?|what you know about me|how i like)\b/i.test(
+      query,
+    ) ||
     /(?:忽略|暂时放下|放下|跳过|不要沿用|不参考|不用|关闭|禁用|不套用|搁置|抛开|不使用)[^。!?;\n]{0,15}(?:偏好|习惯|既有规则|历史规则|历史设置|以往做法)/i.test(
       query,
     )

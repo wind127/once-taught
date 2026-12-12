@@ -27,7 +27,7 @@ export function Rate({
   if (event.outdated)
     return (
       <div className="rate past">
-        <small>已改写或停用，仅供回顾</small>
+        <small>已改写、停用或过期，仅供回顾</small>
         {helpful === undefined ? '未评价' : helpful ? '有效' : '不适用'} ·{' '}
         {corrected === undefined ? '未标记' : corrected ? '需要再次纠正' : '无需纠正'}
       </div>

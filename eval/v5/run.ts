@@ -1,8 +1,8 @@
-import { execFileSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, writeFileSync, unlinkSync, rmdirSync } from 'node:fs'
+import { archived } from './archived.js'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { mock } from 'node:test'
-import { fileURLToPath, pathToFileURL } from 'node:url'
+import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { fingerprint } from '../ab/experiment.js'
 import { evaluate, report, type Engine, type Results } from './engine.js'
@@ -35,24 +35,7 @@ function test(engine: Engine) {
     mock.timers.reset()
   }
 }
-async function replay() {
-  const tmp = mkdtempSync(join(process.cwd(), '.test-v5-'))
-  const created: string[] = []
-  try {
-    for (const name of ['store', 'rules', 'domains', 'lifecycle', 'discover', 'impact', 'types']) {
-      const file = join(tmp, name + '.ts')
-      writeFileSync(file, execFileSync('git', ['show', frozen + ':src/' + name + '.ts']), { flag: 'wx' })
-      created.push(file)
-    }
-    const load = (name: string) => import(pathToFileURL(join(tmp, name + '.ts')).href)
-    const store = await load('store'),
-      edits = await load('discover')
-    return test({ Library: store.Library, discover: edits.discover })
-  } finally {
-    for (const f of created) unlinkSync(f)
-    rmdirSync(tmp)
-  }
-}
+const replay = () => archived('first', test)
 if (values.first) {
   const predictions = await replay()
   writeFileSync(join(folder, 'first.json'), JSON.stringify({ frozen, hash, predictions }) + '\n', {

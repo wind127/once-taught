@@ -23,8 +23,13 @@ jobs:
       - run: npm run eval
       - run: npm run ab
       - run: npm run ab:recheck
+      - run: npm run benchmark -- --strict
+      - run: npm run benchmark:fresh
+      - run: npm run study
       - if: matrix.os == 'ubuntu-latest' && matrix.node == 22
         run: python3 -I -B eval/ab/check_code.py
+      - if: matrix.os == 'ubuntu-latest' && matrix.node == 22
+        run: python3 -I -B eval/study/check_code.py
       - if: matrix.os == 'ubuntu-latest' && matrix.node == 22
         run: npm run test:ui
         env:

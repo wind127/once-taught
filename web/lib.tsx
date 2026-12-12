@@ -26,6 +26,8 @@ export type State = {
   impact: Impact
   reuseCounts: Record<string, number>
   conflicts: Record<string, string[]>
+  duplicates: Record<string, string[]>
+  expired: string[]
 }
 export const labels = {
   prompt: '提示词',
@@ -142,11 +144,11 @@ export function KindIcon({ kind, box = false }: { kind: Kind; box?: boolean }) {
     </span>
   )
 }
-export function Badge({ value }: { value: Status }) {
+export function Badge({ value }: { value: Status | 'expired' }) {
   return (
     <span className={'badge ' + value}>
       <i />
-      {status[value]}
+      {value === 'expired' ? '已过期' : status[value]}
     </span>
   )
 }

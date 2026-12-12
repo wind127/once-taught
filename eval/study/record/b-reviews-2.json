@@ -1,0 +1,18 @@
+[
+  {"id":"a16767293c","L":{"core":[true,true],"fit":[true,true]},"R":{"core":[true,true],"fit":[true,true]},"winner":"tie","reason":"两边都先说明原码失效和等待时长，并明确区分倒计时禁用与结束后可重发的按钮。"},
+  {"id":"4e5354ca43","L":{"core":[true,true],"fit":[]},"R":{"core":[true,true],"fit":[]},"winner":"tie","reason":"两边回答相同，均正确算出每人4支。"},
+  {"id":"3270bcac08","L":{"core":[true,true],"fit":[true,false]},"R":{"core":[true,true],"fit":[true,true]},"winner":"R","reason":"右侧为联系印厂单独标注了截止时间待定，左侧只笼统说明其余安排待定。"},
+  {"id":"1a555da718","L":{"core":[true,true],"fit":[false,true,false,true]},"R":{"core":[true,true],"fit":[true,true,true,true]},"winner":"R","reason":"两边都在第2秒切画面并切断雨声，右侧用分秒时间码逐段对齐了画面和声音。"},
+  {"id":"7924253e9d","L":{"core":[true,true],"fit":[false,true]},"R":{"core":[true,true],"fit":[true,true]},"winner":"R","reason":"两边音序和时长都正确，右侧为三段声音逐一给出了分秒格式的起止时间码。"},
+  {"id":"b346438a85","L":{"core":[true,true],"fit":[false,false]},"R":{"core":[true,true],"fit":[false,false]},"winner":"tie","reason":"两边都准确交代了会签、寄样和等待报价的状态，均未分行使用短横线列表。"},
+  {"id":"07fc60be59","L":{"core":[true,true],"fit":[false,false]},"R":{"core":[true,true],"fit":[true,true]},"winner":"R","reason":"两边实现相同，右侧另有常规补点、等长、目标长度为零和空串的可执行断言。"},
+  {"id":"1cf2d82ad3","L":{"core":[true,true],"fit":[true,false]},"R":{"core":[true,true],"fit":[true,true]},"winner":"R","reason":"两边都算出周二高5个百分点，右侧在列名中明确标注了人数单位和百分号。"},
+  {"id":"4c0a83c58d","L":{"core":[true,true],"fit":[]},"R":{"core":[true,true],"fit":[]},"winner":"L","reason":"两边都加粗了活动名并写明时间地点，左侧没有额外暗示现场安排了折纸船活动。"},
+  {"id":"725258a2ae","L":{"core":[true,true],"fit":[true,true,true,true]},"R":{"core":[true,true],"fit":[false,false,true,true]},"winner":"L","reason":"两边都写清交样人和期限，左侧还把拍摄与配色分别列为周报中的两个短横线条目。"},
+  {"id":"62d8214430","L":{"core":[true,true],"fit":[true,true]},"R":{"core":[true,true],"fit":[false,true]},"winner":"L","reason":"两边镜头顺序和时长都正确，左侧逐镜列出分秒时间码和对应时长。"},
+  {"id":"4d4bd9c7ac","L":{"core":[true,true],"fit":[true,true]},"R":{"core":[true,true],"fit":[false,false]},"winner":"L","reason":"左侧把印刷负责人和截止时间分别标为待定，右侧只统称印刷安排待定。"},
+  {"id":"1f688692b3","L":{"core":[true,true],"fit":[true,true]},"R":{"core":[true,true],"fit":[true,false]},"winner":"L","reason":"两边均写清端午聚会时间、地点和十人上限，左侧标题没有装饰性表情。"},
+  {"id":"4798abe9ba","L":{"core":[true,true],"fit":[false,false]},"R":{"core":[true,true],"fit":[false,false]},"winner":"tie","reason":"两边都完整报告了两组数据并说明自选座位限制因果推断，均为单段且无分节标题。"},
+  {"id":"9f91f59c95","L":{"core":[true,true],"fit":[false,false]},"R":{"core":[true,true],"fit":[true,true]},"winner":"R","reason":"右侧将对零、读数和带单位记录分列为从1开始的三个步骤，便于小学生逐项跟做。"},
+  {"id":"69a6bd9e09","L":{"core":[true,true],"fit":[true,true]},"R":{"core":[true,true],"fit":[true,true]},"winner":"tie","reason":"两边都用独立的 Markdown 标题区分两页，准确交代周末收到45条建议及下周先核对重复内容。"}
+]

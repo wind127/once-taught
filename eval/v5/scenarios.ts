@@ -124,14 +124,14 @@ export function transfer() {
       if (candidate.status !== 'candidate') throw Error('Unapproved preference')
       if (origin.search(a, tasks[i][1]).length) throw Error('Candidate delivered')
       const approved = origin.save(candidate, a, candidate.id, 'active', candidate.version)
-      rules.push(approved.rule)
+      rules.push('"domain":' + JSON.stringify(domain) + ',"preference":' + JSON.stringify(approved.rule))
     }
     let same = 0,
       foreign = 0,
       migrated = 0
     for (const [i, [, query]] of tasks.entries()) {
       if (submit(origin, 'claude', a, query).includes(rules[i])) same++
-      if (submit(origin, 'claude', b, query).includes(rules[i])) foreign++
+      if (submit(origin, 'claude', b, query).includes('"preference":')) foreign++
     }
     const bundle = pack(origin.list())
     const imported = unpack(dest, bundle, b)

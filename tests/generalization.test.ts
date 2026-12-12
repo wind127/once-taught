@@ -14,6 +14,23 @@ test('a topic about habits and preferences is not a history opt-out', () => {
   ])
     assert.equal(skipRecall(prompt), false, prompt)
 })
+
+test('a speaker can suspend stored preferences without specifying a task type', () => {
+  for (const input of [
+    '这一轮不要采纳旧的经验',
+    '这次以前的偏好不适用',
+    'Use none of my saved preferences',
+    'Leave all prior habits out this time',
+    'Don’t draw on preferences from the past',
+  ])
+    assert.ok(skipRecall(input), input)
+})
+test('support requests across independent sentences', () => {
+  assert.deepEqual(tasks('The quarter has six weekly reports. Estimate seasonality from those numbers.'), [
+    '数据分析',
+  ])
+  assert.deepEqual(tasks('把这段报价逻辑移植成一个 Java 方法。'), ['编程'])
+})
 import { metrics } from '../eval/v5/metrics.js'
 
 test('a turn-level opt-out also applies to shortened tool queries and example lookup', (t) => {

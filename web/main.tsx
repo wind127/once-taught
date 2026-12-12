@@ -30,6 +30,7 @@ import {
   Sparkles,
   CheckCheck,
   FileInput,
+  FileDiff,
 } from 'lucide-react'
 import {
   api,
@@ -54,12 +55,15 @@ import {
 } from './lib'
 import { Importer, Editor, Preview, History, type Draft } from './forms'
 import { ImpactPage, Rate, TrialGuide } from './impact'
+import { Discovery, Resolve, type Comparison } from './discovery'
 import type { Resource, Kind, Summary } from '../src/types'
 import './style.css'
 import './impact.css'
+import './discovery.css'
 
-const pages = ['资源库', '作品对照', '学习记录', '复用记录', '使用效果', '资源包']
-const icons = [LibraryBig, Columns2, Sparkles, ArrowLeftRight, ChartColumn, PackageOpen]
+const pages = ['资源库', '作品对照', '学习记录', '复用记录', '使用效果', '资源包', '改稿提炼']
+const icons = [LibraryBig, Columns2, Sparkles, ArrowLeftRight, ChartColumn, PackageOpen, FileDiff]
+const filtersByState = { ...status, expired: '已过期', duplicate: '相似经验', conflict: '可能冲突' }
 const emptySummary: Summary = {
   delivered: 0,
   helpful: 0,
@@ -75,10 +79,24 @@ const empty: State = {
   activity: [],
   impact: { all: emptySummary, week: emptySummary, fortnight: emptySummary },
   conflicts: {},
+  expired: [],
+  duplicates: {},
   reuseCounts: {},
   demo: false,
 }
-type Modal = 'import' | 'edit' | 'scope' | 'preview' | 'history' | 'settings' | 'zoom' | 'copy' | 'trial' | ''
+type Modal =
+  | 'import'
+  | 'edit'
+  | 'scope'
+  | 'preview'
+  | 'history'
+  | 'settings'
+  | 'zoom'
+  | 'copy'
+  | 'trial'
+  | 'renew'
+  | 'resolve'
+  | ''
 const vars = (rule: string) =>
   Array.from(new Set([...rule.matchAll(/\{\{([^{}]{1,30})\}\}/g)].map((m) => m[1])))
 const reusable = (r: Resource) =>
@@ -113,7 +131,16 @@ function App() {
     [incl, include] = useState(false),
     [values, fill] = useState<Record<string, string>>({})
   const [logView, setLogView] = useState('最近投递')
-  const { resources, activity, workspaces, conflicts } = data
+  const [pair, compare] = useState<Comparison>()
+  const { resources, activity, workspaces, conflicts, duplicates } = data
+  const expired = new Set(data.expired)
+  const matchesState = (item: Resource) => {
+    if (state === 'duplicate') return !!duplicates[item.id]?.length
+    if (state === 'conflict') return !!conflicts[item.id]?.length
+    if (state === 'expired') return expired.has(item.id)
+    return !state || (!expired.has(item.id) && item.status === state)
+  }
+  const exportable = selected.filter((key) => !expired.has(key))
   const projects = Array.from(
     new Set([...workspaces.map((w) => w.project), ...resources.map((r) => r.project), '@local']),
   )
@@ -123,7 +150,8 @@ function App() {
     (r) =>
       (!project || r.project === project || r.scope === 'global') &&
       (!kind || kind === r.kind) &&
-      (!state || r.status === state) &&
+      matchesState(r) &&
+      (page !== 5 || !expired.has(r.id)) &&
       (page !== 1 || r.asset || r.assetBefore || r.before || r.after),
   )
   const rows = available.filter(
@@ -148,7 +176,7 @@ function App() {
   )
   const r = rows.find((r) => r.id === id) ?? rows[0]
   const logs = activity.filter((e) => e.resourceId === r?.id)
-  const candidate = resources.filter((r) => r.status === 'candidate').length
+  const candidate = resources.filter((r) => r.status === 'candidate' && !expired.has(r.id)).length
   const events = activity
     .filter((e) => {
       if (page === 2) return !['feedback', 'reuse'].includes(e.type)
@@ -244,6 +272,37 @@ function App() {
     setDraft(d)
     popup(scope ? 'scope' : 'edit')
   }
+  const candidates = () => {
+    go(0)
+    filter('candidate')
+  }
+  const pairActions = (item: Resource, duplicate: boolean) => {
+    const related = duplicate ? duplicates : conflicts
+    return related[item.id]?.map((key) => {
+      const other = resources.find((row) => row.id === key)
+      if (!other) return null
+      const eligible = item.project === other.project && item.scope === other.scope
+      return (
+        <button
+          className={'warning compare-action' + (duplicate ? ' similar' : '')}
+          key={key}
+          onClick={() => {
+            if (!eligible) return open(key)
+            compare({ current: item, other, duplicate })
+            popup('resolve')
+          }}
+        >
+          <span>
+            {duplicate ? '做法相似' : '可能冲突'} · {other.title}
+          </span>
+          <span>
+            {eligible ? '对照处理' : '查看另一条'}
+            <ChevronRight />
+          </span>
+        </button>
+      )
+    })
+  }
   const saved = async (item: Resource) => {
     await refresh()
     if (page === 4) close()
@@ -274,7 +333,7 @@ function App() {
   const copyRule = (r: Resource, params: Record<string, string>) =>
     reusable(r).replace(/\{\{([^{}]+)\}\}/g, (all, key) => (Object.hasOwn(params, key) && params[key]) || all)
   async function download(format: string) {
-    const { text } = await api('export', { format, ids: selected, includeExamples: incl })
+    const { text } = await api('export', { format, ids: exportable, includeExamples: incl })
     const a = document.createElement('a')
     a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }))
     a.download = 'once-taught.' + format
@@ -335,12 +394,12 @@ function App() {
           OnceTaught
         </button>
         <nav>
-          {pages.map((label, i) => {
+          {[0, 1, 6, 2, 3, 4, 5].map((i) => {
             const Icon = icons[i]
             return (
               <button className={page === i && !kind ? 'current' : ''} key={i} onClick={() => go(i)}>
                 <Icon />
-                {label}
+                {pages[i]}
                 {i === 2 && candidate > 0 && <b>{candidate}</b>}
               </button>
             )
@@ -391,7 +450,7 @@ function App() {
             <Menu />
           </button>
           <h1>{kind ? labels[kind] : pages[page]}</h1>
-          {page !== 4 && (
+          {page !== 4 && page !== 6 && (
             <div className="search">
               <Search />
               <input
@@ -420,7 +479,12 @@ function App() {
             </div>
           )}
           <div className="actions">
-            {page === 4 ? (
+            {page === 6 ? (
+              <button className="btn" onClick={candidates}>
+                <LibraryBig />
+                查看待确认
+              </button>
+            ) : page === 4 ? (
               <>
                 <button className="btn" onClick={() => popup('trial')}>
                   <CircleHelp />
@@ -462,7 +526,7 @@ function App() {
               <div className="rowhead">
                 <strong>
                   {state
-                    ? status[state as keyof typeof status]
+                    ? filtersByState[state as keyof typeof filtersByState]
                     : page === 1
                       ? '对照作品'
                       : kind
@@ -485,7 +549,7 @@ function App() {
                         状态
                         <select value={state} onChange={(e) => filter(e.target.value)}>
                           <option value="">全部状态</option>
-                          {Object.entries(status).map(([v, l]) => (
+                          {Object.entries(filtersByState).map(([v, l]) => (
                             <option key={v} value={v}>
                               {l}
                             </option>
@@ -527,7 +591,9 @@ function App() {
                       <small>
                         {labels[item.kind]}
                         <i />
-                        {item.status === 'active' ? (
+                        {expired.has(item.id) ? (
+                          <em>已过期</em>
+                        ) : item.status === 'active' ? (
                           Array.from(new Set([...(item.domains ?? []), ...item.tags]))
                             .slice(0, 2)
                             .join(' · ') || '已生效'
@@ -557,6 +623,10 @@ function App() {
                       <>
                         <span>还没有资源</span>
                         {btnImport}
+                        <button className="btn" onClick={() => go(6)}>
+                          <FileDiff />
+                          从改稿提炼
+                        </button>
                       </>
                     )}
                   </Blank>
@@ -594,7 +664,7 @@ function App() {
                       <KindIcon kind={r.kind} />
                       {labels[r.kind]}
                     </span>
-                    <Badge value={r.status} />
+                    <Badge value={expired.has(r.id) ? 'expired' : r.status} />
                     <div className="tools">
                       <button
                         title="复制复用方法"
@@ -631,6 +701,7 @@ function App() {
                             版本记录
                           </button>
                           <button
+                            disabled={expired.has(r.id)}
                             onClick={() => {
                               options(false)
                               mark([...new Set([...selected, r.id])])
@@ -641,6 +712,7 @@ function App() {
                             加入资源包
                           </button>
                           <button
+                            disabled={expired.has(r.id) && r.status !== 'active'}
                             onClick={() => {
                               options(false)
                               flip(r)
@@ -679,24 +751,45 @@ function App() {
                     更新于 {time(r.updatedAt)}
                     <i />
                     累计提供 {data.reuseCounts[r.id] ?? 0} 次
+                    {r.expiresOn && (
+                      <>
+                        <i />
+                        有效期至 {r.expiresOn}
+                      </>
+                    )}
                   </div>
-                  {r.status !== 'active' && (
+                  {expired.has(r.id) ? (
                     <div className="warning">
                       <span>
-                        {r.status === 'candidate'
-                          ? '确认后，助手才能复用这条经验。'
-                          : '已停用，不会再提供给助手。'}
+                        已过期，停止推荐。
+                        {r.status === 'active' ? '续期后恢复推荐。' : '续期后还需手动启用。'}
                       </span>
-                      <button className="btn" onClick={() => flip(r)}>
-                        启用
+                      <button
+                        className="btn"
+                        onClick={() => {
+                          setDraft(r)
+                          popup('renew')
+                        }}
+                      >
+                        更新有效期
                       </button>
                     </div>
+                  ) : (
+                    r.status !== 'active' && (
+                      <div className="warning">
+                        <span>
+                          {r.status === 'candidate'
+                            ? '确认后，助手才能复用这条经验。'
+                            : '已停用，不会再提供给助手。'}
+                        </span>
+                        <button className="btn" onClick={() => flip(r)}>
+                          启用
+                        </button>
+                      </div>
+                    )
                   )}
-                  {conflicts[r.id]?.map((key) => (
-                    <button className="warning" key={key} onClick={() => open(key)}>
-                      可能与「{resources.find((b) => b.id === key)?.title}」冲突 <ChevronRight />
-                    </button>
-                  ))}
+                  {pairActions(r, false)}
+                  {pairActions(r, true)}
                   {page === 1 && (r.asset || r.assetBefore || r.before || r.after) && (
                     <Compare r={r} zoom={zoom} verbose />
                   )}
@@ -777,12 +870,26 @@ function App() {
               )}
             </article>
           </div>
+        ) : page === 6 ? (
+          <Discovery
+            projects={projects}
+            project={here}
+            finish={async (items) => {
+              await refresh()
+              if (items.length) open(items[0].id)
+              notice(
+                items.some((item) => item.status === 'candidate')
+                  ? '新经验已加入待确认，请核对后再启用'
+                  : '经验已在库中，保留原状态',
+              )
+            }}
+          />
         ) : page === 4 ? (
           <ImpactPage data={data} edit={edit} open={open} disable={flip} guide={() => popup('trial')} />
         ) : page === 5 ? (
           <div className="page">
             <h2>组合你的资源包</h2>
-            <p>选择想要复用的资源，导出到另一台设备或与他人分享。</p>
+            <p>选择想要复用的资源，导出到另一台设备或与他人分享。已过期的资源不参与导出。</p>
             <div className="packtools">
               <label className="check">
                 <input
@@ -825,11 +932,11 @@ function App() {
               </label>
               <small>包含任务领域与验收标准，不含图片、路径和学习依据。分享前请核对正文。</small>
               <div className="line">
-                <strong>已选 {selected.length} 条</strong>
-                <button disabled={!selected.length} className="btn" onClick={() => download('md')}>
+                <strong>已选 {exportable.length} 条</strong>
+                <button disabled={!exportable.length} className="btn" onClick={() => download('md')}>
                   Markdown
                 </button>
-                <button disabled={!selected.length} className="primary" onClick={() => download('json')}>
+                <button disabled={!exportable.length} className="primary" onClick={() => download('json')}>
                   <ArrowDownToLine />
                   导出 JSON
                 </button>
@@ -842,7 +949,7 @@ function App() {
             <p>
               {page === 2
                 ? '单次选择保留为候选。你可以随时查看依据、修改或停用。'
-                : '评价会影响下次匹配的排序。是否需要再次纠正可单独标记，仅用于统计。不确定时可以留空。'}
+                : '评价和纠正标记分别记录，会影响后续相同领域的排序。不确定时可以留空。'}
               {activity.length >= 500 && '此处仅检索最近 500 条动态。'}
             </p>
             {page === 3 && (
@@ -855,13 +962,7 @@ function App() {
               </div>
             )}
             {page === 2 && candidate > 0 && (
-              <button
-                className="warning"
-                onClick={() => {
-                  go(0)
-                  filter('candidate')
-                }}
-              >
+              <button className="warning" onClick={candidates}>
                 {candidate} 条资源待确认
                 <ChevronRight />
               </button>
@@ -902,8 +1003,24 @@ function App() {
           </div>
         )}
       </main>
-      {(modal === 'edit' || modal === 'scope') && (
-        <Editor {...props} initial={draft} saved={saved} focusDomains={modal === 'scope'} />
+      {(modal === 'edit' || modal === 'scope' || modal === 'renew') && (
+        <Editor
+          {...props}
+          initial={draft}
+          saved={saved}
+          focusDomains={modal === 'scope'}
+          focusDate={modal === 'renew'}
+        />
+      )}
+      {modal === 'resolve' && pair && (
+        <Resolve
+          pair={pair}
+          close={close}
+          finish={async (item) => {
+            await saved(item)
+            notice('所选经验已启用，另一条已停用')
+          }}
+        />
       )}
       {modal === 'trial' && (
         <TrialGuide

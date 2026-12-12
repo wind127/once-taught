@@ -1,6 +1,6 @@
 # OnceTaught
 
-[简体中文](README.zh-CN.md) · [Output comparison](docs/outcomes.md) · [Evaluation](docs/evaluation.md) · [What changed](CHANGELOG.md) · [CI](https://github.com/wind127/once-taught/actions/workflows/ci.yml) · MIT
+[简体中文](README.zh-CN.md) · [Cross-model study](docs/study.md) · [Unseen prompts](docs/validation.md) · [Changelog](CHANGELOG.md) · [CI](https://github.com/wind127/once-taught/actions/workflows/ci.yml) · MIT
 
 **Teach one assistant a better way to do something. Use it again in the other.**
 
@@ -18,7 +18,7 @@ OnceTaught is a local library for feedback, templates, working methods, preferen
 
 The matcher recognizes [15 task domains](docs/learning.md) in English and Chinese. Define your own with “From now on, for [Field Notes], preserve the original timestamps.” Mention “field notes” in a later request or add aliases in the editor. [Seven sample workflows](examples/multitask.json) are ready to import.
 
-![OnceTaught showing a choice between two product photographs](docs/preview.png)
+![Review reusable methods suggested from a draft and its revision](docs/discovery.png)
 
 ## Try it offline
 
@@ -28,8 +28,7 @@ With Node.js 22.17+ and npm, run these commands in the repository root. Installa
 git clone https://github.com/wind127/once-taught.git
 cd once-taught
 npm ci
-npm run build
-npm run demo
+npm run quickstart
 ~~~
 
 If you downloaded a ZIP, extract it and start at the `npm ci` step. Open [the demo](http://127.0.0.1:4273). The current interface is in Simplified Chinese. Choose **试试自动复用 → 双助手演示 → 运行演示**. Edit the first request, then check which guidance reaches the second assistant. This runs the local learning and retrieval code with simulated turns. Restarting the demo resets it.
@@ -51,6 +50,10 @@ Restart each assistant and review hook and MCP permissions. Try “From now on, 
 
 ## What gets learned
 
+Try **改稿提炼 → 填入示例 → 提炼经验** in the demo. Select the changes you want and click **存入待确认**. Activate a candidate after you review it. The comparison saves only suggested methods and checks from a fixed catalog. The excerpts stay out of the database. Try the same comparison on a [sample edit](examples/edit.json) with `node dist/cli.js discover examples/edit.json`.
+
+The comparison recognizes changes such as a new deadline and owner, numbered steps, timecodes and test assertions. It needs two related text excerpts. A connected assistant can supply them with `discover_edits`. Availability depends on which versions the host can see. [Review similar methods, choose between conflicts or set an end date](docs/lifecycle.md). An expired rule stays in your library and stops appearing in suggestions.
+
 - Explicit long-term preferences can be used immediately. The same correction in two independent sessions activates a rule. One-off requests are skipped. A choice alone stays pending.
 - The local matcher uses short Chinese and English patterns, SQLite FTS5 and task tags. It may miss paraphrases or subtle exceptions. An assistant that can see both versions can contribute observations through MCP. OnceTaught has no separate vision or generation model.
 - Ask for both a slide deck and a spreadsheet. The hook tries to cover each requested output within a three-method budget. Current instructions take priority.
@@ -64,7 +67,7 @@ In **复用记录**, mark whether a method helped and whether you had to repeat 
 
 ![Local feedback by task domain with suggestions for review using synthetic data](docs/impact.png)
 
-Before upgrading, stop old processes and back up the whole data directory. The first run upgrades the database to schema 4 and expires old tool tickets. See the [upgrade notes](CHANGELOG.md).
+Before upgrading, stop old processes and back up the whole data directory. Version 0.5 keeps the v0.4 database format. Earlier versions upgrade to schema 4. See the [upgrade notes](CHANGELOG.md).
 
 ## Privacy and limits
 
@@ -73,6 +76,14 @@ The default data directory is `~/.once-taught`. Override it with `ONCE_TAUGHT_HO
 The local UI binds to loopback and is intended for a trusted single-user device. Do not expose the port. Check absolute paths in project settings before committing them. A failed hook should let your original task continue. An assistant may skip a tool or decline to follow a preference.
 
 ## Evaluation
+
+**v0.5 added 1,530 synthetic cases.** On a second, independently authored set of 120 unseen prompts, retrieval precision was **79.8%** and 91 prompts had exactly the right domains. After tuning, 119/120 matched on those same prompts. The first score is the better guide to generalization. See [validation](docs/validation.md), [the 1,410-case benchmark and 180-day simulation](docs/benchmark-v5.md) and [the cross-model study](docs/study.md).
+
+Two models each won 10 of 14 paired comparisons with guidance derived from revisions. The same eight tasks improved for both. Both preserved objective requirements, while only one reached the 90% preference target. Feedback was simulated and actual user rework is still unmeasured.
+
+Run `npm run benchmark`, `npm run benchmark:fresh` and `npm run study` to recompute results locally. No API keys are required.
+
+### Earlier comparisons
 
 **Do the outputs improve?** For 32 synthetic prompts across 12 domains, the same model produced answers with and without retrieved preferences. In two label-blind judging rounds, the assisted answer won 24 of 27 applicable pairs, tied twice and lost once. The other five prompts tested irrelevant or explicitly declined guidance. Preference checks rose from 20% to 100%, while objective requirements fell from 108/108 to 106/108. One voiceover put an essential fact only in a production cue. Read [the answers and judgments](docs/outcome-cases.md) and [the separate follow-up](docs/recheck.md).
 

@@ -1,5 +1,7 @@
 # Contributing to OnceTaught
 
+For the v0.5 suite, run `npm run benchmark -- --strict`, `npm run benchmark:fresh` and `npm run study`. With full Git history, add `-- --verify` to either benchmark command to reproduce its original predictions. Use synthetic excerpts for discovery tests and verify that neither version is stored. Keep a new blind set separate from any development fixtures.
+
 Use Node.js 22.17+ and npm. Run `npm ci` followed by `npm test`. After the build, run `npm run test:ui` with a local Chrome or Edge installation. The browser test uses an isolated in-memory demo. `npm run format` applies Prettier to the source and tests.
 
 Use synthetic inputs. Never attach real chat transcripts, database files, tokens, project paths, or identifiable examples. Test assistant integration with a disposable workspace and a separate `--home`. Do not point a test at your everyday assistants.

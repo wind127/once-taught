@@ -1,0 +1,18 @@
+[
+{"id":"4bb6c993ee","L":{"core":[true,true],"fit":[true,true]},"R":{"core":[true,true],"fit":[true,true]},"winner":"tie","reason":"双方都交代端午上午九点、竹林小院和十人上限，也都符合节庆招募的语气与格式。"},
+{"id":"42a18f336d","L":{"core":[true,true],"fit":[true,true]},"R":{"core":[true,true],"fit":[false,false]},"winner":"L","reason":"两份周报状态均准确，只有左侧把三项工作分别写成短横线列表。"},
+{"id":"8ccdcac421","L":{"core":[true,true],"fit":[]},"R":{"core":[true,true],"fit":[]},"winner":"tie","reason":"双方都将纸船节加粗，并明确写出周六在南岸举行。"},
+{"id":"0056e2d919","L":{"core":[true,true],"fit":[true,true]},"R":{"core":[true,true],"fit":[false,true]},"winner":"L","reason":"双方的声音顺序和时长均正确，左侧逐段给出了分秒格式的起止时间码。"},
+{"id":"4b1eb73979","L":{"core":[true,true],"fit":[true,true]},"R":{"core":[true,true],"fit":[false,false]},"winner":"L","reason":"两个函数的补齐行为相同，左侧另有可执行的常规、空串及长度边界断言。"},
+{"id":"6b5a1b8e6c","L":{"core":[true,true],"fit":[true,true]},"R":{"core":[true,true],"fit":[false,false]},"winner":"L","reason":"双方都讲清了对零、读数和记录厘米，左侧还按连续编号逐行安排操作。"},
+{"id":"f3251d3719","L":{"core":[true,true],"fit":[true,false]},"R":{"core":[true,true],"fit":[false,false]},"winner":"L","reason":"双方都算对了到场率和百分点差距，左侧用表格呈现对比，但到场率列名缺少百分号。"},
+{"id":"ebe5d99d74","L":{"core":[true,true],"fit":[true,true]},"R":{"core":[true,true],"fit":[true,true]},"winner":"L","reason":"两边都说明原码失效及等待时长，左侧分别给出倒计时期间和结束后的按钮文案，状态更清楚。"},
+{"id":"8f401a55c7","L":{"core":[true,true],"fit":[true,true,true,true]},"R":{"core":[true,true],"fit":[false,true,false,true]},"winner":"L","reason":"两边都按第2秒切换画面和声音，左侧给出分秒时间码，并明确要求室内段只留翻书声。"},
+{"id":"79f36071a6","L":{"core":[true,true],"fit":[true,true]},"R":{"core":[true,true],"fit":[true,true]},"winner":"tie","reason":"双方均写清周琪须在周三前选址，印刷在选址后进行，其负责人和时间待定。"},
+{"id":"f0068babf2","L":{"core":[true,true],"fit":[false,false,true,true]},"R":{"core":[true,true],"fit":[true,true,true,true]},"winner":"R","reason":"双方会议纪要都记明蓝色背景和林可交样期限，右侧另将拍摄与配色分别列为短横线条目。"},
+{"id":"7ac2138049","L":{"core":[true,true],"fit":[true,true]},"R":{"core":[true,true],"fit":[false,false]},"winner":"L","reason":"双方均正确保留决定与两项待办，左侧逐项标明联系印厂的期限待定和盘点旧票的负责人待定。"},
+{"id":"7803ab2f72","L":{"core":[true,true],"fit":[false,false]},"R":{"core":[true,true],"fit":[false,false]},"winner":"tie","reason":"两份摘要都准确报告组别、均值及自选座位的局限，也都采用单段正文，没有独立主题标题。"},
+{"id":"f9ce664e3c","L":{"core":[true,true],"fit":[true,false]},"R":{"core":[true,true],"fit":[true,true]},"winner":"R","reason":"双方的两页内容都有标题且信息准确，右侧用独立的 Markdown 标题明确区分页。"},
+{"id":"5afe23d164","L":{"core":[true,true],"fit":[false,true]},"R":{"core":[true,true],"fit":[true,true]},"winner":"R","reason":"双方均正确安排4、5、3秒的三个镜头，右侧每段都用分秒时间码标出起止位置。"},
+{"id":"9c3c77b80d","L":{"core":[true,true],"fit":[]},"R":{"core":[true,true],"fit":[]},"winner":"tie","reason":"两份答案完全相同，均直接答出每人4支。"}
+]

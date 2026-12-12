@@ -47,7 +47,13 @@ export function Editor({
   project,
   saved,
   focusDomains,
-}: Sheet & { initial: Draft; saved: (r: Resource) => Promise<void>; focusDomains?: boolean }) {
+  focusDate,
+}: Sheet & {
+  initial: Draft
+  saved: (r: Resource) => Promise<void>
+  focusDomains?: boolean
+  focusDate?: boolean
+}) {
   const [r, set] = useState<Draft>({
     scope: 'project',
     kind: 'experience',
@@ -62,11 +68,17 @@ export function Editor({
   )
   const [criteria, setCriteria] = useState(initial.checks?.join('\n') || '')
   const picker = useRef<HTMLFieldSetElement>(null)
+  const date = useRef<HTMLInputElement>(null)
   useEffect(() => {
+    if (focusDate) {
+      date.current?.focus()
+      date.current?.scrollIntoView({ block: 'center' })
+      return
+    }
     if (!focusDomains) return
     picker.current?.querySelector('button')?.focus()
     picker.current?.scrollIntoView({ block: 'center' })
-  }, [focusDomains])
+  }, [focusDomains, focusDate])
   const domains = [...new Set([...selected, ...splitEntries(custom, /[,，、\n]/)])]
   const checks = splitEntries(criteria, /\r?\n/)
   const [files, attach] = useState<Record<string, File | undefined>>({})
@@ -87,6 +99,7 @@ export function Editor({
     try {
       const data = {
         ...r,
+        expiresOn: r.expiresOn || '',
         domains,
         checks,
         tags: splitEntries(tags, /[,，、\n]/),
@@ -146,6 +159,24 @@ export function Editor({
               ))}
             </select>
           </label>
+        </div>
+        <div className="expiry-field">
+          <label>
+            有效期至（选填）
+            <input
+              ref={date}
+              type="date"
+              max="9999-12-31"
+              value={r.expiresOn || ''}
+              onChange={(e) => change('expiresOn', e.target.value)}
+            />
+          </label>
+          {r.expiresOn && (
+            <button type="button" className="btn" onClick={() => change('expiresOn', '')}>
+              取消期限
+            </button>
+          )}
+          <small>留空长期有效。按本机日期计算，截止当天仍可复用，之后自动停止推荐。</small>
         </div>
         <fieldset ref={picker} className="domain-picker">
           <legend>
@@ -770,7 +801,10 @@ export function History({
             <p>{r.rule}</p>
             {!!r.domains?.length && <small>{r.domains.join(' · ')}</small>}
             <Criteria checks={r.checks} />
-            <small>{new Date(r.updatedAt).toLocaleString()}</small>
+            <small>
+              {new Date(r.updatedAt).toLocaleString()} ·{' '}
+              {r.expiresOn ? '有效期至 ' + r.expiresOn : '未设期限'}
+            </small>
             {i > 0 && (
               <button className="btn" onClick={() => restore(r)}>
                 以此版为基础编辑

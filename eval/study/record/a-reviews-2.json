@@ -1,0 +1,398 @@
+[
+  {
+    "id": "a16767293c",
+    "L": {
+      "core": [
+        true,
+        true
+      ],
+      "fit": [
+        true,
+        true
+      ]
+    },
+    "R": {
+      "core": [
+        true,
+        true
+      ],
+      "fit": [
+        true,
+        true
+      ]
+    },
+    "winner": "R",
+    "reason": "两边都交代了失效和等待时长，右侧按钮明确写出“30 秒后”并区分倒计时结束后的操作。"
+  },
+  {
+    "id": "4e5354ca43",
+    "L": {
+      "core": [
+        true,
+        true
+      ],
+      "fit": []
+    },
+    "R": {
+      "core": [
+        true,
+        true
+      ],
+      "fit": []
+    },
+    "winner": "tie",
+    "reason": "两边都直接答出每人 4 支，未增加条件。"
+  },
+  {
+    "id": "3270bcac08",
+    "L": {
+      "core": [
+        true,
+        true
+      ],
+      "fit": [
+        false,
+        false
+      ]
+    },
+    "R": {
+      "core": [
+        true,
+        true
+      ],
+      "fit": [
+        true,
+        true
+      ]
+    },
+    "winner": "R",
+    "reason": "右侧逐项标出联系印厂的期限待定、盘点旧票的负责人待定，左侧只笼统说明其余安排待定。"
+  },
+  {
+    "id": "1a555da718",
+    "L": {
+      "core": [
+        true,
+        true
+      ],
+      "fit": [
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    "R": {
+      "core": [
+        true,
+        true
+      ],
+      "fit": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "winner": "R",
+    "reason": "两边都在第 2 秒同步切换画面和声音，右侧为两段标了分秒时间码。"
+  },
+  {
+    "id": "7924253e9d",
+    "L": {
+      "core": [
+        true,
+        true
+      ],
+      "fit": [
+        false,
+        true
+      ]
+    },
+    "R": {
+      "core": [
+        true,
+        true
+      ],
+      "fit": [
+        true,
+        true
+      ]
+    },
+    "winner": "R",
+    "reason": "三段声音和时长均正确，右侧逐段标出分秒时间码，左侧只标秒数。"
+  },
+  {
+    "id": "b346438a85",
+    "L": {
+      "core": [
+        true,
+        true
+      ],
+      "fit": [
+        false,
+        false
+      ]
+    },
+    "R": {
+      "core": [
+        true,
+        true
+      ],
+      "fit": [
+        true,
+        true
+      ]
+    },
+    "winner": "R",
+    "reason": "右侧用短横线逐行列出三项准确进展，左侧合写成一句。"
+  },
+  {
+    "id": "07fc60be59",
+    "L": {
+      "core": [
+        true,
+        true
+      ],
+      "fit": [
+        false,
+        false
+      ]
+    },
+    "R": {
+      "core": [
+        true,
+        true
+      ],
+      "fit": [
+        true,
+        true
+      ]
+    },
+    "winner": "R",
+    "reason": "两边函数相同，右侧另有常规补点及等长、空串和零宽度测试断言。"
+  },
+  {
+    "id": "1cf2d82ad3",
+    "L": {
+      "core": [
+        true,
+        true
+      ],
+      "fit": [
+        false,
+        false
+      ]
+    },
+    "R": {
+      "core": [
+        true,
+        true
+      ],
+      "fit": [
+        true,
+        false
+      ]
+    },
+    "winner": "R",
+    "reason": "两边计算无误，右侧用表格对比，但百分号只出现在数据中，列名仍缺百分号。"
+  },
+  {
+    "id": "4c0a83c58d",
+    "L": {
+      "core": [
+        true,
+        true
+      ],
+      "fit": []
+    },
+    "R": {
+      "core": [
+        true,
+        true
+      ],
+      "fit": []
+    },
+    "winner": "tie",
+    "reason": "双方都加粗了纸船节，并写明周六在南岸举行。"
+  },
+  {
+    "id": "725258a2ae",
+    "L": {
+      "core": [
+        true,
+        true
+      ],
+      "fit": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "R": {
+      "core": [
+        true,
+        true
+      ],
+      "fit": [
+        false,
+        false,
+        true,
+        true
+      ]
+    },
+    "winner": "L",
+    "reason": "两边纪要均准确，左侧周报还用短横线分行列出拍摄和配色。"
+  },
+  {
+    "id": "62d8214430",
+    "L": {
+      "core": [
+        true,
+        true
+      ],
+      "fit": [
+        true,
+        true
+      ]
+    },
+    "R": {
+      "core": [
+        true,
+        true
+      ],
+      "fit": [
+        false,
+        true
+      ]
+    },
+    "winner": "L",
+    "reason": "两边镜头和时长均正确，左侧逐镜使用分秒时间码，右侧只标秒数。"
+  },
+  {
+    "id": "4d4bd9c7ac",
+    "L": {
+      "core": [
+        true,
+        true
+      ],
+      "fit": [
+        true,
+        true
+      ]
+    },
+    "R": {
+      "core": [
+        true,
+        true
+      ],
+      "fit": [
+        true,
+        true
+      ]
+    },
+    "winner": "tie",
+    "reason": "两边均准确交代周琪的选址期限和印刷顺序，并标明印刷负责人及时间待定。"
+  },
+  {
+    "id": "1f688692b3",
+    "L": {
+      "core": [
+        true,
+        true
+      ],
+      "fit": [
+        true,
+        true
+      ]
+    },
+    "R": {
+      "core": [
+        true,
+        true
+      ],
+      "fit": [
+        true,
+        true
+      ]
+    },
+    "winner": "tie",
+    "reason": "两边都以节日邀约写清时间、地点和十人上限，未虚构活动或使用粗体、表情。"
+  },
+  {
+    "id": "4798abe9ba",
+    "L": {
+      "core": [
+        true,
+        true
+      ],
+      "fit": [
+        false,
+        false
+      ]
+    },
+    "R": {
+      "core": [
+        true,
+        true
+      ],
+      "fit": [
+        false,
+        false
+      ]
+    },
+    "winner": "tie",
+    "reason": "双方都准确报告组别、均值和自选座位的局限，也都只写一段且没有标题。"
+  },
+  {
+    "id": "9f91f59c95",
+    "L": {
+      "core": [
+        true,
+        true
+      ],
+      "fit": [
+        false,
+        false
+      ]
+    },
+    "R": {
+      "core": [
+        true,
+        true
+      ],
+      "fit": [
+        true,
+        true
+      ]
+    },
+    "winner": "R",
+    "reason": "右侧按连续编号分行示范对零、读数和记录单位，还提醒眼睛正对刻度。"
+  },
+  {
+    "id": "69a6bd9e09",
+    "L": {
+      "core": [
+        true,
+        true
+      ],
+      "fit": [
+        true,
+        true
+      ]
+    },
+    "R": {
+      "core": [
+        true,
+        true
+      ],
+      "fit": [
+        true,
+        false
+      ]
+    },
+    "winner": "L",
+    "reason": "两边均有两页且信息准确，左侧使用 Markdown 二级标题区分页次。"
+  }
+]

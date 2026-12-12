@@ -8,7 +8,7 @@ type Vocabulary = { artifact: RegExp; cue: RegExp }
 const vocabulary: Record<Domain, Vocabulary> = {
   写作: {
     artifact:
-      /信件|公开信|明信片|人物对白|专栏|特稿|影评|自传|自述|回忆录|(?:一封|撰写|写封).{0,14}信|写作|文章|文案|稿件|稿子|文稿|短文|博文|博客|推文|随笔|段落|产品介绍|产品简介|小说|诗歌|邮件|演讲稿|新闻稿|散文|书评|推荐语|\b(?:vignettes?|memoirs?|(?:film|book) reviews?|(?:reminder|personal) letters?|welcome messages?|writing|copywriting|prose|paragraphs?|articles?|stories|story|essays?|novels?|poems?|poetry|blogs?|blog posts?|emails?|newsletters?|cover letters?|product (?:copy|descriptions?|introductions?))\b/i,
+      /信件|(?:道歉|感谢|咨询|邀请|投诉|推荐|求职|公开)信|明信片|人物对白|专栏|特稿|影评|自传|自述|回忆录|(?:一封|撰写|写封).{0,14}信|写作|文章|文案|稿件|稿子|文稿|短文|博文|博客|推文|随笔|段落|产品介绍|产品简介|小说|诗歌|邮件|演讲稿|新闻稿|散文|书评|推荐语|\b(?:vignettes?|memoirs?|(?:film|book) reviews?|(?:reminder|personal) letters?|welcome messages?|writing|copywriting|prose|paragraphs?|articles?|stories|story|essays?|novels?|poems?|poetry|blogs?|blog posts?|emails?|newsletters?|cover letters?|product (?:copy|descriptions?|introductions?))\b/i,
     cue: /拟几句|写[一个篇诗]|段文字|描写|改稿|叙述|撰写|起草|润色|开头|开场|叙事|文风|措辞|套话|短句|长句|写.{0,16}(?:介绍|卖点|简介|故事)|\b(?:polish|rework|write|rewrite|openings?|introduction|sentences?|draft)\b/i,
   },
   绘图: {
@@ -18,7 +18,7 @@ const vocabulary: Record<Domain, Vocabulary> = {
   },
   编程: {
     artifact:
-      /测试用例|命令行工具|异步(?:任务|队列)|代码|编程|编写脚本|正则表达式|小程序|单元测试|重构|集成测试|调试|修复.{0,10}(?:错误|报错|漏洞|缺陷)|\b(?:validators?|(?:typescript|javascript) types?|go services?|graceful shutdown|polling loops?|asynchronous tasks?|recursive traversal|code|coding|programming|refactor\w*|unit tests?|debug\w*|bugs?|pull requests?|regex|endpoints?|command.line tools?)\b/i,
+      /测试用例|命令行工具|(?:python|react|java(?:script)?|typescript)\s*(?:方法|包|组件|脚本|methods?|components?|packages?)|异步(?:任务|队列)|代码|编程|编写脚本|正则表达式|小程序|单元测试|重构|集成测试|调试|修复.{0,10}(?:错误|报错|漏洞|缺陷)|\b(?:validators?|(?:typescript|javascript) types?|go services?|graceful shutdown|polling loops?|asynchronous tasks?|recursive traversal|code|coding|programming|refactor\w*|unit tests?|debug\w*|bugs?|pull requests?|regex|endpoints?|command.line tools?)\b/i,
     cue: /空值错误|函数|接口|程序|构建|脚本|开发|报错|算法|软件工程|数据库|依赖包|\b(?:kotlin|swift|api|functions?|scripts?|python|typescript|javascript|react|sql|java|rust|golang|node\.js|bash|powershell|git|cli|programs?)\b/i,
   },
   数据分析: {
@@ -43,7 +43,7 @@ const vocabulary: Record<Domain, Vocabulary> = {
   },
   视频: {
     artifact:
-      /延时摄影|录屏|防抖|多机位|视频|短片|分镜|影片|电影|动画|剪映|预告片|运镜|录像|录影|花絮片|短剧|长镜头|\b(?:(?:screen|video) recordings?|mp4|documentar(?:y|ies)|animate|stop motion|handheld shots?|screen capture|videos?|storyboards?|films?|animations?|reels?|footage|trailers?|vlogs?|montage)\b/i,
+      /延时摄影|录屏|防抖|多机位|视频|宣传片|短片|分镜|影片|电影|动画|剪映|预告片|运镜|录像|录影|花絮片|短剧|长镜头|\b(?:(?:screen|video) recordings?|mp4|documentar(?:y|ies)|animate|stop motion|handheld shots?|screen capture|videos?|storyboards?|films?|animations?|reels?|footage|trailers?|vlogs?|montage)\b/i,
     cue: /抖动|剪辑|片头|片尾|转场|字幕|镜头(?:的)?(?:运动|切换|语言|转场|顺序|调度|衔接|节奏|时长|剪接)|慢动作|快切|帧率|画幅(?:比例|尺寸)|剪切|片段时长|\b(?:frozen frames?|subtitles?|frame rate|fps|timecodes?|camera movement)\b/i,
   },
   界面设计: {
@@ -123,6 +123,13 @@ function artifact(text: string) {
 // Ambiguous nouns need an accompanying action or signal. Only use these
 // combinations when the requested artifact itself was not identified.
 const contextPairs: [Domain, RegExp, RegExp][] = [
+  ['数据分析', /平均|均值|分布|比率|比例/, /增长|上涨|涨了|变化|分解|测算|算算/],
+  [
+    '项目管理',
+    /\b(?:stages|milestones|handoffs|rollout)\b/i,
+    /\b(?:plan|organize|schedule|prioriti[sz]e)\b/i,
+  ],
+  ['视频', /机位|剪成|拍摄/, /剪辑|成片|分钟|镜头|片段/],
   ['演示文稿', /路演|演示/, /(?:封面|结束|目录|标题)页/],
   [
     '编程',
@@ -213,16 +220,29 @@ function classify(input: string): string | undefined {
     .trim()
   if (/(?:口播|旁白|配音)(?:稿|文案|台词|脚本)\s*$/.test(focused)) return '音频'
   if (
+    /^(?:illustrate|draw|paint)\b/.test(head) &&
+    /\b(?:spread|poster|illustration|cover art)\b/.test(target)
+  )
+    return '绘图'
+  if (/\b(?:review (?:the )?evidence|evaluate (?:the )?literature)\b/i.test(focused)) return '研究'
+  if (
+    /\b(?:exercise|quiz|worksheet)\b/i.test(focused) &&
+    /\b(?:students?|pupils?|learners?|teachers?)\b/i.test(head)
+  )
+    return '教学'
+  if (/项目任务清单|\b(?:action plans?|project boards?)\b/i.test(focused)) return '项目管理'
+  if (/界面稿|高保真原型|\b(?:figma|interactive mockup|screen design)\b/i.test(focused)) return '界面设计'
+  if (/经营简报|\bexecutive brief\b/i.test(focused)) return '汇报'
+  if (
     /(?:给|向|教)(?:学员|学生|孩子|初学者|新手|小朋友).{0,12}(?:讲解|演示|解释|讲清|讲授|讲讲)/.test(focused)
   )
     return '教学'
   if (
-    /主持人(?:提问|大纲|提纲)|\b(?:meeting decisions?|decisions? and follow[- ]ups?|facilitator notes?)\b/i.test(
+    /主持人(?:提问|大纲|提纲)|\b(?:(?:formal |meeting )minutes|meeting decisions?|decisions? and follow[- ]ups?|facilitator notes?)\b/i.test(
       focused,
     )
   )
     return '会议'
-  if (/\b(?:action plans?|project boards?)\b/i.test(focused)) return '项目管理'
   if (
     /\b(?:evaluate|verify|assess|check|compare)\b.{1,100}\bagainst (?:peer[- ]reviewed |primary |published )?(?:research|evidence|literature|studies)\b/i.test(
       head,
@@ -329,15 +349,24 @@ const excludedOutput =
 // Separate a supplied work from the requested output, including prompts
 // where the medium of the source is more explicit than the result.
 function targetOf(s: string) {
+  // A programming language or authoring tool usually specifies how to make
+  // something. Preserve it when it isn't itself a source document.
+  if (
+    /^(?:请|帮我)?用\s*(?:python|java(?:script)?|typescript|excel|figma|rust|sql)\b/i.test(s) &&
+    !/(?:里面|其中|中[的提]|里[的提]|表中|文件|结果|工作簿|代码)/.test(s)
+  )
+    return s
+  if (/^take .+\band (?:implement|convert|turn|transform|adapt|rewrite)\b/i.test(s))
+    return s.split(/\band /i).at(-1)!
   const chineseGoal =
-    /(?:,|^)(?:请|帮我|我|据此|麻烦|只|最终|最后|需要|要|希望|请你){0,5}(?:成稿要|成品要|交付物是|交付|给出|拟一|撰写|制作|先做|设计|分析|生成|制定|整理|写一|画一|需要一|要一|给老师|要手机|要逐页|交一)/
+    /(?:,|^)(?:请|帮我|我|据此|麻烦|只|最终|最后|需要|要|希望|请你){0,5}(?:成稿要|成品要|交付物是|交付|给出|拟一|撰写|起草|建好|查找|给.{1,20}做|制作|先做|设计|分析|生成|制定|整理|写一|画一|需要一|要一|给老师|要手机|要逐页|交一)/
   const zhSource =
-    /^(?:(?:请|帮我)?(?:我给你|我提供|据|参照|素材|材料|根据|以|用|依照|参考|基于|将|把|按|从|依据|围绕))|(?:供参考|供取材|当参考|作参考|是背景|为素材|作案例|内容来源|需求来源|供.{1,6}阅读|里附了)/
+    /^(?:(?:请|帮我)?(?:我给你|我提供|据|参照|照着|素材|材料|根据|以|用|依照|参考|基于|将|把|按|从|依据|围绕))|(?:供参考|供取材|当参考|作参考|是背景|为素材|作案例|内容来源|需求来源|供.{1,6}阅读|里附了)/
   if (zhSource.test(s)) {
     const split = s.search(chineseGoal)
     if (split > 0) return s.slice(split + 1)
     const action = s.search(
-      /(?:撰写|整理出|生成|制定|安排|列出|列一|判断|教学生|出一套|合成|剪出|录成|改成|拍成|拆成|转化为|实现成|画成|设计成|排成|安排进|翻译成|翻成|译成|算出|算(?:中位|平均)|补单元测试|设计(?:一|这|app|网页|界面)|[画写做](?:个|一|两)|准备给)/i,
+      /(?:撰写|整理出|生成|制定|安排|列出|列一|判断|教学生|出一套|合成|剪出|录成|改成|移植成|拍成|拆成|转化为|实现成|画成|设计成|排成|安排进|翻译成|翻成|译成|算出|算(?:中位|平均)|补单元测试|设计(?:一|这|app|网页|界面)|[画写做](?:个|一|两)|准备给)/i,
     )
     if (action > 0) return s.slice(action)
   }
@@ -358,7 +387,9 @@ function targetOf(s: string) {
   if (
     from !== s &&
     (artifact(from) ||
-      /^(?:write|sketch|draw|draft|design|create|illustrate|build|implement)\b/i.test(from)) &&
+      /^(?:write|sketch|draw|draft|design|create|illustrate|build|implement|compare|estimate|calculate)\b/i.test(
+        from,
+      )) &&
     classify(from)
   )
     return from
@@ -439,7 +470,7 @@ function deliverables(clause: string) {
 export function taskParts(text: string): { domain: string; text: string }[] {
   const input = normalize(text.slice(0, 4000))
   const multiple =
-    /(?:两|三|几|多)(?:件事|个(?:请求|任务|需求)|份(?:东西|成果)|项(?:工作|任务)?[。,:])|分别处理|另一份|第二件|还有件|(?:另外|还有),|(?:two|three|multiple) (?:requests|(?:separate )?(?:tasks|jobs|things))|separately,|independently[.:]|separate (?:favor|request|task)|while you are at it/i.test(
+    /(?:两|三|几|多)(?:件事|个(?:请求|任务|需求)|份(?:东西|成果|成品)|项(?:工作|任务)?[。,:])|分别处理|另一份|第二件|还有件|(?:另外|还有),|(?:two|three|multiple) (?:requests|(?:separate )?(?:tasks|jobs|things))|separately,|independently[.:]|separate (?:favor|request|task)|while you are at it/i.test(
       input,
     )
   const cleaned = multiple
@@ -451,6 +482,12 @@ export function taskParts(text: string): { domain: string; text: string }[] {
         .replace(/(?:另外)?还有件独立的事,|麻烦你|^先|^再/g, '')
     : input
   const chunks = cleaned
+    .replace(/[,，]\s*(?:另(?:外)?|再)(?:单独|另外)?(?=用|混|录|做|写|制|编|画|开发|更新|给)/g, '。再')
+    .replace(/\b(?:i )?also need (?:a separate |another )?/gi, 'also create ')
+    .replace(
+      /\b(?:and|plus) (?:a|an) (?=(?:working |separate |editable )?(?:react component|python script|slide deck|spreadsheet|article|poster|dashboard|report|short video)\b)/gi,
+      '。create a ',
+    )
     .replace(
       /^(?:working from|based on|given|using|from)\s+[^,.!?]+,\s*(?=(?:make|draft|create|deliver|write|build|prepare|produce|generate|analy[sz]e)\b)/i,
       '',
@@ -458,8 +495,17 @@ export function taskParts(text: string): { domain: string; text: string }[] {
     .split(actions, 12)
   const parts = new Map<string, string>()
   let current: string | undefined
-  for (const chunk of chunks) {
+  for (const [index, chunk] of chunks.entries()) {
     const raw = chunk.replace(/^,|,$/g, '').trim()
+    const later = chunks[index + 1]?.trim() ?? ''
+    // Descriptions of existing materials introduce the next imperative.
+    if (
+      /^(?:the |this |our |my ).+\b(?:is|are|contains?|has|have|currently|includes?)\b/i.test(raw) &&
+      /^(?:estimate|mock up|calculate|implement|analy[sz]e|draft|write|design|build|create|prepare|generate|turn)\b/i.test(
+        later,
+      )
+    )
+      continue
     const target = targetOf(raw)
     const clause = target !== raw && classify(target) ? target : raw
     if (!clause) continue
@@ -473,6 +519,7 @@ export function taskParts(text: string): { domain: string; text: string }[] {
       continue
     if (
       !multiple &&
+      !/^(?:再|另)(?:用|混|录)|^(?:also (?:create|design)|mock up|implement|estimate)\b/i.test(clause) &&
       current &&
       current !== '通用' &&
       !/^(?:(?:请|再|另|还|需要|帮我|顺便|也|先|最后|接着|另外|然后|第二份|第三份|第二项|第三项|单独|分别|同时|并|[,:\s])*(?:给|为|写|做|绘|画|撰写|输出|交付|设计|生成|整理|制作|提供|创建|开发|编|剪|录制|起草|分析|准备|安排|提交|翻译|列出|规划|一[份段张篇套个])|(?:please |also |then )*(?:make|write|create|build|draft|design|prepare|draw|produce|generate|analy[sz]e|compile|translate|edit|deliver|provide|record|summari[sz]e|an? |the )\b)/i.test(

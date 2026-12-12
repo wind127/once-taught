@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.0 · 2026-12-12
+
+- Compare drafts locally in **改稿提炼**, with `discover FILE.json`, or via the new MCP tool `discover_edits`. Suggestions contain predefined methods and checks. New discoveries require review and remain in their project. Try [an example](examples/edit.json).
+- Compare similar methods, combine compatible checks, resolve conflicts and set inclusive expiration dates. Each decision is versioned and reversible. See [lifecycle rules](docs/lifecycle.md).
+- Repeated correction marks can lower a method’s ranking in its own domain. The offline trial calculator can measure known-error recurrence independently from correction counts.
+- Improved compound requests, source-to-output conversions and turn-wide opt-outs. A recognized request to skip history now covers the entire hook ticket, even after the assistant shortens its query.
+- Added [1,410 benchmark cases and a 180-day simulation](docs/benchmark-v5.md), [120 independently written validation cases](docs/validation.md) and [64 new cross-model answers](docs/study.md). Frozen first passes remain available. The second unseen set missed precision, transfer and interference targets.
+- The database remains at schema 4. Back up the entire data directory with older processes stopped. Restart connected assistants to refresh tools. Once you set expiration dates, use v0.5 or later on every connected host. Earlier binaries do not enforce expiry. Packs preserve reusable methods and omit dates, votes and private history.
+
 ## 0.4.0 · 2026-12-12
 
 - Multi-output requests can draw on different methods within the three-result limit. Each recommendation shows the relevant task domain. A request to skip prior preferences takes precedence.

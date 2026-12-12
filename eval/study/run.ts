@@ -123,6 +123,7 @@ if (command === 'prepare') {
 if (fingerprint(get('manifest')) !== fingerprint(manifest))
   throw Error('Study retrieval changed. Prepare a fresh run.')
 const results = []
+const wins: string[][] = []
 for (const model of ['a', 'b']) {
   const answers = inputs.flatMap(({ items }, i) => {
     const rows = answer.array().parse(get(model + '-answers-' + (i + 1)))
@@ -145,6 +146,7 @@ for (const model of ['a', 'b']) {
   })
   const result = score(corpus, hits, schedule, answers, reviews)
   const s = result.summary
+  wins.push(result.rows.filter((r) => r.expected.length && r.winner === 'guided').map((r) => r.id))
   if (command === 'report') {
     if (dir !== record) throw Error('Publish only committed records')
     writeFileSync(
@@ -165,6 +167,7 @@ for (const model of ['a', 'b']) {
           ties: s.ties,
           losses: s.losses,
           agreement: s.agreement.n,
+          goals: s.goals,
           plain: s.plain,
           guided: s.guided,
           leaks: s.leaks,
@@ -174,4 +177,15 @@ for (const model of ['a', 'b']) {
         }),
   })
 }
-if (results.length) console.log(JSON.stringify(results, null, 2))
+if (results.length)
+  console.log(
+    JSON.stringify(
+      {
+        results,
+        sharedWins: wins[0].filter((id) => wins[1].includes(id)),
+        primary: tasks.filter((t) => t.expected.length).length,
+      },
+      null,
+      2,
+    ),
+  )

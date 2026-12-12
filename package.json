@@ -1,6 +1,6 @@
 {
   "name": "once-taught",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/wind127/once-taught.git"
@@ -38,6 +38,7 @@
     "build": "tsc && tsc -p web/tsconfig.json && vite build web --outDir ../ui --emptyOutDir",
     "start": "node dist/cli.js serve",
     "demo": "node dist/cli.js serve --demo",
+    "quickstart": "npm run build && npm run demo",
     "pretest": "npm run build",
     "test": "tsx --test --test-concurrency=1 tests/*.test.ts",
     "test:ui": "node tests/browser.mjs",
@@ -46,6 +47,9 @@
     "eval:check": "tsc -p eval/tsconfig.json",
     "ab": "tsx eval/ab/run.ts",
     "ab:recheck": "tsx eval/ab/recheck.ts",
+    "benchmark": "tsx eval/v5/run.ts",
+    "benchmark:fresh": "tsx eval/v5/fresh.ts",
+    "study": "tsx eval/study/run.ts",
     "format": "prettier --write src tests eval/**/*.ts eval/*.ts web/*.tsx web/*.css web/index.html",
     "cli": "node dist/cli.js",
     "prepack": "npm run build"
