@@ -301,7 +301,7 @@ test('tickets do not persist raw turns and imported observation snippets are san
   const serialized = JSON.stringify(rows)
   assert.doesNotMatch(serialized, /testperson|ORCHID|synthetic-private-session/)
   assert.ok(!serialized.includes(ticket))
-  const { id } = lib.backend('codex').record(ticket, {
+  const observation: Observation = {
     kind: 'example',
     title: '段落开头',
     tags: ['写作'],
@@ -310,7 +310,12 @@ test('tickets do not persist raw turns and imported observation snippets are san
     scope: 'project',
     before: '请联系 testperson@example.invalid 查看明细。',
     evidence: '机密字段 password=sample-private-value',
-  })
+  }
+  const api = lib.backend('codex')
+  assert.throws(() => api.record(ticket, observation), /不记录/)
+  assert.deepEqual(lib.list(), [])
+  const cleanTurn = submit(lib, 'codex', a, 'ordinary', '比较这两个开头。')
+  const { id } = api.record(cleanTurn.ticket, observation)
   assert.doesNotMatch(
     JSON.stringify([lib.get(id), lib.versions(id), lib.activity()]),
     /testperson|sample-private-value/,

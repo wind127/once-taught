@@ -425,3 +425,65 @@ test('medium takes precedence over shared editing actions, and critiques remain 
   assert.deepEqual(edit.domains, ['写作'])
   assert.deepEqual(extract('这段文字本次太简短，改成详细版。'), [])
 })
+
+test('artifact and contextual cues distinguish neighboring creative tasks', () => {
+  const requests: Record<string, string[]> = {
+    绘图: ['Sketch a hand-drawn cover for a magazine', 'Paint a book jacket', 'Design an album cover'],
+    写作: ['Draft a cover letter for a studio', '写一篇介绍电影花絮的文章'],
+    界面设计: ['Mock up a checkout screen', 'Design a dashboard mock-up', 'Sketch a login mockup'],
+    音频: [
+      'Compare the sound quality before and after denoising',
+      'Reduce the hiss in the dialogue',
+      'Denoise the voice track',
+    ],
+    视频: ['把春游录像剪成两分钟的花絮', '整理演出花絮，控制各镜头的时长', '给成片的镜头排序并做转场'],
+    翻译: ['对照源稿检查是否漏译或错译', '逐句找出误译', 'Check for untranslated passages'],
+  }
+  const misses = Object.entries(requests).flatMap(([expected, prompts]) =>
+    prompts
+      .filter((prompt) => tasks(prompt).join() !== expected)
+      .map((prompt) => prompt + ' → ' + tasks(prompt).join('/')),
+  )
+  assert.deepEqual(misses, [])
+})
+
+test('analysis and meeting cues do not outweigh explicit deliverables', () => {
+  const requests: Record<string, string[]> = {
+    数据分析: [
+      '按渠道聚合埋点日志',
+      '核对点击率的分母口径',
+      'Compare conversion rates across cohorts',
+      'Aggregate request logs by region',
+    ],
+    会议: [
+      '梳理评审会的待议事项',
+      '请区分已决议题和待议题',
+      '准备下周的协调会',
+      'List pending decisions from the planning meeting',
+    ],
+    演示文稿: ['把评审会的决议整理为幻灯片', 'Prepare a slide deck about sound quality'],
+    编程: ['编写脚本导出日志', 'Write Python code to aggregate request logs'],
+    汇报: ['根据讨论会上的意见准备周报', '先聚合访问日志，最终交付日报'],
+    绘图: ['Denoise this photo'],
+  }
+  const misses = Object.entries(requests).flatMap(([expected, prompts]) =>
+    prompts
+      .filter((prompt) => tasks(prompt).join() !== expected)
+      .map((prompt) => prompt + ' → ' + tasks(prompt).join('/')),
+  )
+  assert.deepEqual(misses, [])
+})
+
+test('ambiguous keywords alone are insufficient to infer the new task domains', () => {
+  for (const [text, unwanted] of [
+    ['This policy will cover lost luggage', '绘图'],
+    ['Sketch a plan for the day', '绘图'],
+    ['保存这份日志', '数据分析'],
+    ['Explain a denominator to students', '数据分析'],
+    ['这款镜头有几个版本', '视频'],
+    ['我会晚一点到', '会议'],
+    ['我们下周会一起出门', '会议'],
+    ['How do I mock a dependency?', '界面设计'],
+  ])
+    assert.ok(!tasks(text).includes(unwanted), text)
+})

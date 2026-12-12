@@ -15,11 +15,13 @@ const { values } = parseArgs({
     baseline: { type: 'boolean' },
     json: { type: 'boolean' },
     details: { type: 'boolean' },
+    report: { type: 'boolean' },
   },
 })
-const splits = values.split ? [values.split] : ['dev', 'holdout']
-if (!splits.every((s) => s === 'dev' || s === 'holdout'))
-  throw Error('Expected --split dev or --split holdout')
+const available = ['dev', 'holdout', 'confirmation']
+const splits = values.split === undefined ? available : [values.split]
+if (!splits.every((s) => available.includes(s))) throw Error('Expected --split dev, holdout or confirmation')
+if (values.report && (values.split || values.baseline || values.json)) throw Error('Use --report on its own')
 
 // Never check out or execute a caller-supplied Git reference. Reuse the same
 // Node runtime, installed packages, inputs and scoring code for both engines.
@@ -124,6 +126,16 @@ try {
   const probes = guards(engine)
   const broken = Object.keys(probes).filter((k) => !probes[k])
   const pass = results.every((s) => !s.failed.length) && !broken.length
+  if (values.report) {
+    const previous = await baseline()
+    const before = splits.map((split) => evaluate(previous, split))
+    const { markdown } = await import('./report.js')
+    writeFileSync(
+      new URL('../docs/benchmark.md', import.meta.url),
+      markdown(version, before, results, guards(previous), probes),
+      'utf8',
+    )
+  }
   if (values.json) {
     console.log(
       JSON.stringify(
@@ -179,3 +191,5 @@ try {
 } finally {
   mock.timers.reset()
 }
+
+export type Result = ReturnType<typeof evaluate>

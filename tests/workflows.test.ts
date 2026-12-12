@@ -25,6 +25,26 @@ const method: Observation = {
   signal: 'explicit',
 }
 
+test('checks respect current constraints and distinct exclusions survive a pack round trip', (t) => {
+  const lib = memory(t)
+  const base = { ...method, rule: '导出前检查视频画面', domains: ['视频'], checks: ['成片必须包含字幕'] }
+  const first = lib.save({ ...base, avoid: '不要配乐' }, a)
+  const second = lib.save({ ...base, avoid: '不要转场' }, a)
+  assert.equal(lib.search(a, '这次视频不要字幕').length, 0)
+  assert.equal(lib.search(a, '剪辑视频').length, 2)
+  const imported = unpack(memory(t), pack([first, second]), b)
+  assert.deepEqual(
+    imported.map((r) => r.avoid),
+    [first.avoid, second.avoid],
+  )
+})
+
+test('private identifier values cannot escape through checks in a default export', (t) => {
+  const lib = memory(t)
+  const r = lib.save({ ...method, checks: ['验证码为654321', 'Verification code is 222333'] }, a)
+  assert.doesNotMatch(JSON.stringify(r) + pack([r]) + markdown([r]), /654321|222333/)
+})
+
 function memory(t: TestContext) {
   const lib = new Library('', true)
   t.after(() => lib.close())

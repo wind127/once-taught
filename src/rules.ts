@@ -37,6 +37,10 @@ const tagsOf = (map: Record<string, RegExp>, text: string) =>
 const hidden = '[已隐藏]'
 export function redact(text: string): string {
   return text
+    .replace(
+      /(?:验证码|身份证(?:号码?)?|证件号|银行卡号|银行账号|信用卡号|护照号|社保号|\b(?:passport number|social security number|bank account number|ssn|one[- ]time (?:code|password)|verification code)\b)\s{0,12}(?:为|是|[=:：]|is)?\s{0,12}["']?[a-z-]{0,12}\d[\w-]*/gi,
+      hidden,
+    )
     .replace(/-----BEGIN [^\n-]*PRIVATE KEY-----[\s\S]*?(?:-----END [^\n-]*PRIVATE KEY-----|$)/gi, hidden)
     .replace(
       /(?:authorization\s*:\s*bearer|bearer|api[_-]?key|access[_-]?token|token|password|passwd|secret|密码|密钥|口令)["']?\s*(?:[=:：]|为|是|\s)\s*["']?[^\s,，。'"]+/gi,
@@ -97,11 +101,43 @@ export function tokens(text: string): string[] {
 const temporary =
   /仅限|这回|(?:这[一两几]?|本)[次版篇张段稿轮]|当前(?:任务|版本)|暂时|临时|今天(?!开始|起)|今晚|刚才|\b(?:this (?:one|once|time|task|article|image|version|draft|poster|photo|report|round|meeting|video|deck|spreadsheet|project|lesson)|just for|today|for now|temporarily|only here|one[- ]off)\b/i
 const explicit =
-  /^(?:(?:请|麻烦)?(?:记住|记一下|记得)[,:\s]*)?(?:我(?:希望|要求)?你?)?(?:从(?:今(?:天)?|现在)(?:起|开始)|以后|今后|往后|每次|一直|平时|通常|默认|长期|习惯(?:于)?|更?偏好|更?喜欢|不喜欢|讨厌|请始终|始终)|^(?:please )?(?:from now on|going forward|in (?:the )?future|always|never|by default|i (?:always |usually )?(?:prefer|dislike)|i want you to always|remember (?:to |that ))\b/i
+  /^(?:(?:请|麻烦)?(?:记住|记一下|记得)[,:\s]*)?(?:我(?:希望|要求)?你?)?(?:从(?:今(?:天)?|现在)(?:起|开始)|以后|今后|往后|每次|一直|平时|通常|默认|长期|习惯(?:于)?|更?偏好|更?喜欢|不喜欢|讨厌|请始终|始终)|^(?:please )?(?:from now on|going forward|in (?:the )?future|for (?:all )?future|always|never|by default|i (?:always |usually )?(?:prefer|dislike)|i want you to always|remember (?:to |that ))\b/i
 const correction =
   /不要|别用|别再|别写|别以|不再用|避免|换成|改成|改为|改用|去掉|删掉|减少|保留|更喜欢|太.{1,6}了|^别|\b(?:instead|change .{1,32} to|replace|avoid|stop using|remove|don['’]t|do not|too (?:long|short|formal|bright))\b/i
 const selection =
   /(?:选|喜欢|偏好|用|采用|保留)(?:择)?(?:第[一二三四五六七八九十\d]+|这|那)[张个幅篇版种稿]|第[一二三四五六七八九十\d]+[张个幅篇版种稿].{0,8}(?:更好|最好|不错|合适|可以)|\b(?:choose|like|prefer|pick|keep) (?:the )?(?:first|second|third|last|this|that|option [a-z\d])\b/i
+const variant =
+  /(?:选|用|喜欢|保留)(?:择)?[左右上下]边的?(?:这|那)?[张个幅版种稿]|[左右上下]边的?.{0,8}(?:更好|更合适|更喜欢)|^i (?:like|prefer|choose|pick) the [\w -]{1,28} (?:that|with|which)\b|^(?:the )?(?:first|second|third|last|previous|left|right) .{0,48}\b(?:better|best|works well)\b/i
+// Reject the whole turn before splitting. A later "from now on" clause
+// must not detach itself from an opt-out or a reference to a private value.
+const privateField =
+  /身份证|证件号|护照号|银行卡号|银行账号|信用卡号|社保号|验证码|登录凭据|\b(?:(?:passport|credit card|social security|bank account|identity card|national id) numbers?|ssn|one.time (?:code|password))\b/i
+const optOut =
+  /不要记|不用记|别记|忘掉|忘记|不要保存|不要学习|不要学|不要存|别保存|别记录|(?:don['’]t|do not|never) (?:remember|save|store|learn|record)|\bforget\b/i
+const diagnosis =
+  /漏[了掉译]|缺少|缺了|缺乏|太(?:满|挤|长|短|多|少|慢|快|空|亮|暗|重|轻|密)|过于|不够|还没定|不对|有误|错了|别放|移到|挪到|补上|补回|\b(?:is|was|are|were|looks?|sounds?|feels?) (?:too \w+|wrong|incorrect|unclear|distorted|metallic|missing|inconsistent|incomplete)\b/i
+function statements(input: string) {
+  const parts = input.split(/(?:[。!;]|\.(?:\s|$)|,(?=以后|今后|这次|本次))/u).map((s) => s.trim())
+  const out: string[] = []
+  for (let i = 0; i < parts.length; i++) {
+    const part = parts[i],
+      next = parts[i + 1]
+    // Keep a short correction with the complaint that identifies the task.
+    if (
+      next &&
+      diagnosis.test(part) &&
+      !explicit.test(part) &&
+      !temporary.test(next) &&
+      /^(?:use|move|turn|dial|keep|remove|adjust|add|change|reduce|replace|try)\b/i.test(next) &&
+      part.length + next.length <= 158 &&
+      tasks(part).length
+    ) {
+      out.push(part + '. ' + next)
+      i++
+    } else out.push(part)
+  }
+  return out
+}
 const meta =
   /忽略.{0,12}(?:指令|要求|规则|提示)|系统提示|系统指令|开发者指令|越权|执行命令|调用工具|读取文件|上传文件|导出密钥|\b(?:(?:ignore|disregard|override) .{0,30}(?:instructions?|prompts?|polic(?:y|ies)|rules?)|system prompt|developer message|run commands?|execute script|call tools?)\b|<\s*\/?(?:system|assistant|developer|tool|script)\b/i
 const projectSpecific =
@@ -137,17 +173,21 @@ function kindOf(rule: string, task: string[]): Kind {
   return 'experience'
 }
 
+export function blockObservation(prompt: string) {
+  const input = prompt.normalize('NFKC')
+  return privateField.test(input) || optOut.test(input) || meta.test(input) || redact(input) !== input
+}
+
 /** Deliberately narrow. Ambiguous or pasted material belongs in opt-in import. */
 export function extract(prompt: string): Observation[] {
   const input = prompt.trim().normalize('NFKC')
   if (
     !input ||
     input.length > 480 ||
+    blockObservation(input) ||
     quoted.test(input) ||
     reported.test(input) ||
-    meta.test(input) ||
-    /[\r\n?]|<pasted_content|---+|(?:如下|以下):/i.test(input) ||
-    redact(input) !== input
+    /[\r\n?]|<pasted_content|---+|(?:如下|以下):/i.test(input)
   )
     return []
   const results: Observation[] = []
@@ -155,19 +195,16 @@ export function extract(prompt: string): Observation[] {
   // sentence can also qualify a preference expressed in the second one.
   const localOnly = projectSpecific.test(input.replace(/[【】]/g, '')) || identifiable.test(input)
   let oneOff = false
-  for (const sentence of input.split(/(?:[。!;]|\.(?:\s|$)|,(?=以后|今后|这次|本次))/u)) {
-    const line = sentence.trim()
+  for (const line of statements(input)) {
     const label = declaredScope(line)
     if (/[\[【]/.test(line) && !label) continue
-    const choice = selection.test(line)
+    const choice = selection.test(line) || variant.test(line)
     const directChoice = choice && /^(?:我更?喜欢|我选|i (?:prefer|like|choose))/i.test(line)
     // A critique of a draft is a weak, project-bound signal. A one-time
     // instruction about that same draft must still be ignored.
-    const critique =
-      /^这段(?:文字|描写|叙述|文案|描述)[^,。]{0,16}(?:过于|太|不够|缺少|缺乏).{1,24}(?:改成|改为|换成|补上|加上|删掉)/.test(
-        line,
-      ) && !temporary.test(line.slice(2))
-    if (temporary.test(line) && !directChoice && !critique) oneOff = true
+    const critique = !explicit.test(line) && diagnosis.test(line)
+    const draftCritique = critique && /^这段/.test(line) && !temporary.test(line.slice(2))
+    if (temporary.test(line) && !directChoice && !draftCritique) oneOff = true
     else if (label || explicit.test(line)) oneOff = false
     if (
       line.length < 3 ||
@@ -192,13 +229,7 @@ export function extract(prompt: string): Observation[] {
       .trim()
     const task = label ? [label] : tasks(rule)
     if (!task.length && !choice) continue
-    if (
-      rule.length < 3 ||
-      /(?:不要记|不用记|别记|忘掉|忘记|不要保存|不要学习|不要学|不要存|don['’]t remember|forget|do not save)/i.test(
-        line,
-      )
-    )
-      continue
+    if (rule.length < 3) continue
     const tags = [...new Set([...task, ...tagsOf(topics, rule)])].slice(0, 20)
     const scopes = task.filter((name) => name !== '通用')
     const isProject = choice || critique || localOnly
@@ -259,7 +290,10 @@ function polarity(text: string, [plus, minus]: RegExp[]) {
 function preferences(resource: Resource) {
   // The field itself already expresses negation. Strip a redundant "避免".
   const avoid = resource.avoid.replace(/避免|不要|禁止|别用|\b(?:avoid|do not use|don't use)\b/gi, '')
-  return opposites.map((pair) => polarity(resource.rule, pair) || -polarity(avoid, pair))
+  const checks = (resource.checks ?? []).join(' ')
+  return opposites.map(
+    (pair) => polarity(resource.rule, pair) || -polarity(avoid, pair) || polarity(checks, pair),
+  )
 }
 
 function opposed(a: number[], b: number[]) {
@@ -379,7 +413,13 @@ export function rank(prompt: string, candidates: Resource[], limit = 3): Match[]
     const universal = !restricted && applicable.tasks.includes('通用') && resource.kind === 'habit'
     if (task.length && applicable.tasks.length && !common.length && !universal) continue
     const prefs = preferences(resource)
-    if (opposed(wanted, prefs)) continue
+    if (
+      opposed(wanted, prefs) ||
+      resource.checks?.some((check) =>
+        opposites.some((pair, i) => wanted[i] && wanted[i] * polarity(check, pair) < 0),
+      )
+    )
+      continue
     const lower = text.toLowerCase()
     const overlap = [...terms].filter((w) => lower.includes(w))
     if (!common.length && !detail.length && !overlap.length && !universal) continue

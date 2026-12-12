@@ -42,6 +42,7 @@
     "test": "tsx --test --test-concurrency=1 tests/*.test.ts",
     "test:ui": "node tests/browser.mjs",
     "eval": "tsx eval/run.ts",
+    "eval:report": "tsx eval/run.ts --report",
     "eval:check": "tsc -p eval/tsconfig.json",
     "format": "prettier --write src tests web/*.tsx web/*.css web/index.html",
     "cli": "node dist/cli.js",

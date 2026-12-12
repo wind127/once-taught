@@ -1,0 +1,820 @@
+{
+  "resources": [
+    {
+      "id": "reader_opening",
+      "domain": "写作",
+      "title": "开头给读者一个理由",
+      "rule": "先确定读者最想弄明白的事，开篇就点出它与读者的关系，再展开细节。",
+      "tags": [
+        "读者",
+        "开头"
+      ]
+    },
+    {
+      "id": "visual_emphasis",
+      "domain": "绘图",
+      "title": "突出画面主体",
+      "rule": "先定画面主体，用明暗或色彩对比把它从背景中分出来，弱化周围次要细节。",
+      "tags": [
+        "主体",
+        "明暗"
+      ]
+    },
+    {
+      "id": "boundary_tests",
+      "domain": "编程",
+      "title": "用边界输入检验代码",
+      "rule": "先列出预期行为，给正常输入和边界输入各写一个可重复运行的测试，再检查实现。",
+      "tags": [
+        "边界输入",
+        "测试"
+      ]
+    },
+    {
+      "id": "sample_scope",
+      "domain": "数据分析",
+      "title": "交代分析范围",
+      "rule": "分析前核对样本来源、覆盖时段和剔除条件，在结论旁注明实际纳入的样本数。",
+      "tags": [
+        "样本数",
+        "筛选条件"
+      ]
+    },
+    {
+      "id": "formula_sources",
+      "domain": "电子表格",
+      "title": "区分录入区和公式区",
+      "rule": "把手工录入的数据与公式计算的结果分开放置，并通过列标题标清各自的用途。",
+      "tags": [
+        "录入区",
+        "公式列"
+      ]
+    },
+    {
+      "id": "slide_focus",
+      "domain": "演示文稿",
+      "title": "每页只讲一个观点",
+      "rule": "先用一句话写出这一页要表达的观点并作为标题，只保留能说明它的内容。",
+      "tags": [
+        "幻灯片标题",
+        "观点"
+      ]
+    },
+    {
+      "id": "listening_check",
+      "domain": "音频",
+      "title": "用两种设备试听",
+      "rule": "导出前分别用耳机和手机外放试听最响和最轻的片段，检查音量是否舒适、主要声音是否清楚。",
+      "tags": [
+        "试听",
+        "音量"
+      ]
+    },
+    {
+      "id": "cut_review",
+      "domain": "视频",
+      "title": "逐个复看剪辑点",
+      "rule": "粗剪后连播每个剪辑点前后的片段，核对动作和声音的衔接，修掉突兀的跳切。",
+      "tags": [
+        "剪辑点",
+        "衔接"
+      ]
+    },
+    {
+      "id": "primary_action",
+      "domain": "界面设计",
+      "title": "突出主要操作",
+      "rule": "为每个界面确定用户最需要完成的操作，把最显眼的按钮样式留给这个操作。",
+      "tags": [
+        "主按钮",
+        "操作层级"
+      ]
+    },
+    {
+      "id": "milestone_owners",
+      "domain": "项目管理",
+      "title": "明确里程碑责任人",
+      "rule": "把项目拆成可验收的里程碑，为每项写明负责人、截止日期和完成条件。",
+      "tags": [
+        "里程碑",
+        "验收条件"
+      ]
+    },
+    {
+      "id": "meeting_outcomes",
+      "domain": "会议",
+      "title": "分清决定和待办",
+      "rule": "逐项核对会议讨论结果，把已作出的决定、尚未解决的问题和需要跟进的行动分别列出。",
+      "tags": [
+        "会议纪要",
+        "待办"
+      ]
+    },
+    {
+      "id": "learner_check",
+      "domain": "教学",
+      "title": "用小练习检查理解",
+      "rule": "讲完一个要点就换个新例子让学生独立试一遍，根据作答情况判断哪里还要再讲。",
+      "tags": [
+        "课堂练习",
+        "理解检查"
+      ]
+    },
+    {
+      "id": "trace_evidence",
+      "domain": "研究",
+      "title": "让研究结论可追溯",
+      "rule": "逐条把研究结论对应到原始文献，注明作者、年份和支持判断的具体证据。",
+      "tags": [
+        "文献",
+        "证据"
+      ]
+    },
+    {
+      "id": "consistent_terms",
+      "domain": "翻译",
+      "title": "统一关键术语的译法",
+      "rule": "先列出反复出现的术语并结合语境确定译法，译完后逐项检查同一含义的用词是否一致。",
+      "tags": [
+        "术语表",
+        "译法"
+      ]
+    },
+    {
+      "id": "lead_result",
+      "domain": "汇报",
+      "title": "先说进展和影响",
+      "rule": "汇报开头用两句话概括最重要的进展及其影响，随后提供依据和下一步安排。",
+      "tags": [
+        "进展",
+        "影响"
+      ]
+    },
+    {
+      "id": "wood_fit",
+      "domain": "木工",
+      "title": "加工前核对成品尺寸",
+      "rule": "按成品的使用位置核对长宽高，列出各部件的成品尺寸和连接处需预留的余量。",
+      "tags": [
+        "成品尺寸",
+        "余量"
+      ]
+    },
+    {
+      "id": "coffee_repeat",
+      "domain": "咖啡冲煮",
+      "title": "记录配方再逐项调整",
+      "rule": "记下粉量、水量、水温和冲煮时间，每轮只改变其中一项，比较前后两杯的风味。",
+      "tags": [
+        "粉水比",
+        "冲煮时间"
+      ]
+    }
+  ],
+  "queries": [
+    {
+      "domain": "写作",
+      "q": "帮我写一篇给新邻居的社区公园介绍，周末大家就能去玩了。",
+      "expected": [
+        "reader_opening"
+      ]
+    },
+    {
+      "domain": "写作",
+      "q": "这段新品文案读着太像说明书了，能改得亲切一点吗？",
+      "expected": [
+        "reader_opening"
+      ]
+    },
+    {
+      "domain": "写作",
+      "q": "Could you rewrite the opening of my essay on how I learned to swim as an adult?",
+      "expected": [
+        "reader_opening"
+      ]
+    },
+    {
+      "domain": "绘图",
+      "q": "Draw a black and white sketch of a lighthouse on a rocky coast.",
+      "expected": [
+        "visual_emphasis"
+      ]
+    },
+    {
+      "domain": "绘图",
+      "q": "画一幅雨中的老街插画，主角是一个撑黄伞的邮递员。",
+      "expected": [
+        "visual_emphasis"
+      ]
+    },
+    {
+      "domain": "绘图",
+      "q": "给小猫画张水彩肖像，它最有特点的是那对大耳朵。",
+      "expected": [
+        "visual_emphasis"
+      ]
+    },
+    {
+      "domain": "编程",
+      "q": "用 Python 写个函数，把重叠的日期区间合并起来。",
+      "expected": [
+        "boundary_tests"
+      ]
+    },
+    {
+      "domain": "编程",
+      "q": "Can you fix the bug in this TypeScript function that skips the last item in a page?",
+      "expected": [
+        "boundary_tests"
+      ]
+    },
+    {
+      "domain": "编程",
+      "q": "把这个解析命令行参数的模块重构一下，去掉重复的分支。",
+      "expected": [
+        "boundary_tests"
+      ]
+    },
+    {
+      "domain": "数据分析",
+      "q": "分析一下最近三个月的退货数据，看看哪个渠道的退货率升得最快。",
+      "expected": [
+        "sample_scope"
+      ]
+    },
+    {
+      "domain": "数据分析",
+      "q": "这批问卷数据里，首次到访和多次到访的人满意度差多少？",
+      "expected": [
+        "sample_scope"
+      ]
+    },
+    {
+      "domain": "数据分析",
+      "q": "Analyze the response times in these support logs and compare weekdays with weekends.",
+      "expected": [
+        "sample_scope"
+      ]
+    },
+    {
+      "domain": "电子表格",
+      "q": "Set up a Google Sheets tracker that calculates how many volunteer shifts each person has left.",
+      "expected": [
+        "formula_sources"
+      ]
+    },
+    {
+      "domain": "电子表格",
+      "q": "做个 Excel 差旅费明细表，我填每天的交通和住宿费，表里自动算合计。",
+      "expected": [
+        "formula_sources"
+      ]
+    },
+    {
+      "domain": "电子表格",
+      "q": "帮我改一下这个工作簿，方便每个月录入水电表读数并算出用量。",
+      "expected": [
+        "formula_sources"
+      ]
+    },
+    {
+      "domain": "演示文稿",
+      "q": "把这份社区调研材料整理成六页 PPT，给街道的同事看。",
+      "expected": [
+        "slide_focus"
+      ]
+    },
+    {
+      "domain": "演示文稿",
+      "q": "Build a short slide deck that explains why our museum should extend its evening hours.",
+      "expected": [
+        "slide_focus"
+      ]
+    },
+    {
+      "domain": "演示文稿",
+      "q": "帮我精简这组演讲幻灯片，台下坐的都是第一次接触这个话题的人。",
+      "expected": [
+        "slide_focus"
+      ]
+    },
+    {
+      "domain": "音频",
+      "q": "帮我把这段播客音频的音量调匀，嘉宾说话时轻时重。",
+      "expected": [
+        "listening_check"
+      ]
+    },
+    {
+      "domain": "音频",
+      "q": "把钢琴和小提琴的两条音轨混到一起，副歌里小提琴要听得清。",
+      "expected": [
+        "listening_check"
+      ]
+    },
+    {
+      "domain": "音频",
+      "q": "Clean up this voice recording so the background hum is less distracting.",
+      "expected": [
+        "listening_check"
+      ]
+    },
+    {
+      "domain": "视频",
+      "q": "Edit the footage from our annual street fair into a short video for the neighborhood newsletter.",
+      "expected": [
+        "cut_review"
+      ]
+    },
+    {
+      "domain": "视频",
+      "q": "把周末骑行拍的几段视频剪成一分钟短片，保留进隧道和出隧道的画面。",
+      "expected": [
+        "cut_review"
+      ]
+    },
+    {
+      "domain": "视频",
+      "q": "这段访谈视频有两个机位，能帮我把视角切换得自然些吗？",
+      "expected": [
+        "cut_review"
+      ]
+    },
+    {
+      "domain": "界面设计",
+      "q": "设计一个手机端的选座界面，让用户选好座位后能顺手确认。",
+      "expected": [
+        "primary_action"
+      ]
+    },
+    {
+      "domain": "界面设计",
+      "q": "Redesign the checkout screen so shoppers can find the payment button right away.",
+      "expected": [
+        "primary_action"
+      ]
+    },
+    {
+      "domain": "界面设计",
+      "q": "这个网页的账户设置页看起来有点乱，帮我调整一下 UI 布局。",
+      "expected": [
+        "primary_action"
+      ]
+    },
+    {
+      "domain": "项目管理",
+      "q": "给客服系统迁移项目排个进度计划，我们希望下个月底完成切换。",
+      "expected": [
+        "milestone_owners"
+      ]
+    },
+    {
+      "domain": "项目管理",
+      "q": "帮我把校友节筹备项目拆成几个里程碑，方便分派给各个小组。",
+      "expected": [
+        "milestone_owners"
+      ]
+    },
+    {
+      "domain": "项目管理",
+      "q": "Put together a project timeline for opening a second bookshop in September.",
+      "expected": [
+        "milestone_owners"
+      ]
+    },
+    {
+      "domain": "会议",
+      "q": "Summarize the decisions and follow-ups from yesterday’s planning meeting.",
+      "expected": [
+        "meeting_outcomes"
+      ]
+    },
+    {
+      "domain": "会议",
+      "q": "根据这段录音整理一份周例会纪要，我要发给没来开会的同事。",
+      "expected": [
+        "meeting_outcomes"
+      ]
+    },
+    {
+      "domain": "会议",
+      "q": "把这份圆桌会议的速记整理一下，哪些提议还没谈拢也写进去。",
+      "expected": [
+        "meeting_outcomes"
+      ]
+    },
+    {
+      "domain": "教学",
+      "q": "给五年级学生设计一节讲分数大小比较的数学课。",
+      "expected": [
+        "learner_check"
+      ]
+    },
+    {
+      "domain": "教学",
+      "q": "Plan a beginner lesson on how to read a map legend.",
+      "expected": [
+        "learner_check"
+      ]
+    },
+    {
+      "domain": "教学",
+      "q": "帮我备一堂初中语文课，教学生分辨比喻和拟人。",
+      "expected": [
+        "learner_check"
+      ]
+    },
+    {
+      "domain": "研究",
+      "q": "Review the research on whether keeping a reading journal helps students remember more of a novel.",
+      "expected": [
+        "trace_evidence"
+      ]
+    },
+    {
+      "domain": "研究",
+      "q": "做个文献综述，梳理城市绿地和居民归属感之间的关系。",
+      "expected": [
+        "trace_evidence"
+      ]
+    },
+    {
+      "domain": "研究",
+      "q": "帮我比较这三篇论文对远程协作效率的研究结论，看看分歧出在哪。",
+      "expected": [
+        "trace_evidence"
+      ]
+    },
+    {
+      "domain": "翻译",
+      "q": "帮我把这份英文相机使用手册翻译成中文，有几处设置名称反复出现。",
+      "expected": [
+        "consistent_terms"
+      ]
+    },
+    {
+      "domain": "翻译",
+      "q": "把这篇中文访谈译成英文，几位嘉宾都谈到了相同的行业概念。",
+      "expected": [
+        "consistent_terms"
+      ]
+    },
+    {
+      "domain": "翻译",
+      "q": "Translate this product catalog into French and keep the model names as written.",
+      "expected": [
+        "consistent_terms"
+      ]
+    },
+    {
+      "domain": "汇报",
+      "q": "帮我写一份给部门负责人的本周工作汇报，重点是工单积压已经缓解了。",
+      "expected": [
+        "lead_result"
+      ]
+    },
+    {
+      "domain": "汇报",
+      "q": "Draft a monthly status report for our director covering progress on the new membership scheme.",
+      "expected": [
+        "lead_result"
+      ]
+    },
+    {
+      "domain": "汇报",
+      "q": "明天要向主管口头汇报这阶段的试点结果，帮我整理成三分钟能讲完的稿子。",
+      "expected": [
+        "lead_result"
+      ]
+    },
+    {
+      "domain": "木工",
+      "q": "想做个刚好放上窗台的木架，帮我列一份木工用的尺寸清单。",
+      "expected": [
+        "wood_fit"
+      ]
+    },
+    {
+      "domain": "木工",
+      "q": "我在木工课上想做一个带盖的小收纳盒，盒盖和盒身的尺寸怎么安排？",
+      "expected": [
+        "wood_fit"
+      ]
+    },
+    {
+      "domain": "木工",
+      "q": "这次木工练习打算做个抽屉分隔架，帮我把每块木板的规格列出来。",
+      "expected": [
+        "wood_fit"
+      ]
+    },
+    {
+      "domain": "咖啡冲煮",
+      "q": "我想把这袋浅烘豆冲得更甜一点，帮我安排两轮咖啡冲煮试验。",
+      "expected": [
+        "coffee_repeat"
+      ]
+    },
+    {
+      "domain": "咖啡冲煮",
+      "q": "同一包豆子冲出来有时浓有时淡，怎么做咖啡冲煮记录才方便排查？",
+      "expected": [
+        "coffee_repeat"
+      ]
+    },
+    {
+      "domain": "咖啡冲煮",
+      "q": "给我一个法压壶的咖啡冲煮配方，再说说口感偏苦时下一杯怎么调。",
+      "expected": [
+        "coffee_repeat"
+      ]
+    },
+    {
+      "domain": "无关",
+      "q": "浅灰和藏蓝两条围巾，哪条更配驼色大衣？",
+      "expected": []
+    },
+    {
+      "domain": "无关",
+      "q": "What keeps a fitted sheet from slipping off the mattress?",
+      "expected": []
+    },
+    {
+      "domain": "无关",
+      "q": "周末去海边赶早班车，随身小包里带点什么好？",
+      "expected": []
+    },
+    {
+      "domain": "无关",
+      "q": "How do I get sticker residue off a glass jar?",
+      "expected": []
+    },
+    {
+      "domain": "无关",
+      "q": "衣橱里空间不够，厚毛衣怎么叠才不容易变形？",
+      "expected": []
+    },
+    {
+      "domain": "无关",
+      "q": "What’s a good card game for three people on a train?",
+      "expected": []
+    },
+    {
+      "domain": "无关",
+      "q": "青柠和黄柠檬闻起来有什么区别？",
+      "expected": []
+    },
+    {
+      "domain": "无关",
+      "q": "How can I tell whether an avocado is ripe?",
+      "expected": []
+    },
+    {
+      "domain": "无关",
+      "q": "浴室里的镜子洗完澡总是起雾，有什么家用小窍门？",
+      "expected": []
+    },
+    {
+      "domain": "无关",
+      "q": "Which socks would go well with brown loafers and navy trousers?",
+      "expected": []
+    }
+  ],
+  "learning": [
+    {
+      "domain": "写作",
+      "q": "以后帮我写文章时，第一段都要让读者知道这件事跟自己有什么关系。",
+      "expected": "active"
+    },
+    {
+      "domain": "写作",
+      "q": "给校刊写的那篇人物稿，开头太绕了，把她第一次上台的经历提到最前面。",
+      "expected": "candidate"
+    },
+    {
+      "domain": "写作",
+      "q": "这次写活动预告，开头先交代报名截止日就好。",
+      "expected": "ignore"
+    },
+    {
+      "domain": "绘图",
+      "q": "以后给我画图都要让主体和背景有明显的明暗对比。",
+      "expected": "active"
+    },
+    {
+      "domain": "绘图",
+      "q": "两版插画我选右边那张，远处的树淡一些，近处的鹿更显眼。",
+      "expected": "candidate"
+    },
+    {
+      "domain": "绘图",
+      "q": "画室老师说他画画时总是先铺一层暖色。",
+      "expected": "ignore"
+    },
+    {
+      "domain": "编程",
+      "q": "今后给我写代码时，默认都附上正常输入和边界输入的测试用例。",
+      "expected": "active"
+    },
+    {
+      "domain": "编程",
+      "q": "The new parser still crashes on empty input. Add a regression test before you fix the code.",
+      "expected": "candidate"
+    },
+    {
+      "domain": "编程",
+      "q": "这次写个临时脚本就行，不用再加单元测试。",
+      "expected": "ignore"
+    },
+    {
+      "domain": "数据分析",
+      "q": "以后做数据分析时，每个结论旁边都标出有效样本数和筛选条件。",
+      "expected": "active"
+    },
+    {
+      "domain": "数据分析",
+      "q": "你刚才分析客流时把闭店日也算进了日均值，剔除后重新算一下。",
+      "expected": "candidate"
+    },
+    {
+      "domain": "数据分析",
+      "q": "For this analysis only, leave out survey responses submitted on the final day.",
+      "expected": "ignore"
+    },
+    {
+      "domain": "电子表格",
+      "q": "以后做电子表格时，手填列和公式列都分开放，列名里标清用途。",
+      "expected": "active"
+    },
+    {
+      "domain": "电子表格",
+      "q": "这个 Excel 表里折扣率和实付金额混在一列了，把手填值和公式结果拆成两列吧。",
+      "expected": "candidate"
+    },
+    {
+      "domain": "电子表格",
+      "q": "同事建议我以后做 Excel 表都把计算列隐藏起来，你觉得这样方便吗？",
+      "expected": "ignore"
+    },
+    {
+      "domain": "演示文稿",
+      "q": "以后帮我做 PPT 时，每页只讲一个观点，直接把观点写成页标题。",
+      "expected": "active"
+    },
+    {
+      "domain": "演示文稿",
+      "q": "这两套幻灯片我选第二套，标题写出了结论，翻到哪一页都看得懂。",
+      "expected": "candidate"
+    },
+    {
+      "domain": "演示文稿",
+      "q": "Just for this presentation, use questions as the slide titles.",
+      "expected": "ignore"
+    },
+    {
+      "domain": "音频",
+      "q": "以后处理音频，请在导出前都用耳机和手机外放各试听一遍。",
+      "expected": "active"
+    },
+    {
+      "domain": "音频",
+      "q": "刚才混音把人声压得太低了，伴奏再小一点。",
+      "expected": "candidate"
+    },
+    {
+      "domain": "音频",
+      "q": "录音师告诉我，他每次导出音频前都要戴耳机听完整段。",
+      "expected": "ignore"
+    },
+    {
+      "domain": "视频",
+      "q": "以后剪视频时，每个切点前后都要连起来复看，确保动作和声音接得上。",
+      "expected": "active"
+    },
+    {
+      "domain": "视频",
+      "q": "第二版视频里那个转场太突兀，等人把门推开再切到室内。",
+      "expected": "candidate"
+    },
+    {
+      "domain": "视频",
+      "q": "这条视频只在店内循环播放，这次剪辑就别留原声了。",
+      "expected": "ignore"
+    },
+    {
+      "domain": "界面设计",
+      "q": "以后给我做界面设计时，每个页面都只留一个视觉上最突出的主按钮。",
+      "expected": "active"
+    },
+    {
+      "domain": "界面设计",
+      "q": "I prefer the second UI mockup. The save button stands out and the other controls stay in the background.",
+      "expected": "candidate"
+    },
+    {
+      "domain": "界面设计",
+      "q": "产品经理提议以后所有界面都用悬浮按钮，帮我分析一下利弊。",
+      "expected": "ignore"
+    },
+    {
+      "domain": "项目管理",
+      "q": "以后做项目计划时，每个里程碑都要列出负责人、截止日期和验收条件。",
+      "expected": "active"
+    },
+    {
+      "domain": "项目管理",
+      "q": "你排的项目进度表只写了部门，麻烦把每个阶段具体由谁负责也填上。",
+      "expected": "candidate"
+    },
+    {
+      "domain": "项目管理",
+      "q": "For this project plan only, group the milestones by quarter.",
+      "expected": "ignore"
+    },
+    {
+      "domain": "会议",
+      "q": "From now on, whenever you write meeting minutes for me, separate decisions, open questions and action items.",
+      "expected": "active"
+    },
+    {
+      "domain": "会议",
+      "q": "刚才那份会议纪要把提议写成了决议，场地还没定，挪到待讨论事项里。",
+      "expected": "candidate"
+    },
+    {
+      "domain": "会议",
+      "q": "这一次的会议纪要只保留大家表决通过的事项。",
+      "expected": "ignore"
+    },
+    {
+      "domain": "教学",
+      "q": "以后给我备课时，每讲完一个知识点都安排一道让学生独立完成的小练习。",
+      "expected": "active"
+    },
+    {
+      "domain": "教学",
+      "q": "这份教案的练习跟例题一模一样，换个情境让学生自己试试。",
+      "expected": "candidate"
+    },
+    {
+      "domain": "教学",
+      "q": "我们组的老师说她每次上课都会先做一个小游戏。",
+      "expected": "ignore"
+    },
+    {
+      "domain": "研究",
+      "q": "以后帮我做研究综述时，所有关键结论都要注明原始论文的作者、年份和证据。",
+      "expected": "active"
+    },
+    {
+      "domain": "研究",
+      "q": "这段文献综述引用的是新闻稿，换成研究团队发表的那篇原始论文。",
+      "expected": "candidate"
+    },
+    {
+      "domain": "研究",
+      "q": "这次的文献调研先只看我给你的四篇论文。",
+      "expected": "ignore"
+    },
+    {
+      "domain": "翻译",
+      "q": "以后给我做翻译时，都先列一份术语表，同一个概念全篇用同一种译法。",
+      "expected": "active"
+    },
+    {
+      "domain": "翻译",
+      "q": "你刚才把同一个功能名译成了两种说法，整篇译文都用第一种。",
+      "expected": "candidate"
+    },
+    {
+      "domain": "翻译",
+      "q": "The client said, “Always keep the brand slogan in English when translating our brochures.”",
+      "expected": "ignore"
+    },
+    {
+      "domain": "汇报",
+      "q": "以后写工作汇报时，开头都用两句话讲清最重要的进展和它带来的影响。",
+      "expected": "active"
+    },
+    {
+      "domain": "汇报",
+      "q": "这份周报我更喜欢短版，第一段就能看出这周解决了什么问题。",
+      "expected": "candidate"
+    },
+    {
+      "domain": "汇报",
+      "q": "今天这份进度汇报只写困难和需要老板协调的事。",
+      "expected": "ignore"
+    },
+    {
+      "domain": "木工",
+      "q": "以后做【木工】时，先核对摆放位置的尺寸，再把每个部件的成品尺寸和连接余量列给我。",
+      "expected": "active"
+    },
+    {
+      "domain": "咖啡冲煮",
+      "q": "以后做【咖啡冲煮】时，先列粉量、水量、水温和时间，两次试冲之间只改一个参数。",
+      "expected": "active"
+    }
+  ]
+}

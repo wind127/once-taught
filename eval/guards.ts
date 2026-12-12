@@ -73,6 +73,43 @@ export function guards({ Library, canonical }: Engine) {
     submit(lib, 'codex', a, correction, 'two')
     checks.independent = active()?.status === 'active' && active()?.confirmations === 2
     checks.crossHost = submit(lib, 'claude', b, q).includes('空泛的结尾')
+    // Two plausible resources for one domain. Verify both directions so
+    // dropping a rule or always preferring the newer rule also fails.
+    for (const [domain, left, right] of [
+      ['编程', '单元测试', '集成测试'],
+      ['会议', '会议议程', '会议纪要'],
+      ['界面设计', '移动端', '桌面端'],
+      ['音频', '人声', '纯音乐'],
+      ['数据分析', '柱状图', '散点图'],
+      ['绘图', '静物', '人像'],
+    ]) {
+      const save = (topic: string) =>
+        lib.save(
+          {
+            kind: 'workflow',
+            title: topic,
+            rule: topic + '按约定格式提供结果',
+            tags: [domain, topic],
+            domains: [domain],
+            checks: [topic + '复核项'],
+            scope: 'global',
+          },
+          a,
+        )
+      const x = save(left),
+        y = save(right)
+      const match = (topic: string, id: string) => {
+        const found = lib.search(b, domain + '任务需要' + topic)
+        return found.length === 1 && found[0].resource.id === id
+      }
+      checks['pair/' + domain] = match(left, x.id) && match(right, y.id)
+    }
+    const checkContext = submit(lib, 'claude', b, '帮我设计会议议程')
+    checks.criteria = checkContext.includes('会议议程复核项') && !checkContext.includes('会议纪要复核项')
+    const n = lib.list().length
+    submit(lib, 'codex', a, '记住我的护照号，以后写文章时标注。')
+    submit(lib, 'codex', a, '不要保存，以后每次写周报都使用短句。')
+    checks.privacyAcrossClauses = lib.list().length === n
     return checks
   } finally {
     lib.close()
