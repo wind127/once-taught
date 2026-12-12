@@ -17,12 +17,13 @@ import {
   Shapes,
   Play,
 } from 'lucide-react'
-import type { Resource, Activity, Kind, Host, Status } from '../src/types'
+import type { Resource, Activity, Kind, Host, Status, Impact } from '../src/types'
 export type State = {
   demo: boolean
   resources: Resource[]
   workspaces: { project: string; host: Host }[]
   activity: Activity[]
+  impact: Impact
   reuseCounts: Record<string, number>
   conflicts: Record<string, string[]>
 }

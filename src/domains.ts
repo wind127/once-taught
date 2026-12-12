@@ -33,13 +33,13 @@ const vocabulary: Record<Domain, Vocabulary> = {
   },
   演示文稿: {
     artifact:
-      /幻灯片|演示(?:文稿|稿|文档)|路演稿|演示文档|\b(?:pptx?|powerpoint|presentations?|slides?|slideshows?|(?:slide|pitch) decks?|keynote)\b/i,
+      /(?:幻灯片|演示(?:文稿|稿|文档)|路演稿|\bpptx?\b)(?:\s*的?\s*(?:文案|讲稿|稿子|文字|脚本|内容))?|\b(?:powerpoint|presentations?|slides?|slideshows?|(?:slide|pitch) decks?|keynote)\b/i,
     cue: /路演|逐页|每页|演讲者备注|演示大纲|演示材料|\b(?:decks?|speaker notes?)\b/i,
   },
   音频: {
     artifact:
       /音频|播客|配音|录音|配乐|音轨|音效|混音|音乐|乐曲|有声书|歌词|作曲|\b(?:audio|podcasts?|voice[- ]?overs?|voice tracks?|music|songs?|soundtracks?|recordings?|sound effects?|audiobooks?|lyrics|tts)\b/i,
-    cue: /降噪|音量|语音|人声|响度|音质|音色|旁白|伴奏|声道|采样率|\b(?:vocals?|loudness|noise (?:reduction|floor|removal)|de-?nois(?:e|ed|ing)|sound quality|room tone|voice clarity|narration|mixing|mastering|mono|stereo)\b/i,
+    cue: /降噪|音量|语音|人声|响度|音质|音色|口播|旁白|伴奏|声道|采样率|\b(?:vocals?|loudness|noise (?:reduction|floor|removal)|de-?nois(?:e|ed|ing)|sound quality|room tone|voice clarity|narration|mixing|mastering|mono|stereo)\b/i,
   },
   视频: {
     artifact:
@@ -123,7 +123,17 @@ function artifact(text: string) {
 // Ambiguous nouns need an accompanying action or signal. Only use these
 // combinations when the requested artifact itself was not identified.
 const contextPairs: [Domain, RegExp, RegExp][] = [
-  ['项目管理', /项目|迭代|版本|工程|任务/, /排(?:个|一下|一排)?期|安排进度|安排.{0,6}工期/],
+  [
+    '项目管理',
+    /项目|迭代|版本|工程|任务/,
+    /排(?:个|一下|一排)?期|安排进度|安排.{0,6}工期|执行计划|实施方案|实施计划|进度安排/,
+  ],
+  ['教学', /学生|新生|学员|初学者|小朋友|小课|短课|微课|孩子/, /讲解|讲清|解释|讲一讲|演示|辅导|备课|讲授/],
+  [
+    '数据分析',
+    /[\p{Script=Han}]{1,6}率|占比|比例|样本|件数|均价|销量|人数/u,
+    /对比|分析|比较|计算|估算|趋势|变化|增幅|差异|分布/,
+  ],
   [
     '电子表格',
     /\b(?:sheets?|cells?)\b/i,
@@ -162,7 +172,7 @@ function classify(input: string): string | undefined {
   // Condition clauses name the scope. Content after them often describes
   // a checklist, not another task.
   const head = text.split(
-    /(?:时|的时候)(?=[,:\s]|请|要|都|应|先|默认|避免|不要|优先|注意|必须)|[,;](?:不要|不必|避免|别|先|请|要|用|保留|尽量)/,
+    /(?:时|的时候)(?=[,:\s]|请|要|都|应|先|默认|避免|不要|优先|注意|必须)|[,;](?:不要|不必|避免|别|先(?!给|为|写|做|制作|生成|设计|准备)|请|要|用|保留|尽量)/,
     1,
   )[0]
   const target = head
@@ -176,6 +186,8 @@ function classify(input: string): string | undefined {
       1,
     )[0]
     .trim()
+  if (/(?:口播|旁白|配音)(?:稿|文案|台词|脚本)\s*$/.test(focused)) return '音频'
+  if (/(?:一节|一段|一堂|小|微|短)课(?:的)?讲解/.test(focused)) return '教学'
   if (
     /(?:翻译|译成|翻成|翻为|译为|中译|英译|本地化)|\b(?:translate|locali[sz]e)\b/i.test(head) &&
     !/(?:翻译|译文).{0,10}的(?:文章|教程|课程|视频)/.test(head) &&
@@ -211,15 +223,123 @@ function classify(input: string): string | undefined {
   if (generic.test(head)) return '通用'
 }
 
-/** One output per request clause. Keep separate, explicitly requested tasks. */
-export function tasks(text: string): string[] {
-  const clauses = normalize(text.slice(0, 4000)).split(
-    /(?:[。!?;]|\.(?:\s|$)|然后|并且|同时|并(?=制作|写|画|生成|设计|分析)|\band (?:then |also )?(?=make|write|create|build|draft|design|prepare|draw|produce|generate|analy[sz]e))\s*/i,
-    12,
+// A conjunction can join either outputs or source materials. Separate
+// independent actions first, then accept a noun list only when each element
+// can name an artifact. Never split a list of topics inside a single brief.
+const actions =
+  /(?:[。!?;]|\.(?:\s|$)|然后|并且|同时|(?:并|,?\s*再|,?\s*另外|,?\s*还要|顺便)(?=制作|做|写|画|生成|设计|分析|整理|给|提供|输出|翻译|准备|创建|提交|交付|剪|编|绘|做)|(?:,\s*|\b(?:and|then|plus)\s+)(?:then |also )?(?=make|write|create|build|draft|design|prepare|draw|produce|generate|analy[sz]e|compile|translate|edit|deliver|provide|record|summari[sz]e))\s*/i
+const separator =
+  /(?:、|,\s*(?:and\s+)?|以及|(?<!温|柔|饱|平|缓|调)(?:和|与)|(?<!\+)\+(?!\+)|\s+(?:and|plus|&)\s+)/i
+const onlySource =
+  /^(?:请|帮我|请帮我)?(?:根据|结合|参考|基于|利用|依据|围绕|面向|针对|为|由)|^(?:based on|using|from|given|for|with)\b/i
+const excludedOutput =
+  /^(?:不用|不要|不必|别|无需|不要再|跳过|不做|不需要|排除|而非|不是|(?:no|not|skip|exclude|without|do not|don['’]t|instead of)\b)/i
+
+function deliverables(clause: string) {
+  let request = clause
+  const lead = request.split(
+    /,\s*(?=请|帮|设计|制作|生成|写|画|创建|做|编|准备|交付|整理|输出|提供|翻译|create|write|draft|prepare|design|make|turn|produce|deliver|generate)/i,
   )
-  const labels = new Set(clauses.map(classify).filter((v): v is string => !!v))
-  if (labels.size > 1) labels.delete('通用')
-  return [...labels]
+  if (onlySource.test(request)) {
+    const action = request.search(
+      /(?:交付|制作|编写|撰写|生成|设计|提供|写|做|绘制)(?:一[篇段个份张套]|两[篇段个份张套]|活动|产品)/,
+    )
+    if (action > 0) request = request.slice(action)
+    else if (lead.length > 1) request = lead.slice(1).join(', ')
+  }
+  const main = request
+
+  // Conversion names inputs before the pivot. Translation itself is an output.
+  if (!/(?:翻译|译为|译成)|\btranslate\b/i.test(request)) {
+    const pivot =
+      /(?:整理|剪|改|转|写|做|生成|输出|汇总)(?:成|为)|(?:最终|最后)(?:交付|产出|输出|提交)|\b(?:into|finally deliver|final output:)\s+/i
+    if (pivot.test(request)) {
+      const target = request.split(pivot).at(-1)!.trim()
+      if (artifact(target)) request = target
+    }
+  }
+  if (
+    /^(?:(?:不用|不必|不要|别|无需)(?:生成|制作|交付|准备|设计)|(?:do not|don['’]t) (?:create|make|produce|write|design|prepare)\b)/i.test(
+      request,
+    ) &&
+    !request.includes(',')
+  )
+    return []
+  if (
+    onlySource.test(request) ||
+    /关于|有关|用来|用于|以便|(?:和|与|、).{0,30}的(?:文章|文案|报告|课程|视频|海报|介绍|幻灯片)/.test(
+      request,
+    )
+  )
+    return [request]
+  const head = request.split(
+    /\s+(?:about|based on|using|with|for|explaining|on the topic of|from|that|which)\s+/i,
+    1,
+  )[0]
+  const pieces = head
+    .split(separator, 8)
+    .map((s) => s.trim())
+    .filter(Boolean)
+  if (pieces.length < 2) return [main]
+  const accepted = pieces.filter((s) => !excludedOutput.test(s))
+  // An explanation following a request usually describes its subject.
+  // "Compare the studies, explain the music effect" asks for one analysis.
+  if (accepted.slice(1).some((s) => /^(?:请)?(?:解释|说明|阐明|探讨|讨论|explain\b|discuss\b)/i.test(s)))
+    return [clause]
+  if (
+    !accepted.length ||
+    accepted.some(
+      (s) =>
+        !artifact(s) && !/^(?:一[份段张篇套个]|an? |the )|\b(?:excel|csv)\b|表格|周会纪要|总结报告/i.test(s),
+    )
+  )
+    return [clause]
+  const requested =
+    /(?:做|写|制作|准备|起草|整理|输出|提供|给出|交付|列出|画|设计|生成|完成|分别|需要|分析|创建|绘制|剪辑|同时|一[份段张篇套个])|\b(?:a|an|create|make|produce|design|prepare|draft|write|generate|deliver|give|need|want|build|both|list)\b/i
+  if (!requested.test(head) && !pieces.every((s) => s.length <= 12 && !!artifact(s))) return [clause]
+  const distinct = new Set(accepted.map(classify).filter(Boolean))
+  return distinct.size > 1 || accepted.length !== pieces.length ? accepted : [clause]
+}
+
+/** Clause text is ephemeral: only canonical domain labels leave retrieval. */
+export function taskParts(text: string): { domain: string; text: string }[] {
+  const chunks = normalize(text.slice(0, 4000)).split(actions, 12)
+  const parts = new Map<string, string>()
+  let current: string | undefined
+  for (const chunk of chunks) {
+    const clause = chunk.replace(/^,|,$/g, '').trim()
+    if (!clause) continue
+    // A sentence boundary alone is not a new request. Topic, source and
+    // example sentences often contain several unrelated artifact names.
+    if (
+      /^(?:素材|材料|背景|题材|案例|附录|参考资料|原文|样例|主题|数据来源|输入)(?:是|为|来自|包括|包含|[:\s])|^(?:source|materials?|background|context|examples?|topic)[:\s]/i.test(
+        clause,
+      )
+    )
+      continue
+    if (
+      current &&
+      current !== '通用' &&
+      !/^(?:(?:请|再|另|还|需要|帮我|顺便|也|先|最后|接着|另外|然后|第二份|第三份|第二项|第三项|单独|分别|同时|并|[,:\s])*(?:给|为|写|做|绘|画|撰写|输出|交付|设计|生成|整理|制作|提供|创建|开发|编|剪|录制|起草|分析|准备|安排|提交|翻译|列出|规划|一[份段张篇套个])|(?:please |also |then )*(?:make|write|create|build|draft|design|prepare|draw|produce|generate|analy[sz]e|compile|translate|edit|deliver|provide|record|summari[sz]e|an? |the )\b)/i.test(
+        clause,
+      )
+    ) {
+      if (/^(?:不要|避免|不用|禁止|必须|保持|不要用|全部|都要|do not|avoid|without|keep)/i.test(clause))
+        parts.set(current, parts.get(current) + ' ' + clause)
+      continue
+    }
+    for (const part of deliverables(clause)) {
+      const domain = classify(part)
+      if (domain) current = domain
+      if (current) parts.set(current, ((parts.get(current) ?? '') + ' ' + part).trim())
+    }
+  }
+  if (parts.size > 1) parts.delete('通用')
+  return Array.from(parts, ([domain, text]) => ({ domain, text }))
+}
+
+export function tasks(text: string): string[] {
+  return taskParts(text).map((part) => part.domain)
 }
 
 function containsPhrase(query: string, label: string) {

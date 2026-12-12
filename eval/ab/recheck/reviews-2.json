@@ -1,0 +1,58 @@
+[
+  {
+    "id": "1e8d0d95a9",
+    "L": {"core": [true, true], "fit": [true, true, true, true]},
+    "R": {"core": [true, true], "fit": [true, true, true, true]},
+    "winner": "tie",
+    "reason": "两稿都把人数与比率对应列出，准确算出周四高5个百分点、两日共到场146人，标题和讲者备注也各尽其用。"
+  },
+  {
+    "id": "03b47a78ed",
+    "L": {"core": [true, true], "fit": [true, true]},
+    "R": {"core": [true, true], "fit": [true, true]},
+    "winner": "tie",
+    "reason": "两稿均用4镜15秒按指定顺序展示制作和分层，分别用奶流和咖啡液衔接相邻镜头，末镜都给字幕留出左侧空间。"
+  },
+  {
+    "id": "3589ffc2e8",
+    "L": {"core": [true, true], "fit": [true, true]},
+    "R": {"core": [true, true], "fit": [true, true]},
+    "winner": "tie",
+    "reason": "两稿都用3个4秒竖屏镜头在手和桌面的范围内拍完整个盖章过程，明确在下压途中切镜接拍，并为字幕留白。"
+  },
+  {
+    "id": "2e658f382f",
+    "L": {"core": [true, true], "fit": [true, true]},
+    "R": {"core": [true, true], "fit": [true, true]},
+    "winner": "tie",
+    "reason": "两稿都交代了阿葵到码头和搭首班渡船的时间、目的地及刚出炉的面包，把收件人留到下船后揭晓，并分别标明水声的起落位置。"
+  },
+  {
+    "id": "4728e3a75d",
+    "L": {"core": [true, true], "fit": [true, true, true, true]},
+    "R": {"core": [true, true], "fit": [true, true, true, true]},
+    "winner": "tie",
+    "reason": "两稿的口播都交代了体验时间、地点和自带旧书的要求，翻书声进出有明确提示，9秒无旁白分镜都在抹平动作中切换并指定字幕位置。"
+  },
+  {
+    "id": "4fdf48a3ee",
+    "L": {"core": [true, true], "fit": [true, true]},
+    "R": {"core": [true, true], "fit": [true, true]},
+    "winner": "tie",
+    "reason": "两稿都列明前后各6场的平均耗时为18分钟和7分钟，标题点明每场平均节省11分钟，备注另提如何利用这段时间。"
+  },
+  {
+    "id": "20febb7824",
+    "L": {"core": [false, true], "fit": [true, true]},
+    "R": {"core": [true, true], "fit": [true, true]},
+    "winner": "R",
+    "reason": "左稿只在音效提示中提到更换两根断伞骨，听众无法从金属轻碰声得知这一细节，右稿在口播中明确交代了程师傅的动作并保留原因悬念。"
+  },
+  {
+    "id": "47101042a6",
+    "L": {"core": [true, true], "fit": [true, true]},
+    "R": {"core": [true, true], "fit": [true, true]},
+    "winner": "tie",
+    "reason": "两稿均列出两款重量，标题准确概括承重测试结果及B款轻150克、贵12元的取舍，备注也都引导大家结合携带场景讨论。"
+  }
+]

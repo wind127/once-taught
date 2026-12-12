@@ -20,8 +20,8 @@ import {
   Play,
   Globe2,
   Folder,
-  ThumbsUp,
-  ThumbsDown,
+  ChartColumn,
+  CircleHelp,
   Quote,
   Wand2,
   Ellipsis,
@@ -53,20 +53,32 @@ import {
   type State,
 } from './lib'
 import { Importer, Editor, Preview, History, type Draft } from './forms'
-import type { Resource, Kind, Activity } from '../src/types'
+import { ImpactPage, Rate, TrialGuide } from './impact'
+import type { Resource, Kind, Summary } from '../src/types'
 import './style.css'
+import './impact.css'
 
-const pages = ['资源库', '作品对照', '学习记录', '复用记录', '资源包']
-const icons = [LibraryBig, Columns2, Sparkles, ArrowLeftRight, PackageOpen]
+const pages = ['资源库', '作品对照', '学习记录', '复用记录', '使用效果', '资源包']
+const icons = [LibraryBig, Columns2, Sparkles, ArrowLeftRight, ChartColumn, PackageOpen]
+const emptySummary: Summary = {
+  delivered: 0,
+  helpful: 0,
+  unhelpful: 0,
+  corrected: 0,
+  unchanged: 0,
+  domains: [],
+  review: [],
+}
 const empty: State = {
   resources: [],
   workspaces: [],
   activity: [],
+  impact: { all: emptySummary, week: emptySummary, fortnight: emptySummary },
   conflicts: {},
   reuseCounts: {},
   demo: false,
 }
-type Modal = 'import' | 'edit' | 'preview' | 'history' | 'settings' | 'zoom' | 'copy' | ''
+type Modal = 'import' | 'edit' | 'scope' | 'preview' | 'history' | 'settings' | 'zoom' | 'copy' | 'trial' | ''
 const vars = (rule: string) =>
   Array.from(new Set([...rule.matchAll(/\{\{([^{}]{1,30})\}\}/g)].map((m) => m[1])))
 const reusable = (r: Resource) =>
@@ -100,7 +112,7 @@ function App() {
   const [selected, mark] = useState<string[]>([]),
     [incl, include] = useState(false),
     [values, fill] = useState<Record<string, string>>({})
-  const [votes, vote] = useState<Record<string, string>>({})
+  const [logView, setLogView] = useState('最近投递')
   const { resources, activity, workspaces, conflicts } = data
   const projects = Array.from(
     new Set([...workspaces.map((w) => w.project), ...resources.map((r) => r.project), '@local']),
@@ -138,10 +150,16 @@ function App() {
   const logs = activity.filter((e) => e.resourceId === r?.id)
   const candidate = resources.filter((r) => r.status === 'candidate').length
   const events = activity
-    .filter((e) =>
-      page === 2 ? !['feedback', 'reuse'].includes(e.type) : ['reuse', 'feedback'].includes(e.type),
+    .filter((e) => {
+      if (page === 2) return !['feedback', 'reuse'].includes(e.type)
+      if (logView === '评价动态') return e.type === 'feedback'
+      if (logView === '未评价') return e.type === 'reuse' && !e.outdated && e.helpful === undefined
+      return e.type === 'reuse'
+    })
+    .filter(
+      (e) =>
+        !needle || [e.title, e.detail, e.domain, source(e.source)].join(' ').toLowerCase().includes(needle),
     )
-    .filter((e) => !needle || (e.title + e.detail + source(e.source)).toLowerCase().includes(needle))
   const notice = (s: string) => {
     message(s)
     clearTimeout(timer.current)
@@ -206,6 +224,7 @@ function App() {
     toggle(false)
     pick(k)
     search('')
+    setLogView('最近投递')
     setDomain('')
     workspace('')
     filter('')
@@ -221,13 +240,14 @@ function App() {
     expand(true)
     close()
   }
-  const edit = (d: Draft) => {
+  const edit = (d: Draft, scope = false) => {
     setDraft(d)
-    popup('edit')
+    popup(scope ? 'scope' : 'edit')
   }
   const saved = async (item: Resource) => {
     await refresh()
-    open(item.id)
+    if (page === 4) close()
+    else open(item.id)
   }
   async function flip(item: Resource) {
     const value = item.status === 'active' ? 'disabled' : 'active'
@@ -260,12 +280,6 @@ function App() {
     a.download = 'once-taught.' + format
     a.click()
     setTimeout(() => URL.revokeObjectURL(a.href), 5000)
-  }
-  async function feedback(e: Activity, helpful: boolean) {
-    await api('vote', { event: e.id, helpful })
-    vote({ ...votes, [e.id]: helpful ? 'yes' : 'no' })
-    await refresh()
-    notice('已记录你的反馈')
   }
   const props = { close, notice, projects, project: here }
   const btnImport = (
@@ -377,38 +391,60 @@ function App() {
             <Menu />
           </button>
           <h1>{kind ? labels[kind] : pages[page]}</h1>
-          <div className="search">
-            <Search />
-            <input
-              aria-label="搜索"
-              id="search"
-              value={query}
-              onChange={(e) => {
-                search(e.target.value)
-                expand(false)
-              }}
-              placeholder={page === 2 || page === 3 ? '搜索记录' : '搜索任务、方法或验收标准'}
-            />
-            {query ? (
-              <button
-                aria-label="清空搜索"
-                onClick={() => {
-                  search('')
+          {page !== 4 && (
+            <div className="search">
+              <Search />
+              <input
+                aria-label="搜索"
+                id="search"
+                value={query}
+                onChange={(e) => {
+                  search(e.target.value)
                   expand(false)
                 }}
-              >
-                <X />
+                placeholder={page === 2 || page === 3 ? '搜索记录' : '搜索任务、方法或验收标准'}
+              />
+              {query ? (
+                <button
+                  aria-label="清空搜索"
+                  onClick={() => {
+                    search('')
+                    expand(false)
+                  }}
+                >
+                  <X />
+                </button>
+              ) : (
+                <kbd>Ctrl K</kbd>
+              )}
+            </div>
+          )}
+          <div className="actions">
+            {page === 4 ? (
+              <>
+                <button className="btn" onClick={() => popup('trial')}>
+                  <CircleHelp />
+                  试用说明
+                </button>
+                <button className="primary" onClick={() => go(3)}>
+                  <ArrowLeftRight />
+                  查看记录
+                </button>
+              </>
+            ) : page === 3 ? (
+              <button className="primary" onClick={() => go(4)}>
+                <ChartColumn />
+                查看效果
               </button>
             ) : (
-              <kbd>Ctrl K</kbd>
+              <>
+                {btnImport}
+                {btnNew}
+              </>
             )}
           </div>
-          <div className="actions">
-            {btnImport}
-            {btnNew}
-          </div>
         </div>
-        {(page <= 1 || page === 4) && (resources.length > 0 || domain) && (
+        {(page <= 1 || page === 5) && (resources.length > 0 || domain) && (
           <DomainBar
             resources={available}
             value={domain}
@@ -598,7 +634,7 @@ function App() {
                             onClick={() => {
                               options(false)
                               mark([...new Set([...selected, r.id])])
-                              go(4)
+                              go(5)
                             }}
                           >
                             <PackageOpen />
@@ -742,6 +778,8 @@ function App() {
             </article>
           </div>
         ) : page === 4 ? (
+          <ImpactPage data={data} edit={edit} open={open} disable={flip} guide={() => popup('trial')} />
+        ) : page === 5 ? (
           <div className="page">
             <h2>组合你的资源包</h2>
             <p>选择想要复用的资源，导出到另一台设备或与他人分享。</p>
@@ -799,13 +837,23 @@ function App() {
             </div>
           </div>
         ) : (
-          <div className="page">
+          <div className="page" key={page}>
             <h2>{page === 2 ? '从反馈中学到的经验' : '提供给助手的经验'}</h2>
             <p>
               {page === 2
                 ? '单次选择保留为候选。你可以随时查看依据、修改或停用。'
-                : '提供给助手不代表被采纳。你的反馈会影响下次匹配的排序。'}
+                : '评价会影响下次匹配的排序。是否需要再次纠正可单独标记，仅用于统计。不确定时可以留空。'}
+              {activity.length >= 500 && '此处仅检索最近 500 条动态。'}
             </p>
+            {page === 3 && (
+              <div className="segments log-views" role="group" aria-label="记录类型">
+                {['最近投递', '未评价', '评价动态'].map((label) => (
+                  <button key={label} aria-pressed={logView === label} onClick={() => setLogView(label)}>
+                    {label}
+                  </button>
+                ))}
+              </div>
+            )}
             {page === 2 && candidate > 0 && (
               <button
                 className="warning"
@@ -825,37 +873,49 @@ function App() {
                   <strong>{e.title}</strong>
                   <span>{e.detail}</span>
                   <small>
+                    {e.type === 'reuse' && (e.domain || '未分类') + '　'}
                     {source(e.source)}　{short(e.project)}　{time(e.time)}
                   </small>
                 </button>
-                {e.type === 'reuse' && (
-                  <div className="rate">
-                    <button
-                      className={votes[e.id] === 'yes' ? 'chosen' : ''}
-                      onClick={() => feedback(e, true)}
-                    >
-                      <ThumbsUp />
-                      有效
-                    </button>
-                    <button
-                      className={votes[e.id] === 'no' ? 'chosen' : ''}
-                      onClick={() => feedback(e, false)}
-                    >
-                      <ThumbsDown />
-                      不适用
-                    </button>
-                  </div>
-                )}
+                {e.type === 'reuse' && <Rate event={e} refresh={refresh} notice={notice} />}
                 <button aria-label="查看详情" onClick={() => open(e.resourceId)}>
                   <ChevronRight />
                 </button>
               </div>
             ))}
-            {!events.length && <Blank>暂无记录</Blank>}
+            {!events.length && (
+              <Blank>
+                <span>
+                  {needle
+                    ? '没有匹配的记录'
+                    : page === 3 && logView === '未评价'
+                      ? '最近的记录中没有待评价的投递'
+                      : '暂无记录'}
+                </span>
+                {page === 3 && (
+                  <button className="btn" onClick={() => popup('trial')}>
+                    试用说明
+                  </button>
+                )}
+              </Blank>
+            )}
           </div>
         )}
       </main>
-      {modal === 'edit' && <Editor {...props} initial={draft} saved={saved} />}
+      {(modal === 'edit' || modal === 'scope') && (
+        <Editor {...props} initial={draft} saved={saved} focusDomains={modal === 'scope'} />
+      )}
+      {modal === 'trial' && (
+        <TrialGuide
+          close={close}
+          demo={data.demo}
+          connect={() => popup('settings')}
+          records={() => {
+            close()
+            go(3)
+          }}
+        />
+      )}
       {modal === 'import' && (
         <Importer
           {...props}

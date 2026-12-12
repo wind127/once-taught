@@ -14,6 +14,7 @@ import {
 } from './types.js'
 import { blockObservation, context, extract, rank, redact, tokens } from './rules.js'
 import { tasks } from './domains.js'
+import { impact } from './impact.js'
 
 export const spec = z.object({
   title: z.string().trim().min(1).max(120),
@@ -61,10 +62,27 @@ type Ticket = {
   turn?: string
   learned: string[]
   noLearning?: boolean
-  seen: Record<string, { eventId: string; digest: string }>
+  seen: Record<string, { eventId: string; digest: string; byDomain?: Record<string, string> }>
 }
 const digestFor = (r: Resource) =>
-  hash(JSON.stringify([r.project, r.rule, r.avoid, r.scope, r.domains ?? [], r.checks ?? []]))
+  hash(
+    JSON.stringify([
+      r.project,
+      r.rule,
+      r.avoid,
+      r.scope,
+      r.domains ?? [],
+      r.checks ?? [],
+      ...(r.feedbackEpoch ? [r.feedbackEpoch] : []),
+    ]),
+  )
+// Compare inferred labels only when editing. Keep stored v3 digests valid
+// even if the classifier changes between releases.
+function inferredScope(r: Resource) {
+  return tasks([r.title, r.rule, ...r.tags].join(' '))
+    .sort()
+    .join('\0')
+}
 const parse = (row: any): Resource => JSON.parse(row.data)
 const safeText = (s: string) =>
   redact(s)
@@ -132,7 +150,7 @@ export class Library {
     if (!memory) mkdirSync(home, { recursive: true, mode: 0o700 })
     this.db = new DatabaseSync(memory ? ':memory:' : join(home, 'once.sqlite'))
     const version = Number(this.db.prepare('PRAGMA user_version').get()?.user_version)
-    if (version > 3) {
+    if (version > 4) {
       this.db.close()
       throw Error('资料库来自更高版本的 OnceTaught，请先升级应用')
     }
@@ -147,20 +165,36 @@ export class Library {
         'CREATE TABLE IF NOT EXISTS revisions(id TEXT, version INTEGER, data TEXT, PRIMARY KEY(id,version));' +
         'CREATE TABLE IF NOT EXISTS signals(id TEXT, session TEXT, signal TEXT, PRIMARY KEY(id,session));' +
         'CREATE TABLE IF NOT EXISTS activity(data TEXT);' +
+        "CREATE INDEX IF NOT EXISTS event_id ON activity(json_extract(data,'$.id'));" +
         'CREATE TABLE IF NOT EXISTS tickets(id TEXT PRIMARY KEY, expires INTEGER, data TEXT);' +
         'CREATE TABLE IF NOT EXISTS votes(id TEXT, session TEXT, helpful INTEGER, PRIMARY KEY(id,session));' +
         "CREATE INDEX IF NOT EXISTS ticket_session ON tickets(json_extract(data,'$.session'));" +
         "CREATE INDEX IF NOT EXISTS reuse_resource ON activity(json_extract(data,'$.resourceId')) WHERE json_extract(data,'$.type')='reuse';",
     )
-    if (version < 3)
+    if (version < 4)
       this.transaction(() => {
         // A parallel hook may already have upgraded the file while we waited.
-        if (Number(this.db.prepare('PRAGMA user_version').get()?.user_version) === 3) return
-        if (version > 0) {
-          this.db.exec('DELETE FROM tickets; DELETE FROM terms; DELETE FROM resource_domains;')
+        const previous = Number(this.db.prepare('PRAGMA user_version').get()?.user_version)
+        if (previous === 4) return
+        if (previous > 0 && previous < 3) {
+          this.db.exec('DELETE FROM terms; DELETE FROM resource_domains;')
           for (const r of this.list()) this.indexResource(r)
         }
-        this.db.exec('PRAGMA user_version=3')
+        if (previous > 0) {
+          this.db.exec('DELETE FROM tickets;')
+          // v3 votes key the event by hash. Attach only verifiable votes.
+          // No task label or correction can be reconstructed from an old prompt.
+          const votes = this.db.prepare('SELECT helpful FROM votes WHERE id=? AND session=?')
+          const history = this.db
+            .prepare("SELECT data FROM activity WHERE json_extract(data,'$.type')='reuse'")
+            .all()
+          for (const row of history) {
+            const e: Activity = JSON.parse(String(row.data))
+            const vote = votes.get(e.resourceId, hash(e.id))
+            if (vote) this.updateDelivery({ ...e, helpful: !!vote.helpful })
+          }
+        }
+        this.db.exec('PRAGMA user_version=4')
       })
   }
   close() {
@@ -211,7 +245,14 @@ export class Library {
   versions(id: string) {
     return this.db.prepare('SELECT data FROM revisions WHERE id=? ORDER BY version DESC').all(id).map(parse)
   }
-  log(type: Activity['type'], r: Resource, source: string, detail: string, project = r.project) {
+  log(
+    type: Activity['type'],
+    r: Resource,
+    source: string,
+    detail: string,
+    project = r.project,
+    domain?: string,
+  ) {
     const data: Activity = {
       id: randomUUID(),
       type,
@@ -222,15 +263,77 @@ export class Library {
       time: now(),
       project,
     }
-    if (type === 'reuse') data.digest = digestFor(r)
+    if (type === 'reuse') {
+      data.digest = digestFor(r)
+      if (domain) data.domain = safeText(domain).slice(0, 48)
+    }
     this.db.prepare('INSERT INTO activity VALUES (?)').run(JSON.stringify(data))
     return data.id
   }
-  activity() {
+  private currentEvent(e: Activity, r?: Resource, digests?: Map<string, string>) {
+    if (!r || r.status !== 'active' || (r.project !== e.project && r.scope !== 'global')) return false
+    const foreign = r.project !== e.project
+    const key = r.id + (foreign ? '/foreign' : '')
+    const digest = digests?.get(key) ?? digestFor(foreign ? this.visible(r, e.project) : r)
+    digests?.set(key, digest)
+    return e.digest === digest
+  }
+  activity(resources?: Resource[]) {
+    const byId = resources && new Map(resources.map((r) => [r.id, r]))
     return this.db
       .prepare('SELECT data FROM activity ORDER BY rowid DESC LIMIT 500')
       .all()
       .map((row) => JSON.parse(String(row.data)) as Activity)
+      .map((e) =>
+        byId && e.type === 'reuse' && !this.currentEvent(e, byId.get(e.resourceId))
+          ? { ...e, outdated: true }
+          : e,
+      )
+  }
+  private *deliveries(resources: Resource[]) {
+    const byId = new Map(resources.map((r) => [r.id, r]))
+    const digests = new Map<string, string>()
+    for (const row of this.db
+      .prepare("SELECT data FROM activity WHERE json_extract(data,'$.type')='reuse'")
+      .iterate()) {
+      const e: Activity = JSON.parse(String(row.data))
+      if (!this.currentEvent(e, byId.get(e.resourceId), digests)) e.outdated = true
+      yield e
+    }
+  }
+  impact(resources = this.list()) {
+    return impact(this.deliveries(resources))
+  }
+  private delivery(eventId: string) {
+    const row = this.db
+      .prepare(
+        "SELECT data FROM activity WHERE json_extract(data,'$.id')=? AND json_extract(data,'$.type')='reuse'",
+      )
+      .get(eventId)
+    if (!row) throw Error('找不到复用记录')
+    const e: Activity = JSON.parse(String(row.data))
+    if (!this.currentEvent(e, this.get(e.resourceId))) throw Error('这条经验已改写或停用，请评价新的复用记录')
+    return e
+  }
+  private updateDelivery(e: Activity) {
+    this.db
+      .prepare("UPDATE activity SET data=? WHERE json_extract(data,'$.id')=?")
+      .run(JSON.stringify(e), e.id)
+  }
+  correction(eventId: string, corrected: boolean | null) {
+    return this.transaction(() => {
+      const e = this.delivery(eventId)
+      if (corrected === null) delete e.corrected
+      else e.corrected = corrected
+      this.updateDelivery(e)
+      return e
+    })
+  }
+  evaluateDelivery(eventId: string, helpful: boolean) {
+    return this.transaction(() => {
+      const e = this.delivery(eventId)
+      return this.vote(e.resourceId, helpful, 'manual', e.id, e.project, e.digest)
+    })
   }
   reuseCounts(): Record<string, number> {
     const counts = this.db
@@ -294,10 +397,15 @@ export class Library {
       const r = old
         ? { ...old, ...fields, project, status, version: old.version + 1, updatedAt: now() }
         : this.create(fields, project, 'manual', status)
-      if (old && digestFor(old) !== digestFor(r)) {
+      if (
+        old &&
+        (digestFor(old) !== digestFor(r) || (!r.domains?.length && inferredScope(old) !== inferredScope(r)))
+      ) {
         this.db.prepare('DELETE FROM signals WHERE id=?').run(r.id)
         this.db.prepare('DELETE FROM votes WHERE id=?').run(r.id)
         r.confirmations = r.helpful = r.unhelpful = 0
+        delete r.domainFeedback
+        r.feedbackEpoch = r.version
       }
       this.put(r)
       this.log(
@@ -397,11 +505,22 @@ export class Library {
   deliver(project: string, prompt: string, source: string, seen: Ticket['seen'] = {}, skip: string[] = []) {
     return this.transaction(() => {
       const hits = this.search(project, prompt, 3, skip)
-      for (const { resource, reason } of hits) {
+      for (const { resource, reason, domain } of hits) {
         const digest = digestFor(resource)
-        if (seen[resource.id]?.digest === digest) continue
-        const eventId = this.log('reuse', resource, source, reason, project)
-        seen[resource.id] = { digest, eventId }
+        const prior = seen[resource.id]
+        // Feedback names the resource alone. Select its latest matching domain,
+        // reusing the same event when the turn revisits that domain.
+        const byDomain =
+          prior?.digest === digest
+            ? (prior.byDomain ?? { [this.delivery(prior.eventId).domain ?? '']: prior.eventId })
+            : {}
+        const label = domain ?? ''
+        if (!Object.hasOwn(byDomain, label)) {
+          const eventId = this.log('reuse', resource, source, reason, project, domain)
+          seen[resource.id] = { digest, eventId, byDomain: { ...byDomain, [label]: eventId } }
+        } else {
+          seen[resource.id] = { digest, eventId: byDomain[label], byDomain }
+        }
       }
       return hits
     })
@@ -409,6 +528,8 @@ export class Library {
   vote(id: string, helpful: boolean, source: string, session: string, project: string, digest?: string) {
     return this.transaction(() => {
       const r = this.get(id)
+      const e = this.delivery(session)
+      if (e.resourceId !== id || e.project !== project) throw Error('复用记录不匹配')
       if (digest !== undefined && digest !== digestFor(this.visible(r, project)))
         throw Error('这条经验已改写，请评价新的复用记录')
       const key = hash(session)
@@ -416,6 +537,14 @@ export class Library {
       if (old && !!old.helpful === helpful) return r
       if (old) r[old.helpful ? 'helpful' : 'unhelpful']--
       r[helpful ? 'helpful' : 'unhelpful']++
+      if (e.domain) {
+        const votes = r.domainFeedback ?? {}
+        const counts = Object.hasOwn(votes, e.domain) ? votes[e.domain] : { helpful: 0, unhelpful: 0 }
+        if (old) counts[old.helpful ? 'helpful' : 'unhelpful']--
+        counts[helpful ? 'helpful' : 'unhelpful']++
+        r.domainFeedback = { ...votes, [e.domain]: counts }
+      }
+      this.updateDelivery({ ...e, helpful })
       this.db.prepare('INSERT OR REPLACE INTO votes VALUES (?,?,?)').run(id, key, +helpful)
       this.put(r)
       this.log('feedback', r, source, helpful ? '反馈有效' : '反馈不适用', project)

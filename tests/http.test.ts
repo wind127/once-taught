@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { seed, studio } from '../src/demo.js'
 import { server } from '../src/http.js'
 import { Library, canonical } from '../src/store.js'
-import type { Activity, Match, Resource } from '../src/types.js'
+import type { Activity, Impact, Match, Resource } from '../src/types.js'
 
 const project = canonical(fileURLToPath(new URL('../docs', import.meta.url)))
 const resource = {
@@ -93,6 +93,30 @@ test('HTTP validates status and project, refuses stale edits, and retains revisi
   assert.equal(second.title, change.resource.title)
   await post('save', change, 400)
   assert.deepEqual(await post('history', { id: first.id }), [second, first])
+})
+
+test('correction labels are independent of votes, reversible and bound to a valid delivery', async (t) => {
+  const { post, lib } = await fixture(t)
+  const item = await post<Resource>('save', save)
+  lib.deliver(project, '写一篇文章', 'codex')
+  const events = lib.activity()
+  const id = events.find((e) => e.type === 'reuse')!.id
+  const stats = async () => (await post<{ impact: Impact }>('state')).impact.all
+  await post('correction', { event: id, corrected: 'false' }, 400)
+  await post('correction', { event: events.find((e) => e.type === 'edit')!.id, corrected: false }, 400)
+  await post('correction', { event: id, corrected: true })
+  assert.equal((await stats()).corrected, 1)
+  assert.equal((await stats()).unhelpful, 0)
+  await post('vote', { event: id, helpful: true })
+  await post('correction', { event: id, corrected: false })
+  assert.equal((await stats()).unchanged, 1)
+  await post('correction', { event: id, corrected: null })
+  const state = await stats()
+  assert.deepEqual([state.delivered, state.unchanged, state.corrected, state.helpful], [1, 0, 0, 1])
+  lib.save({ ...item, rule: '新的写作方法' }, project, item.id, 'active', item.version)
+  await post('correction', { event: id, corrected: true }, 400)
+  const stale = (await post<State>('state')).activity.find((e) => e.id === id)
+  assert.ok(stale?.outdated)
 })
 
 test('preview returns actual matches without logging delivery, votes require a reuse event', async (t) => {

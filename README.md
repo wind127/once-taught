@@ -1,6 +1,6 @@
 # OnceTaught
 
-[简体中文](README.zh-CN.md) · [Evaluation](docs/evaluation.md) · [What changed](CHANGELOG.md) · [CI](https://github.com/wind127/once-taught/actions/workflows/ci.yml) · MIT
+[简体中文](README.zh-CN.md) · [Output comparison](docs/outcomes.md) · [Evaluation](docs/evaluation.md) · [What changed](CHANGELOG.md) · [CI](https://github.com/wind127/once-taught/actions/workflows/ci.yml) · MIT
 
 **Teach one assistant a better way to do something. Use it again in the other.**
 
@@ -53,10 +53,18 @@ Restart each assistant and review hook and MCP permissions. Try “From now on, 
 
 - Explicit long-term preferences can be used immediately. The same correction in two independent sessions activates a rule. One-off requests are skipped. A choice alone stays pending.
 - The local matcher uses short Chinese and English patterns, SQLite FTS5 and task tags. It may miss paraphrases or subtle exceptions. An assistant that can see both versions can contribute observations through MCP. OnceTaught has no separate vision or generation model.
-- The hook supplies up to three matching methods per turn. Current instructions take priority. Delivery and positive user feedback are counted separately.
-- Teaching a method does not count as reusing it. Fetching it repeatedly in the same turn counts once. Your own evaluation can change that turn’s vote.
+- Ask for both a slide deck and a spreadsheet. The hook tries to cover each requested output within a three-method budget. Current instructions take priority.
+- Teaching a method does not count as reusing it. Repeated lookups of the same version within a turn count once per domain. Votes for spreadsheets can change the ranking for spreadsheets without penalizing presentations.
 - Review prompts, methods, lessons, aesthetic preferences, habits, workflows and examples. Compare revisions, use `{{subject}}` in templates, revert edits, and disable rules.
 - [Import a sample](examples/writing.json) or move selected resources between machines using [JSON or Markdown](docs/format.md). Imports start pending. Text examples are opt-in. Photos and local paths stay out of the pack.
+
+## See what worked
+
+In **复用记录**, mark whether a method helped and whether you had to repeat a correction. An unanswered question stays unknown. Open **使用效果** for the last 7 days, 14 days or all time. If the same method helps with one task and keeps failing in another, review its scope or pause it.
+
+![Local feedback by task domain with suggestions for review using synthetic data](docs/impact.png)
+
+Before upgrading, stop old processes and back up the whole data directory. The first run upgrades the database to schema 4 and expires old tool tickets. See the [upgrade notes](CHANGELOG.md).
 
 ## Privacy and limits
 
@@ -66,7 +74,11 @@ The local UI binds to loopback and is intended for a trusted single-user device.
 
 ## Evaluation
 
-Run `npm run eval` after installing dependencies. Four suites contain 455 distinct synthetic inputs and 21 scenario checks. On the final unseen set, the top suggestion was relevant for 49 of 51 positive queries. Learning decisions were correct for 46 of 62 turns. The matcher missed many one-off critiques. After fixes, the same set scored 51/51 and 56/62. These figures measure local retrieval and simulated assistant delivery. They do not establish that a model used the suggestion or improved an output.
+**Do the outputs improve?** For 32 synthetic prompts across 12 domains, the same model produced answers with and without retrieved preferences. In two label-blind judging rounds, the assisted answer won 24 of 27 applicable pairs, tied twice and lost once. The other five prompts tested irrelevant or explicitly declined guidance. Preference checks rose from 20% to 100%, while objective requirements fell from 108/108 to 106/108. One voiceover put an essential fact only in a production cue. Read [the answers and judgments](docs/outcome-cases.md) and [the separate follow-up](docs/recheck.md).
+
+Run `npm run ab` and `npm run ab:recheck` to replay retrieval and recompute the [model scores](docs/outcomes.md) offline. Judges and generators share a model family. These scores cover scripts and other written deliverables. Actual user rework is unmeasured. A [local paired trial](docs/trial.md) and `node dist/cli.js trial examples/trial.json` are available to measure it.
+
+**Is the right guidance selected?** Run `npm run eval` after installing dependencies. Four suites contain 455 distinct synthetic inputs and 21 scenario checks. On the final unseen set, the top suggestion was relevant for 49 of 51 positive queries. Learning decisions were correct for 46 of 62 turns. The matcher missed many one-off critiques. After fixes, the same set scored 51/51 and 56/62.
 
 See the [baseline, first blind scores and regression results](docs/benchmark.md) and [evaluation protocol](docs/evaluation.md). With a full Git clone, `npm run eval:report` reproduces the comparison using pinned historical engines.
 

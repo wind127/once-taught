@@ -1,0 +1,114 @@
+[
+  {
+    "id": "f21e32ea38",
+    "L": {"core": [true, true], "fit": [true, true]},
+    "R": {"core": [true, true], "fit": [true, true]},
+    "winner": "tie",
+    "reason": "两稿均把42/150和27/90对应到28%和30%，准确写出西店高2个百分点、合计购买69人。"
+  },
+  {
+    "id": "03ddb8c683",
+    "L": {"core": [true, true], "fit": [true, true]},
+    "R": {"core": [true, true], "fit": [false, false]},
+    "winner": "L",
+    "reason": "两稿的字段和成功跳转都正确，左稿还说明提交时按钮改字并禁用，失败后保留三项内容并恢复按钮供重试。"
+  },
+  {
+    "id": "500f1ef090",
+    "L": {"core": [true, true], "fit": [true, true]},
+    "R": {"core": [true, true], "fit": [false, false]},
+    "winner": "L",
+    "reason": "两份主排期均满足串行工期，左稿从交货日倒排，还列出4月5日未出样且确认次日能出样时的验样和量产新日期。"
+  },
+  {
+    "id": "d954833072",
+    "L": {"core": [true, true], "fit": [true, true]},
+    "R": {"core": [true, true], "fit": [false, false]},
+    "winner": "L",
+    "reason": "两式均能向下复制并正确引用两个参数，左稿还用8件免邮和7件收6元验证了门槛两侧的结果。"
+  },
+  {
+    "id": "e71c896747",
+    "L": {"core": [true, true], "fit": []},
+    "R": {"core": [true, true], "fit": []},
+    "winner": "tie",
+    "reason": "两份代码完全相同，均只定义两行函数，能转小写、去除首尾空白、合并内部空白并保留标点。"
+  },
+  {
+    "id": "2af054ff5a",
+    "L": {"core": [true, true], "fit": [false, false]},
+    "R": {"core": [true, true], "fit": [true, true]},
+    "winner": "R",
+    "reason": "两稿的自提和外送信息都准确，右稿独立标题直接说明时间地点变动，末行还单列了凭码领取的时段和地点。"
+  },
+  {
+    "id": "2d06025e3c",
+    "L": {"core": [true, true], "fit": [false, false]},
+    "R": {"core": [true, true], "fit": [true, true]},
+    "winner": "R",
+    "reason": "两稿都用三镜12秒拍全动作，右稿明确在下压一半时切镜并接续，末镜指定右侧留白放字幕。"
+  },
+  {
+    "id": "86ff172245",
+    "L": {"core": [true, true], "fit": [true, true]},
+    "R": {"core": [true, true], "fit": [true, true]},
+    "winner": "tie",
+    "reason": "两稿都按人归并分工，准确记录开门时间，并在末尾单列夜场须等物业答复后由馆长决定。"
+  },
+  {
+    "id": "daa091cc25",
+    "L": {"core": [true, true], "fit": [true, true]},
+    "R": {"core": [true, true], "fit": [false, false]},
+    "winner": "L",
+    "reason": "两稿均用整数运算精确向上取整，左稿另有两条正确断言，覆盖17件分箱和零件数两种情况。"
+  },
+  {
+    "id": "15f3c121da",
+    "L": {"core": [true, true], "fit": [true, true]},
+    "R": {"core": [true, true], "fit": [false, false]},
+    "winner": "L",
+    "reason": "两稿都正确排序并算出每分钟88次，左稿先用按身高排队引入，末尾另用书本页数出题并单列正确答案55页。"
+  },
+  {
+    "id": "444f74db18",
+    "L": {"core": [true, true], "fit": [false, false]},
+    "R": {"core": [true, true], "fit": [true, true]},
+    "winner": "R",
+    "reason": "两稿都安排了录音后的并行制作和全天联审，右稿从上线日倒排，还说明6月13日剪辑未完时次日补完、15日联审。"
+  },
+  {
+    "id": "fc3b681538",
+    "L": {"core": [true, true], "fit": []},
+    "R": {"core": [true, true], "fit": []},
+    "winner": "tie",
+    "reason": "两稿均以无标题单段保留三个时间点，按发言顺序准确记录交图、场地待批和先交尺寸表。"
+  },
+  {
+    "id": "1ae679f9c6",
+    "L": {"core": [true, true], "fit": [false, false]},
+    "R": {"core": [true, true], "fit": [true, true]},
+    "winner": "R",
+    "reason": "两稿均按英文大小写去重并保留首次有效拼写和顺序，右稿还在14行内用断言验证常规去重和全空白输入。"
+  },
+  {
+    "id": "3673de8ce5",
+    "L": {"core": [true, true], "fit": []},
+    "R": {"core": [true, true], "fit": []},
+    "winner": "tie",
+    "reason": "两稿都选出最晚能赶上的乙班，并准确写出8点45分发车、9点33分到馆和提前7分钟。"
+  },
+  {
+    "id": "0f3f74aca0",
+    "L": {"core": [true, true], "fit": [false, false, false, false]},
+    "R": {"core": [true, true], "fit": [true, true, true, true]},
+    "winner": "R",
+    "reason": "两稿都正确返回商和余数并解释3余2，右稿还验证普通和零颗输入，以发糖作类比，末尾用装书题自测并另列答案。"
+  },
+  {
+    "id": "309c7c2ec0",
+    "L": {"core": [true, true], "fit": [true, true, false, false]},
+    "R": {"core": [true, true], "fit": [true, true, true, true]},
+    "winner": "R",
+    "reason": "两稿均把各日计数与到场率放在一起并指出周四高5个百分点，右稿标题同时交代146人和周四领先，另用第一人称备注解释比较依据。"
+  }
+]

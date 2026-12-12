@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0 · 2026-12-12
+
+- Multi-output requests can draw on different methods within the three-result limit. Each recommendation shows the relevant task domain. A request to skip prior preferences takes precedence.
+- **使用效果** shows deliveries, helpfulness and repeated corrections over 7 days, 14 days or the full history. Negative feedback can prompt a scope review. A method changes only when you edit, limit or pause it.
+- Votes now affect the domain in which the method was used. One turn can have separate deliveries for the same method in different domains. Changing inferred applicability expires old feedback even if the method text stays the same.
+- Added an [offline paired-trial calculator](docs/trial.md) and an [output evaluation](docs/ab.md) with 64 model responses, two blinded judging rounds and executable checks for eight functions. A failed voiceover prompted an audience check and a [separate retest](docs/recheck.md).
+- Stop earlier versions and back up the entire data folder before upgrading. Schema 4 expires old tool tickets and links verifiable historical votes to their delivery records. Older entries with no domain stay uncategorized. Existing v1 and v2 resource packs are supported. Votes, trial counts and reviews stay local.
+
 ## 0.3.0 · 2026-12-12
 
 - Added 15 bilingual task domains, literal custom aliases and per-resource acceptance criteria across the library, hooks, MCP, preview and portable packs. Try the [multi-task examples](examples/multitask.json).

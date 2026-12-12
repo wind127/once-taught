@@ -91,7 +91,7 @@ test('v2 upgrade rebuilds search, preserves disabled rules and expires old ticke
   const upgraded = new Library(dir)
   let fresh: string
   try {
-    assert.equal(upgraded.db.prepare('PRAGMA user_version').get()?.user_version, 3)
+    assert.equal(upgraded.db.prepare('PRAGMA user_version').get()?.user_version, 4)
     assert.throws(() => upgraded.backend('codex').search(stale, 'code'))
     assert.equal(upgraded.get(activeId).helpful, 1)
     assert.equal(upgraded.reuseCounts()[activeId], 1)

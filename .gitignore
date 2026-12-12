@@ -5,6 +5,8 @@ ui/
 .env*
 .test-*/
 .test-*
+.trial-*
+.ab-*/
 coverage/
 .DS_Store
 *.log

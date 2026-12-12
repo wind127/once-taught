@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useState, useRef, useEffect, type FormEvent } from 'react'
 import { Upload, FileUp, ChevronRight, FolderOpen, Check, Wand2, X } from 'lucide-react'
 import { domainNames, type Resource, type Match } from '../src/types'
 import { api, Dialog, kinds, labels, short, status, Badge, KindIcon, Criteria } from './lib'
@@ -46,7 +46,8 @@ export function Editor({
   projects,
   project,
   saved,
-}: Sheet & { initial: Draft; saved: (r: Resource) => Promise<void> }) {
+  focusDomains,
+}: Sheet & { initial: Draft; saved: (r: Resource) => Promise<void>; focusDomains?: boolean }) {
   const [r, set] = useState<Draft>({
     scope: 'project',
     kind: 'experience',
@@ -60,6 +61,12 @@ export function Editor({
     (initial.domains ?? []).filter((d) => !builtins.includes(d)).join('，'),
   )
   const [criteria, setCriteria] = useState(initial.checks?.join('\n') || '')
+  const picker = useRef<HTMLFieldSetElement>(null)
+  useEffect(() => {
+    if (!focusDomains) return
+    picker.current?.querySelector('button')?.focus()
+    picker.current?.scrollIntoView({ block: 'center' })
+  }, [focusDomains])
   const domains = [...new Set([...selected, ...splitEntries(custom, /[,，、\n]/)])]
   const checks = splitEntries(criteria, /\r?\n/)
   const [files, attach] = useState<Record<string, File | undefined>>({})
@@ -140,7 +147,7 @@ export function Editor({
             </select>
           </label>
         </div>
-        <fieldset className="domain-picker">
+        <fieldset ref={picker} className="domain-picker">
           <legend>
             任务领域 <span>{domains.length ? '已选 ' + domains.length + ' / 12' : '自动判断'}</span>
           </legend>

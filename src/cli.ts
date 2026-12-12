@@ -8,6 +8,7 @@ import { Library, canonical } from './store.js'
 import { connect, doctor, disconnect } from './connections.js'
 import { pack, markdown, unpack } from './packs.js'
 import { version } from './version.js'
+import { pairedTrial } from './trial.js'
 
 const help = [
   'OnceTaught · v' + version,
@@ -15,6 +16,7 @@ const help = [
   '  connect|doctor|disconnect codex|claude [--workspace PATH]',
   '  export FILE.json|FILE.md [--examples] [--workspace PATH]',
   '  import FILE [--workspace PATH]',
+  '  trial FILE.json  (summarize paired correction counts offline)',
   '  --home PATH overrides ONCE_TAUGHT_HOME and ~/.once-taught',
   '  Run only in trusted workspaces. Review installed hooks and MCP settings in each assistant.',
 ].join('\n')
@@ -37,6 +39,16 @@ async function main() {
   })
   if (values.version) return console.log(version)
   if (values.help || !action) return console.log(help)
+  if (action === 'trial') {
+    if (!arg) throw Error('请指定试用记录文件')
+    let data: unknown
+    try {
+      data = JSON.parse(readFileSync(arg, 'utf8').replace(/^\uFEFF/, ''))
+    } catch {
+      throw Error('无法读取试用记录，请使用 UTF-8 JSON 文件')
+    }
+    return print(pairedTrial(data))
+  }
   const home = resolve(values.home || process.env.ONCE_TAUGHT_HOME || join(homedir(), '.once-taught'))
   const demo = action === 'serve' && values.demo === true
   const lib = new Library(home, demo)

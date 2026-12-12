@@ -102,8 +102,29 @@ export function seed(lib: Library) {
     lib.log('learn', r, host, i === 2 ? '单次选择 · 待确认' : '从用户反馈中提炼 · 已生效')
     if (i > 2) {
       const deliveredTo = i % 2 ? 'claude' : 'codex'
-      const event = lib.log('reuse', r, deliveredTo, '匹配场景 · ' + tags.slice(0, 2).join('、'))
-      if (i !== 4) lib.vote(r.id, true, deliveredTo, event, studio)
+      const record = (domain: string | undefined, helpful?: boolean, corrected?: boolean) => {
+        const event = lib.log(
+          'reuse',
+          r,
+          deliveredTo,
+          '匹配场景 · ' + (domain || tags.slice(0, 2).join('、')),
+          studio,
+          domain,
+        )
+        if (helpful !== undefined) lib.vote(r.id, helpful, deliveredTo, event, studio)
+        if (corrected !== undefined) lib.correction(event, corrected)
+      }
+      const domain = r.domains?.[0]
+      if (domain === '会议') {
+        for (let j = 0; j < 3; j++) record('会议', true, false)
+        for (let j = 0; j < 2; j++) record('项目管理', false, true)
+      } else if (domain === '汇报') {
+        record(domain, false)
+        record(domain, false, true)
+      } else if (domain === '展览策划') {
+        record(domain, true, true)
+        record(domain, undefined, true)
+      } else record(domain, i === 4 ? undefined : true, i % 3 ? false : undefined)
     }
   }
 }

@@ -121,7 +121,8 @@ export function server(lib: Library) {
             demo: lib.memory,
             workspaces,
             resources,
-            activity: lib.activity(),
+            activity: lib.activity(resources),
+            impact: lib.impact(resources),
             reuseCounts: lib.reuseCounts(),
             conflicts: issues,
           })
@@ -132,20 +133,10 @@ export function server(lib: Library) {
         }
         case '/api/history':
           return json(lib.versions(b.id))
-        case '/api/vote': {
-          const event = lib.activity().find((e) => e.id === b.event && e.type === 'reuse')
-          if (!event) throw Error('找不到复用记录')
-          return json(
-            lib.vote(
-              event.resourceId,
-              z.boolean().parse(b.helpful),
-              'manual',
-              event.id,
-              event.project,
-              event.digest,
-            ),
-          )
-        }
+        case '/api/vote':
+          return json(lib.evaluateDelivery(z.uuid().parse(b.event), z.boolean().parse(b.helpful)))
+        case '/api/correction':
+          return json(lib.correction(z.uuid().parse(b.event), z.boolean().nullable().parse(b.corrected)))
         case '/api/preview':
           return json(lib.search(project, z.string().max(2000).parse(b.prompt)))
         case '/api/replay':

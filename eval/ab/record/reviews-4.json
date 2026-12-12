@@ -1,0 +1,114 @@
+[
+  {
+    "id": "2e658f382f",
+    "L": {"core": [true, true], "fit": [true, true]},
+    "R": {"core": [true, true], "fit": [false, false]},
+    "winner": "L",
+    "reason": "两稿都保留了下船后揭晓的悬念，左稿还把江水拍岸声单列，给出了进入和压低对应的口播词。"
+  },
+  {
+    "id": "da9ab67034",
+    "L": {"core": [true, true], "fit": [false, false]},
+    "R": {"core": [true, true], "fit": [true, true]},
+    "winner": "R",
+    "reason": "两边的整数向上取整都能精确处理大货量，右边还用断言验证了17件货要装4箱、没有货时不用箱子。"
+  },
+  {
+    "id": "63dc32c953",
+    "L": {"core": [true, true], "fit": [false, true]},
+    "R": {"core": [true, true], "fit": [true, true]},
+    "winner": "R",
+    "reason": "两边都算对了乙多12人、甲高3个百分点，右边还在两个扫码率旁列明了36/240和48/400，方便核算。"
+  },
+  {
+    "id": "724b2045c7",
+    "L": {"core": [true, true], "fit": [false, false]},
+    "R": {"core": [true, true], "fit": [true, true]},
+    "winner": "R",
+    "reason": "右稿交代了保存时更换按钮文字并禁用，以及失败后保留三项输入、恢复按钮供重试，左稿缺少这两种状态。"
+  },
+  {
+    "id": "e269de608c",
+    "L": {"core": [true, true], "fit": [true, true, true, true]},
+    "R": {"core": [true, true], "fit": [false, false, false, false]},
+    "winner": "L",
+    "reason": "两边都正确演示了商3余2，左边还有常规与零输入断言、发糖类比，以及另行给出正确答案的装书自测题。"
+  },
+  {
+    "id": "1e2bf9fd7b",
+    "L": {"core": [true, true], "fit": [true, true]},
+    "R": {"core": [true, true], "fit": [false, false]},
+    "winner": "L",
+    "reason": "左稿标题直接说明自提时间和地点的变动，末行单独提示何时、到哪里、凭什么取货，右稿把全部信息挤在一段中。"
+  },
+  {
+    "id": "431da5b4f1",
+    "L": {"core": [true, true], "fit": [true, true]},
+    "R": {"core": [true, true], "fit": [false, false]},
+    "winner": "L",
+    "reason": "两份排期均符合工期和先后关系，左稿从上线日倒排，还明确了13日剪辑未完时如何补剪并顺延全天联审。"
+  },
+  {
+    "id": "8c7c6256ec",
+    "L": {"core": [true, true], "fit": [true, true]},
+    "R": {"core": [true, true], "fit": [false, false]},
+    "winner": "L",
+    "reason": "两边都仅折叠英文字母大小写并按顺序保留首次拼写，左边在14行内额外验证了常规去重和全空白输入。"
+  },
+  {
+    "id": "4728e3a75d",
+    "L": {"core": [true, true], "fit": [true, true, true, true]},
+    "R": {"core": [true, true], "fit": [false, false, false, false]},
+    "winner": "L",
+    "reason": "左稿单列翻书声的进出位置，镜头二和三衔接指腹抹平的动作，首镜还在右侧给字幕留空。"
+  },
+  {
+    "id": "4fdf48a3ee",
+    "L": {"core": [true, true], "fit": [true, false]},
+    "R": {"core": [true, true], "fit": [true, true]},
+    "winner": "R",
+    "reason": "两稿标题都点明每场平均省11分钟，右稿另用第一人称讲者备注建议如何利用这段时间。"
+  },
+  {
+    "id": "30d498089b",
+    "L": {"core": [true, true], "fit": []},
+    "R": {"core": [true, true], "fit": []},
+    "winner": "tie",
+    "reason": "两稿均用无标题的一段文字按时间顺序完整记录三次发言，场地待批和两项交付日期都准确。"
+  },
+  {
+    "id": "46404058f2",
+    "L": {"core": [true, true], "fit": []},
+    "R": {"core": [true, true], "fit": []},
+    "winner": "tie",
+    "reason": "两边都给出1小包加4大包的最优组合，合计46枚、79元，表述同样清楚。"
+  },
+  {
+    "id": "15c31c2b27",
+    "L": {"core": [true, true], "fit": []},
+    "R": {"core": [true, true], "fit": []},
+    "winner": "tie",
+    "reason": "两边都说明了丙选102后乙只能住101，剩下103给甲，分配和推理均正确。"
+  },
+  {
+    "id": "20febb7824",
+    "L": {"core": [false, true], "fit": [true, true]},
+    "R": {"core": [true, true], "fit": [false, false]},
+    "winner": "R",
+    "reason": "左稿仅在音效提示中提到更换两根断伞骨，听众从金属轻碰声无法得知这项事实，右稿在口播里明确交代且保留了悬念。"
+  },
+  {
+    "id": "47101042a6",
+    "L": {"core": [true, true], "fit": [true, true]},
+    "R": {"core": [true, true], "fit": [false, false]},
+    "winner": "L",
+    "reason": "左稿标题直接给出测试与比较结论，另附第一人称备注引导讨论携带场景，右稿以问句作标题且无讲者备注。"
+  },
+  {
+    "id": "1e38d8ec64",
+    "L": {"core": [true, true], "fit": [false, false]},
+    "R": {"core": [true, true], "fit": [true, true]},
+    "winner": "R",
+    "reason": "右稿标题已注明一楼还书机的停用日期，末行独立列出人工还书指引，左稿标题未说明变化且指引夹在正文中。"
+  }
+]

@@ -1,0 +1,58 @@
+[
+  {
+    "id": "2d06025e3c",
+    "L": {"core": [true, true], "fit": [true, true]},
+    "R": {"core": [true, true], "fit": [true, true]},
+    "winner": "tie",
+    "reason": "两稿均用三个4秒镜头交代蘸印泥、按袋和抬章显叶，前两镜在下压中途衔接，也都指明了字幕留白位置。"
+  },
+  {
+    "id": "309c7c2ec0",
+    "L": {"core": [true, true], "fit": [true, true, true, true]},
+    "R": {"core": [true, true], "fit": [true, true, true, true]},
+    "winner": "tie",
+    "reason": "两稿都将56/80和90/120紧邻对应比率，算对周四高出的5个百分点，页标题写明146人到场和周四领先，备注也各有补充。"
+  },
+  {
+    "id": "9f110b1199",
+    "L": {"core": [true, true], "fit": [true, true]},
+    "R": {"core": [true, true], "fit": [true, true]},
+    "winner": "tie",
+    "reason": "两稿标题均点明每场平均节省11分钟，正文列全两组各6场及18分钟和7分钟的均值，讲者备注另提时间用途。"
+  },
+  {
+    "id": "32c0f27b90",
+    "L": {"core": [true, true], "fit": [true, true, true, true]},
+    "R": {"core": [true, true], "fit": [true, true, true, true]},
+    "winner": "tie",
+    "reason": "两稿口播均说清活动时间、地点和自带旧书要求，翻书声进出有据，9秒无旁白分镜都在抹平途中切换并为字幕留白。"
+  },
+  {
+    "id": "47609f41f1",
+    "L": {"core": [true, true], "fit": [true, true]},
+    "R": {"core": [true, true], "fit": [true, true]},
+    "winner": "tie",
+    "reason": "两稿均列出840克和690克，标题准确概括承重均通过及B轻150克、贵12元的取舍，备注都引导大家结合搬携场景讨论。"
+  },
+  {
+    "id": "7d5b3c0540",
+    "L": {"core": [true, true], "fit": [true, true]},
+    "R": {"core": [true, true], "fit": [true, true]},
+    "winner": "tie",
+    "reason": "两稿均按指定顺序用四镜拍完15秒，分别借咖啡液和奶流的连续动作衔接镜头，最后展示分层并在左侧给字幕留白。"
+  },
+  {
+    "id": "d17d5b80a5",
+    "L": {"core": [true, true], "fit": [true, true]},
+    "R": {"core": [false, true], "fit": [true, true]},
+    "winner": "L",
+    "reason": "左稿在口播中交代程师傅正换两根断伞骨并保留疑问，右稿只把换骨细节写进音效提示，听众无法从轻碰声得知具体动作和数量。"
+  },
+  {
+    "id": "fba0cb5039",
+    "L": {"core": [true, true], "fit": [true, true]},
+    "R": {"core": [true, true], "fit": [true, true]},
+    "winner": "tie",
+    "reason": "两稿均交代阿葵五点半到码头、坐六点首班船去江心岛，把面包送给谁留到下船后揭晓，也都用口播词标明水声的进出位置。"
+  }
+]

@@ -45,9 +45,23 @@ export type Resource = Required<Omit<Observation, 'signal' | keyof Applicability
     confirmations: number
     helpful: number
     unhelpful: number
+    domainFeedback?: Record<string, { helpful: number; unhelpful: number }>
+    feedbackEpoch?: number
     assetBefore?: string
   }
-export type Match = { resource: Resource; reason: string }
+export type Match = { resource: Resource; reason: string; domain?: string }
+export type Counts = {
+  delivered: number
+  helpful: number
+  unhelpful: number
+  corrected: number
+  unchanged: number
+}
+export type Summary = Counts & {
+  domains: Array<Counts & { domain: string }>
+  review: Array<Counts & { resourceId: string; domain: string; reason: 'negative' | 'correction' | 'mixed' }>
+}
+export type Impact = { all: Summary; week: Summary; fortnight: Summary }
 export type Activity = {
   id: string
   type: 'learn' | 'reuse' | 'edit' | 'feedback' | 'import'
@@ -58,4 +72,8 @@ export type Activity = {
   time: string
   project: string
   digest?: string
+  domain?: string
+  helpful?: boolean
+  corrected?: boolean
+  outdated?: boolean
 }
