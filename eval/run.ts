@@ -9,6 +9,12 @@ import { corpus, failures, learning, retrieval, thresholds, type Learning, type 
 import { guards, submit, type Engine } from './guards.js'
 
 const reference = '5c1d4d47078bb102f5516bd750b8f684174b0c68'
+// Code frozen before the corresponding sealed corpus was first scored.
+const frozen: Record<string, string> = {
+  holdout: '9c5bb81c8a276a8fbc7ff8a73e5f8005d3586577',
+  confirmation: 'c21eed5ff9fcd08c216731a599e485401f74ec7e',
+  audit: '043c3555405c4a4855420cfa5ffa059c44ed148a',
+}
 const { values } = parseArgs({
   options: {
     split: { type: 'string' },
@@ -25,12 +31,12 @@ if (values.report && (values.split || values.baseline || values.json)) throw Err
 
 // Never check out or execute a caller-supplied Git reference. Reuse the same
 // Node runtime, installed packages, inputs and scoring code for both engines.
-async function baseline(): Promise<Engine> {
+async function snapshot(ref = reference): Promise<Engine> {
   const dir = mkdtempSync(join(process.cwd(), '.test-baseline-'))
   const files: string[] = []
   try {
-    for (const name of ['rules.ts', 'types.ts', 'store.ts']) {
-      const raw = execFileSync('git', ['show', reference + ':src/' + name])
+    for (const name of ['rules.ts', 'types.ts', 'store.ts', ...(ref === reference ? [] : ['domains.ts'])]) {
+      const raw = execFileSync('git', ['show', ref + ':src/' + name])
       const path = join(dir, name)
       writeFileSync(path, raw, { flag: 'wx' })
       files.push(path)
@@ -116,7 +122,7 @@ function evaluate({ Library, canonical }: Engine, split: string) {
   }
 }
 
-const engine = values.baseline ? await baseline() : await import('../src/store.js')
+const engine = values.baseline ? await snapshot() : await import('../src/store.js')
 const version = values.baseline
   ? '0.2.0'
   : JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version
@@ -127,12 +133,16 @@ try {
   const broken = Object.keys(probes).filter((k) => !probes[k])
   const pass = results.every((s) => !s.failed.length) && !broken.length
   if (values.report) {
-    const previous = await baseline()
+    const previous = await snapshot()
     const before = splits.map((split) => evaluate(previous, split))
+    const first: Record<string, { ref: string; result: Result }> = {}
+    for (const [split, ref] of Object.entries(frozen)) {
+      first[split] = { ref, result: evaluate(await snapshot(ref), split) }
+    }
     const { markdown } = await import('./report.js')
     writeFileSync(
       new URL('../docs/benchmark.md', import.meta.url),
-      markdown(version, before, results, guards(previous), probes),
+      markdown(version, before, results, guards(previous), probes, first),
       'utf8',
     )
   }

@@ -123,6 +123,7 @@ function artifact(text: string) {
 // Ambiguous nouns need an accompanying action or signal. Only use these
 // combinations when the requested artifact itself was not identified.
 const contextPairs: [Domain, RegExp, RegExp][] = [
+  ['项目管理', /项目|迭代|版本|工程|任务/, /排(?:个|一下|一排)?期|安排进度|安排.{0,6}工期/],
   [
     '电子表格',
     /\b(?:sheets?|cells?)\b/i,

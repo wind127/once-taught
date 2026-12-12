@@ -21,20 +21,22 @@ export function markdown(
   current: Result[],
   oldGuards: Record<string, boolean>,
   guards: Record<string, boolean>,
+  first: Record<string, { ref: string; result: Result }>,
 ) {
   const out = [
     '# OnceTaught 评测结果',
     '',
     '由 `npm run eval:report` 生成。指标定义、数据划分、首次测试和迭代记录见[评测说明](evaluation.md)。',
     '',
-    '表中 v0.2.0 使用同一批输入和相同的评分程序。括号内为实际数量。每组数据须独立达到门槛。',
+    '三列使用同一批输入和相同的评分程序。首次盲测列回放各批样本解封前的代码。开发集没有盲测列。最后一列分数是修复后在同一批样本上的回归结果。括号内为实际数量。每组数据须独立达到门槛。',
   ]
   for (const [i, r] of current.entries()) {
     const old = previous[i]
+    const sealed = first[r.split]
     if (r.split !== old.split || r.sha256 !== old.sha256) throw Error('Corpora differ')
     out.push(
       '',
-      '## ' + r.split + ' · ' + (r.failed.length ? '未通过' : '通过'),
+      '## ' + r.split + ' · 回归' + (r.failed.length ? '未通过' : '通过'),
       '',
       r.resources +
         ' 条资源，' +
@@ -45,8 +47,21 @@ export function markdown(
         r.sha256 +
         '`。',
       '',
-      '| 指标 | v0.2.0 | v' + version + ' | 门槛 |',
-      '| --- | ---: | ---: | ---: |',
+      ...(sealed
+        ? [
+            '盲测时的版本为 [' +
+              sealed.ref.slice(0, 7) +
+              '](https://github.com/wind127/once-taught/commit/' +
+              sealed.ref +
+              ')。' +
+              (sealed.result.failed.length
+                ? '未达到门槛的指标有 ' + sealed.result.failed.join('、') + '。'
+                : '通过全部指标。'),
+            '',
+          ]
+        : []),
+      '| 指标 | v0.2.0 | 首次盲测 | v' + version + ' 回归 | 门槛 |',
+      '| --- | ---: | ---: | ---: | ---: |',
     )
     for (const key of Object.keys(thresholds) as (keyof typeof thresholds)[]) {
       out.push(
@@ -54,6 +69,8 @@ export function markdown(
           key +
           ' | ' +
           percent(old.metrics[key]) +
+          ' | ' +
+          (sealed ? percent(sealed.result.metrics[key]) : '—') +
           ' | ' +
           percent(r.metrics[key]) +
           ' | ' +
@@ -63,7 +80,7 @@ export function markdown(
     }
     out.push(
       '',
-      '### 各领域命中数',
+      '### 各领域回归结果',
       '',
       '| 领域 | 首位命中 | 前三召回 | 无关时留空 | 学习分类 | 跨助手投递 |',
       '| --- | ---: | ---: | ---: | ---: | ---: |',

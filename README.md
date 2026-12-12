@@ -1,10 +1,22 @@
 # OnceTaught
 
-[简体中文](README.zh-CN.md) · [What changed](CHANGELOG.md) · [CI](https://github.com/wind127/once-taught/actions/workflows/ci.yml) · MIT
+[简体中文](README.zh-CN.md) · [Evaluation](docs/evaluation.md) · [What changed](CHANGELOG.md) · [CI](https://github.com/wind127/once-taught/actions/workflows/ci.yml) · MIT
 
 **Teach one assistant a better way to do something. Use it again in the other.**
 
-You ask for softer side light and more space for a headline on a coffee poster. Next week you ask a different assistant for a teapot poster. OnceTaught offers the lighting and layout guidance, leaving the coffee and the original work behind.
+Tell Codex to reproduce bugs with a failing test before fixing them. Next week, when you open another bug in Claude Code, OnceTaught can supply that method along with your review criteria. For example, ask for the same test result before and after the fix.
+
+OnceTaught is a local library for feedback, templates, working methods, preferences and examples. A resource can specify **when to apply it**, **which projects may use it** and **how to check the result**.
+
+| Task | Reusable method | A check you can verify |
+| --- | --- | --- |
+| Analysis and spreadsheets | Decide whether each row represents an order or a line item | The summary identifies the deduplication key |
+| Meetings | Separate decisions from proposals | Open questions have an owner or an explicit gap |
+| Audio and video | Anchor editing suggestions to the source material | Each change includes timecodes |
+| Teaching | Let learners attempt a problem before giving hints | The final exercise uses a different setting |
+| Photography | Use soft side light and space for a headline | The headline area stays clear when the subject changes |
+
+The matcher recognizes [15 task domains](docs/learning.md) in English and Chinese. Define your own with “From now on, for [Field Notes], preserve the original timestamps.” Mention “field notes” in a later request or add aliases in the editor. [Seven sample workflows](examples/multitask.json) are ready to import.
 
 ![OnceTaught showing a choice between two product photographs](docs/preview.png)
 
@@ -51,6 +63,12 @@ Restart each assistant and review hook and MCP permissions. Try “From now on, 
 The default data directory is `~/.once-taught`. Override it with `ONCE_TAUGHT_HOME` or `--home` consistently. No telemetry or chat-history scan. The local database, revisions and copied media are **not encrypted**. Redaction is best effort. Do not include secrets. Personal preferences can travel between enabled projects. Project examples remain scoped. Any guidance supplied to an assistant is subject to that assistant’s model and data policies.
 
 The local UI binds to loopback and is intended for a trusted single-user device. Do not expose the port. Check absolute paths in project settings before committing them. A failed hook should let your original task continue. An assistant may skip a tool or decline to follow a preference.
+
+## Evaluation
+
+Run `npm run eval` after installing dependencies. Four suites contain 455 distinct synthetic inputs and 21 scenario checks. On the final unseen set, the top suggestion was relevant for 49 of 51 positive queries. Learning decisions were correct for 46 of 62 turns. The matcher missed many one-off critiques. After fixes, the same set scored 51/51 and 56/62. These figures measure local retrieval and simulated assistant delivery. They do not establish that a model used the suggestion or improved an output.
+
+See the [baseline, first blind scores and regression results](docs/benchmark.md) and [evaluation protocol](docs/evaluation.md). With a full Git clone, `npm run eval:report` reproduces the comparison using pinned historical engines.
 
 ## Development
 

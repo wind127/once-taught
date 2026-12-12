@@ -25,7 +25,7 @@ const topics = {
   人声: /人声|旁白|配音|播客|\b(?:vocals?|podcasts?|voice[- ]?overs?|narration)\b/i,
   纯音乐: /纯音乐|器乐|\binstrumental\b/i,
   会议准备: /会前|会议准备|议程|\b(?:agenda|meeting prep)\b/i,
-  会议记录: /会后|会议纪要|会议记录|\bmeeting (?:notes|minutes|recap)\b/i,
+  会议记录: /会后|纪要|会议记录|\bmeeting (?:notes|minutes|recap)\b/i,
   移动端: /移动端|手机端|移动应用|\b(?:mobile|android|ios)\b/i,
   桌面端: /桌面端|电脑端|\bdesktop\b/i,
   单元测试: /单元测试|\bunit tests?\b/i,
@@ -125,6 +125,24 @@ const revision =
   /[,。].{0,20}(?:改|换|补|填|加|删|去掉|移|挪|拆|调整|重新|撤|剔除|再|麻烦|别)|\b(?:please|try|reduce|change|fix|move|correct|add|put|include|use|keep|replace|switch|drop|split|rewrite|revise|bring back)\b/i
 const inspection =
   /是否|有没有|检查有无|帮我分析|哪些|为什么|^请(?:根据|分析|检查|解释)|\b(?:check whether|find out|explain why|what if)\b/i
+const namedChoice =
+  /(?:我选(?:择)?|我(?:更)?喜欢|我(?:决定)?采用)[^,。]{0,24}(?:那[个张套种幅份]|版本|版(?:本|式)?(?=[,\s。]|$)|方案|稿(?:子)?(?=[,\s。]|$))/
+// A past defect plus a suggested edit is useful even when no enduring
+// preference is stated. Keep the two clauses together and require review.
+function repairRequest(line: string) {
+  const [result, ...change] = line.split(',')
+  if (!change.length || inspection.test(line) || explicit.test(line)) return false
+  if (
+    !/(?:[歪错反偏乱漏挡丢断糊闷掉挤]|过头|变形|变调|重复|冲突|遮住|太.{1,4})[^,]{0,12}了|漏.{1,3}了/.test(
+      result,
+    )
+  )
+    return false
+  return (
+    revision.test(line) ||
+    /(?:往|向)[上下前后左右]|(?:多|少|增|降|减|提|留|调).{0,6}[一两\d]/.test(change.join(','))
+  )
+}
 function draftReference(line: string) {
   return (
     observedResult.test(line) &&
@@ -215,20 +233,21 @@ export function extract(prompt: string): Observation[] {
   for (const line of statements(input)) {
     const label = declaredScope(line)
     if (/[\[【]/.test(line) && !label) continue
-    const choice = selection.test(line) || variant.test(line)
+    const choice = selection.test(line) || variant.test(line) || namedChoice.test(line)
     const directChoice = choice && /^(?:我更?喜欢|我选|i (?:prefer|like|choose))/i.test(line)
     // A critique of a draft is a weak, project-bound signal. A one-time
     // instruction about that same draft must still be ignored.
     const specific = draftReference(line)
     const critique = !explicit.test(line) && !inspection.test(line) && diagnosis.test(line)
     const inferred =
-      specific &&
-      !explicit.test(line) &&
-      !inspection.test(line) &&
-      revision.test(line) &&
-      /只.{1,5}了|混在|一模一样|把.{1,25}(?:成了|算进|当作)|刚才.{1,45}了|引用的是|弄反|弄错|遗漏|\b(?:instead of|rather than|should have|you used|you put|you made)\b/i.test(
-        line,
-      )
+      repairRequest(line) ||
+      (specific &&
+        !explicit.test(line) &&
+        !inspection.test(line) &&
+        revision.test(line) &&
+        /只.{1,5}了|混在|一模一样|把.{1,25}(?:成了|算进|当作)|刚才.{1,45}了|引用的是|弄反|弄错|遗漏|\b(?:instead of|rather than|should have|you used|you put|you made)\b/i.test(
+          line,
+        ))
     const draftCritique = specific && (critique || inferred || choice)
     if (temporary.test(line) && !directChoice && !draftCritique) oneOff = true
     else if (label || explicit.test(line)) oneOff = false

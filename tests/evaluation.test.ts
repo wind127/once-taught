@@ -2,6 +2,24 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { corpus, failures, learning, retrieval } from '../eval/score.js'
 import { Library } from '../src/store.js'
+import { readFileSync } from 'node:fs'
+import { domainNames } from '../src/types.js'
+
+test('published suites have disjoint prompts, complete task coverage and transfer pairs', () => {
+  const prompts = new Set<string>()
+  for (const split of ['dev', 'holdout', 'confirmation', 'audit']) {
+    const file = new URL('../eval/' + split + '.json', import.meta.url)
+    const { resources, queries, learning } = corpus.parse(JSON.parse(readFileSync(file, 'utf8')))
+    for (const name of domainNames) assert.ok(resources.some((r) => r.domain === name))
+    for (const row of [...queries, ...learning]) {
+      const q = row.q.normalize('NFKC').toLowerCase().replace(/\s+/g, ' ')
+      assert.ok(!prompts.has(q), 'Repeated prompt in ' + split)
+      prompts.add(q)
+    }
+    for (const row of learning.filter((r) => r.expected === 'active'))
+      assert.ok(queries.some((q) => q.domain === row.domain && q.expected.length))
+  }
+})
 
 const rows = [
   { domain: '多任务', q: 'a', expected: ['x', 'y'], actual: ['x', 'z'] },

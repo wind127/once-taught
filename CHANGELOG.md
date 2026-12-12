@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0 · 2026-12-12
+
+- Added 15 bilingual task domains, literal custom aliases and per-resource acceptance criteria across the library, hooks, MCP, preview and portable packs. Try the [multi-task examples](examples/multitask.json).
+- Split the handling of enduring preferences, individual choices and corrections to particular drafts. A detected opt-out or sensitive turn also blocks MCP observations for that turn.
+- Added [repeatable evaluation](docs/evaluation.md) with 455 synthetic prompts, baseline and frozen first-pass comparisons, per-domain scores, 21 scenario checks and CI thresholds. Remaining errors include missed corrections containing quotes.
+- v2 packs preserve task labels and checks. Legacy v1 packs remain readable and exports without the new fields stay on v1.
+- Before upgrading, stop previous instances and back up the entire data directory. The first start migrates the database to schema 3, rebuilds search indexes and expires old tickets. Earlier resources, decisions, counts and history remain available. Use new delivery events for feedback because the validation digest now includes scope, domains and checks.
+
 ## 0.2.0 · 2026-12-12
 
 First public release. Improvements over the local 0.1.0 prototype follow.

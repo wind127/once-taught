@@ -6,6 +6,8 @@ Use synthetic inputs. Never attach real chat transcripts, database files, tokens
 
 For a new learning rule include a positive case, a temporary exception, an unrelated task, a quoted instruction and a cross-project privacy check. Prefer short, explainable rules. Keep feedback distinct from delivery.
 
+Run `npm run eval:check` and `npm run eval` before submitting. Use `npm run eval -- --split dev --details` for iteration. Keep the published fixtures and thresholds stable. Document any changes to the scoring protocol. For a new generalization claim, freeze the code and evaluate independently authored unseen cases. Keep the first results available alongside regression scores. See the [evaluation protocol](docs/evaluation.md).
+
 For UI changes include desktop and phone checks. For protocol changes update the matching example and docs. Use a new version for incompatible resource pack changes and add a migration test.
 
 To contribute, open a focused pull request describing the user problem, behavior change, tests and remaining limitations. By contributing, you agree to license your contribution under the project's MIT license.

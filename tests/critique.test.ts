@@ -55,8 +55,26 @@ test('inferred fixes for individual drafts never turn into general guidelines th
 })
 
 test('ambiguous media require supporting context', () => {
+  assert.deepEqual(tasks('请给这个迭代排一下期。'), ['项目管理'])
   assert.deepEqual(tasks('How do I fold bed sheets?'), [])
   assert.deepEqual(tasks('Prepare a sheet with rows for expenses and totals.'), ['电子表格'])
   assert.deepEqual(tasks('根据问卷结果比较各年级的满意度'), ['数据分析'])
   assert.deepEqual(tasks('请给技术汇报准备一份讲稿。'), ['汇报'])
+})
+
+test('a descriptive choice or a proposed repair on a past result stays in review', () => {
+  for (const q of [
+    '两封邮件我选比较平实的那封短版。',
+    '新建项目页我选 A 版。',
+    '我选有对照实验的那套教学方案。',
+    '界面标题挡住了按钮，往上移一点。',
+    '表格里的日期写反了，改一下顺序。',
+    '插画中杯子画歪了，向右旋转两度。',
+  ]) {
+    const [item] = extract(q)
+    assert.equal(item?.scope, 'project', q)
+    assert.ok(['inferred', 'choice'].includes(item.signal), q)
+  }
+  assert.deepEqual(extract('仅限本次，课件的图片糊了，重新导出。'), [])
+  assert.deepEqual(extract('我选择周一来上课。'), [])
 })
