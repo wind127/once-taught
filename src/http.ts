@@ -4,7 +4,9 @@ import { join, extname, isAbsolute } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { randomBytes, createHash } from 'node:crypto'
 import { z } from 'zod'
-import { Library, checkAsset, spec } from './store.js'
+import { Library, checkAsset, duplicateMap, spec } from './store.js'
+import { isExpired } from './lifecycle.js'
+import { discover } from './discover.js'
 import { extract, redact, conflictMap } from './rules.js'
 import { pack, unpack, markdown } from './packs.js'
 
@@ -125,6 +127,8 @@ export function server(lib: Library) {
             impact: lib.impact(resources),
             reuseCounts: lib.reuseCounts(),
             conflicts: issues,
+            expired: resources.filter((r) => isExpired(r)).map((r) => r.id),
+            duplicates: duplicateMap(resources, issues),
           })
         }
         case '/api/save': {
@@ -133,6 +137,22 @@ export function server(lib: Library) {
         }
         case '/api/history':
           return json(lib.versions(b.id))
+        case '/api/discover': {
+          const input = { domain: b.domain, before: b.before, after: b.after }
+          if (b.confirmedCodes === undefined) return json(discover(input))
+          const codes = z.array(z.string().min(1).max(40)).min(1).max(24).parse(b.confirmedCodes)
+          return json(lib.collect(input, project, 'manual:edits', 'manual', codes))
+        }
+        case '/api/resolve':
+          return json(
+            lib.resolve({
+              keep: z.uuid().parse(b.keep),
+              keepVersion: z.number().int().positive().parse(b.keepVersion),
+              other: z.uuid().parse(b.other),
+              otherVersion: z.number().int().positive().parse(b.otherVersion),
+              mode: z.enum(['merge', 'prefer']).parse(b.mode),
+            }),
+          )
         case '/api/vote':
           return json(lib.evaluateDelivery(z.uuid().parse(b.event), z.boolean().parse(b.helpful)))
         case '/api/correction':
@@ -153,6 +173,7 @@ export function server(lib: Library) {
             .max(500)
             .parse(b.ids)
             .map((id) => lib.get(id))
+          if (rs.some((r) => isExpired(r))) throw Error('请先移除已过期的经验，或在编辑后续期')
           return json({ text: (b.format === 'md' ? markdown : pack)(rs, b.includeExamples === true) })
         }
         case '/api/import':

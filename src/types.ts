@@ -46,6 +46,8 @@ export type Resource = Required<Omit<Observation, 'signal' | keyof Applicability
     helpful: number
     unhelpful: number
     domainFeedback?: Record<string, { helpful: number; unhelpful: number }>
+    domainCorrections?: Record<string, { corrected: number; unchanged: number }>
+    expiresOn?: string
     feedbackEpoch?: number
     assetBefore?: string
   }

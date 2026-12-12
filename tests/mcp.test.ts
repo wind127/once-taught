@@ -20,6 +20,10 @@ async function fixture(t: TestContext, overrides: Partial<McpBackend> = {}) {
       calls.push(['record', ...args])
       return { status: 'candidate' }
     },
+    discover(...args) {
+      calls.push(['discover', ...args])
+      return []
+    },
     examples(...args) {
       calls.push(['examples', ...args])
       return { after: '从事件切入' }
@@ -47,12 +51,13 @@ async function fixture(t: TestContext, overrides: Partial<McpBackend> = {}) {
   return { calls, client, call }
 }
 
-test('MCP advertises four tools with a mandatory hook ticket and rejects missing credentials', async (t) => {
+test('MCP advertises five tools with a mandatory hook ticket and rejects missing credentials', async (t) => {
   const { client, call, calls } = await fixture(t)
   const { tools } = await client.listTools()
   const samples: Record<string, Record<string, unknown>> = {
     search_resources: { query: '海报构图' },
     record_observation: choice,
+    discover_edits: { domain: '写作', before: 'alpha', after: 'beta' },
     get_examples: { id: 'r1' },
     report_feedback: { id: 'r1', helpful: true },
   }
@@ -98,6 +103,40 @@ test('MCP rejects attempts to change workspace or promote a resource and rejects
   assert.equal((await call('search_resources', { ticket: ' ', query: 'poster' })).failed, true)
   assert.equal((await call('report_feedback', { ticket, id: 'r1', helpful: 'false' })).failed, true)
   assert.deepEqual(calls, [])
+})
+
+test('edit discovery accepts only authorized short edits and never saves either excerpt', async (t) => {
+  const lib = new Library('', true)
+  t.after(() => lib.close())
+  const cwd = canonical('.')
+  lib.register(cwd, 'codex')
+  const { call } = await fixture(t, lib.backend('codex'))
+  function turn(prompt: string) {
+    const reply = lib.hook('codex', { cwd, session_id: 'edit', hook_event_name: 'UserPromptSubmit', prompt })
+    return /ticket=(\w+)/.exec(reply.hookSpecificOutput?.additionalContext ?? '')![1]
+  }
+  const data = { domain: '写作', before: '**青山测试稿件**', after: '青山测试稿件' }
+  const blocked = turn('不要记录这一轮')
+  assert.ok((await call('discover_edits', { ticket: blocked, ...data })).failed)
+  const ticket = turn('对比这两段内容')
+  for (const bad of [
+    { ticket: blocked },
+    { project: 'other' },
+    { domain: 'invalid' },
+    { before: 'x'.repeat(401) },
+  ])
+    assert.ok((await call('discover_edits', { ticket, ...data, ...bad })).failed)
+  for (let i = 0; i < 2; i++) {
+    const result = await call('discover_edits', { ticket, ...data })
+    assert.equal(result.failed, false)
+    assert.equal(JSON.parse(result.text)[0].status, 'candidate')
+  }
+  assert.equal(lib.list().length, 1)
+  assert.deepEqual(lib.search(cwd, '写文章'), [])
+  assert.doesNotMatch(
+    JSON.stringify([lib.list(), lib.activity(), lib.versions(lib.list()[0].id)]),
+    /青山测试稿件/,
+  )
 })
 
 test('MCP masks backend exceptions and remains available for a later call', async (t) => {

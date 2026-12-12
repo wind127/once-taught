@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { clean, methodKey, spec, type Library } from './store.js'
 import type { Kind, Resource } from './types.js'
+import { isExpired } from './lifecycle.js'
 
 // This allowlist also keeps future private fields out of portable resources.
 const entry = spec
@@ -28,6 +29,7 @@ const envelope = z.discriminatedUnion('version', [
 ])
 
 function portable(resources: Resource[], includeExamples: boolean) {
+  resources = resources.filter((r) => !isExpired(r))
   return {
     format: 'once-taught',
     version: resources.some((r) => r.domains?.length || r.checks?.length) ? 2 : 1,

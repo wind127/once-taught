@@ -1,6 +1,7 @@
 import type { Kind, Match, Observation, Resource } from './types.js'
 
 import { applies, taskParts, tasks } from './domains.js'
+import { isExpired } from './lifecycle.js'
 
 const topics = {
   海报: /海报|\bposters?\b/i,
@@ -360,7 +361,7 @@ const searchable = (r: Resource) => [r.title, r.rule, ...r.tags].join(' ')
 const scopeOf = (text: string) => ({ tasks: tasks(text), topics: tagsOf(topics, text), restricted: false })
 type Applicability = ReturnType<typeof scopeOf>
 const canonical = (s: string) => s.normalize('NFKC').trim().toLowerCase().replace(/\s+/g, ' ')
-function resourceScope(r: Resource): Applicability {
+export function resourceScope(r: Resource): Applicability {
   const text = searchable(r)
   return {
     tasks: r.domains?.length ? r.domains.map(canonical) : tasks(text),
@@ -404,6 +405,7 @@ function compatible(a: Applicability, b: Applicability) {
 }
 
 export function conflicts(a: Resource, b: Resource): boolean {
+  if (isExpired(a) || isExpired(b)) return false
   if (a.id === b.id || a.status === 'disabled' || b.status === 'disabled') return false
   if (a.scope === 'project' && b.scope === 'project' && a.project !== b.project) return false
   return opposed(preferences(a), preferences(b)) && compatible(resourceScope(a), resourceScope(b))
@@ -418,7 +420,7 @@ export function conflictMap(resources: Resource[]): Record<string, string[]> {
     found.get(from)!.add(to)
   }
   for (const resource of resources) {
-    if (resource.status === 'disabled') continue
+    if (resource.status === 'disabled' || isExpired(resource)) continue
     const task = resourceScope(resource)
     preferences(resource).forEach((direction, i) => {
       if (!direction) return
@@ -458,7 +460,13 @@ function feedback(r: Resource, domain?: string) {
     helpful -= vote.helpful
     unhelpful -= vote.unhelpful
   }
-  return Math.min(2, Math.max(0, helpful) * 0.5) - Math.min(5, Math.max(0, unhelpful))
+  const mark =
+    domain &&
+    Object.entries(r.domainCorrections ?? {}).find(([name]) => canonical(name) === canonical(domain))?.[1]
+  // Repeated rework is a ranking signal only. An isolated edit is ambiguous.
+  const penalty =
+    mark && mark.corrected >= 2 ? Math.min(2, Math.max(0, mark.corrected - mark.unchanged) * 0.5) : 0
+  return Math.min(2, Math.max(0, helpful) * 0.5) - Math.min(5, Math.max(0, unhelpful) + penalty)
 }
 
 /** Allocate one distinct resource per requested domain before filling spare
@@ -533,7 +541,13 @@ export function rank(prompt: string, candidates: Resource[], limit = 3): Match[]
   const local = new Map(parts.length > 1 ? parts.map((p) => [p.domain, describe(p.text)] as const) : [])
   const scored: Option[] = []
   for (const resource of candidates) {
-    if (resource.status !== 'active' || !resource.rule.trim() || !safeForRecall(resource)) continue
+    if (
+      resource.status !== 'active' ||
+      isExpired(resource) ||
+      !resource.rule.trim() ||
+      !safeForRecall(resource)
+    )
+      continue
     const applicable = resourceScope(resource)
     const common = resource.domains?.length
       ? applies(query, resource.domains, task)
@@ -602,7 +616,7 @@ export const audienceCheck =
 /** No source excerpts, paths, historical prompts, IDs or examples are replayed. */
 export function context(matches: Match[]): string {
   const prefs = matches
-    .filter(({ resource: r }) => r.status === 'active' && safeForRecall(r))
+    .filter(({ resource: r }) => r.status === 'active' && !isExpired(r) && safeForRecall(r))
     .slice(0, 3)
     .map(({ resource: r, domain }) => {
       const checks = r.checks?.slice(0, 8).map(brief).filter(Boolean)

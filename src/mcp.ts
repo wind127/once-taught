@@ -4,11 +4,13 @@ import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js'
 import { z } from 'zod'
 import { version } from './version.js'
 import { kinds, type Observation } from './types.js'
+import { revisionInput } from './discover.js'
 
 /** Every backend method verifies the hook ticket, including its workspace and host. */
 export interface McpBackend {
   search(ticket: string, query: string): unknown
   record(ticket: string, observation: Observation): unknown
+  discover(ticket: string, input: { domain: string; before: string; after: string }): unknown
   examples(ticket: string, id: string): unknown
   feedback(ticket: string, id: string, helpful: boolean): unknown
 }
@@ -125,6 +127,21 @@ export function createMcp(backend: McpBackend): McpServer {
       annotations: write,
     },
     ({ ticket, ...observation }) => reply(() => backend.record(ticket, observation)),
+  )
+
+  server.registerTool(
+    'discover_edits',
+    {
+      description:
+        'Compare two short sanitized excerpts of the same user revision. Supply the original as before, the user-edited result as after and the relevant task domain. Only general methods can become project candidates for human review. Skip private, one-off or unrelated text.',
+      inputSchema: revisionInput.extend({
+        ticket,
+        before: z.string().trim().min(1).max(400),
+        after: z.string().trim().min(1).max(400),
+      }),
+      annotations: write,
+    },
+    ({ ticket, ...edit }) => reply(() => backend.discover(ticket, edit)),
   )
 
   server.registerTool(
