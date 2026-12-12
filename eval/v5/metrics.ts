@@ -11,7 +11,7 @@ const edit = z
     expected: z.array(z.enum(['bullets', 'ordered', 'headings', 'noHype', 'noEmoji', 'plain', 'concise'])),
   })
   .strict()
-const query = z.object({ q: text, expected: z.array(domain), group: z.enum(groups) }).strict()
+export const query = z.object({ q: text, expected: z.array(domain), group: z.enum(groups) }).strict()
 export const corpus = z
   .object({ queries: query.array().min(900), edits: edit.array().min(240) })
   .strict()

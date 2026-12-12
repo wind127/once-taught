@@ -8,77 +8,77 @@ type Vocabulary = { artifact: RegExp; cue: RegExp }
 const vocabulary: Record<Domain, Vocabulary> = {
   写作: {
     artifact:
-      /写作|文章|文案|稿件|稿子|文稿|短文|博文|博客|推文|随笔|段落|产品介绍|产品简介|小说|诗歌|邮件|演讲稿|新闻稿|散文|书评|推荐语|\b(?:writing|copywriting|prose|paragraphs?|articles?|stories|story|essays?|novels?|poems?|poetry|blogs?|blog posts?|emails?|newsletters?|cover letters?|product (?:copy|descriptions?|introductions?))\b/i,
-    cue: /写[一个篇诗]|段文字|描写|改稿|叙述|撰写|起草|润色|开头|开场|叙事|文风|措辞|套话|短句|长句|写.{0,16}(?:介绍|卖点|简介|故事)|\b(?:write|rewrite|openings?|introduction|sentences?|draft)\b/i,
+      /信件|公开信|明信片|人物对白|专栏|特稿|影评|自传|自述|回忆录|(?:一封|撰写|写封).{0,14}信|写作|文章|文案|稿件|稿子|文稿|短文|博文|博客|推文|随笔|段落|产品介绍|产品简介|小说|诗歌|邮件|演讲稿|新闻稿|散文|书评|推荐语|\b(?:vignettes?|memoirs?|(?:film|book) reviews?|(?:reminder|personal) letters?|welcome messages?|writing|copywriting|prose|paragraphs?|articles?|stories|story|essays?|novels?|poems?|poetry|blogs?|blog posts?|emails?|newsletters?|cover letters?|product (?:copy|descriptions?|introductions?))\b/i,
+    cue: /拟几句|写[一个篇诗]|段文字|描写|改稿|叙述|撰写|起草|润色|开头|开场|叙事|文风|措辞|套话|短句|长句|写.{0,16}(?:介绍|卖点|简介|故事)|\b(?:polish|rework|write|rewrite|openings?|introduction|sentences?|draft)\b/i,
   },
   绘图: {
     artifact:
-      /绘图|作图|画图|生图|插画|插图|绘本|图像|图片|配图|海报|封面|摄影|照片|产品照|人像|肖像|素描|水彩画|线稿|\b(?:drawings?|paintings?|posters?|photos?|images?|pictures?|illustrations?|photograph\w*|product shots?|portraits?|watercolou?rs?|logos?|(?:book|album|magazine|podcast) covers?|cover art|book jackets?|(?:sketch|illustrate|draw|design|paint|render) (?:[\w-]+ ){0,4}covers?(?! (?:letter|note|story|song|version)))\b/i,
-    cue: /画[一个幅]|绘制|拍摄|留白|构图|饱和|光线|侧光|自然光|柔光|打光|布光|色调|配色|视觉|\b(?:draw|paint|composition|lighting|natural light|saturation|palette|negative space|whitespace)\b/i,
+      /手绘|三视图|示意图|导览图|立绘|草图|线描|钢笔画|透视图|效果图|轴测图|剪影图|藏书票|头像|绘图|作图|画图|生图|插画|插图|绘本|图像|图片|配图|海报|封面|摄影|照片|产品照|人像|肖像|素描|水彩画|线稿|\b(?:character art|bookplates?|line art|drawings?|paintings?|posters?|photos?|images?|pictures?|illustrations?|photograph\w*|product shots?|portraits?|watercolou?rs?|logos?|(?:book|album|magazine|podcast) covers?|cover art|book jackets?|(?:sketch|illustrate|draw|design|paint|render) (?:[\w-]+ ){0,4}covers?(?! (?:letter|note|story|song|version)))\b/i,
+    cue: /画张|画出|画[一个幅]|绘制|拍摄|留白|构图|饱和|光线|侧光|自然光|柔光|打光|布光|色调|配色|视觉|\b(?:draw|paint|composition|lighting|natural light|saturation|palette|negative space|whitespace)\b/i,
   },
   编程: {
     artifact:
-      /代码|编程|编写脚本|正则表达式|小程序|单元测试|重构|集成测试|调试|修复.{0,10}(?:错误|报错|漏洞|缺陷)|\b(?:code|coding|programming|refactor\w*|unit tests?|debug\w*|bugs?|pull requests?|regex|endpoints?|command.line tools?)\b/i,
-    cue: /函数|接口|程序|构建|脚本|开发|报错|算法|软件工程|数据库|依赖包|\b(?:api|functions?|scripts?|python|typescript|javascript|react|sql|java|rust|golang|node\.js|bash|powershell|git|cli|programs?)\b/i,
+      /测试用例|命令行工具|异步(?:任务|队列)|代码|编程|编写脚本|正则表达式|小程序|单元测试|重构|集成测试|调试|修复.{0,10}(?:错误|报错|漏洞|缺陷)|\b(?:validators?|(?:typescript|javascript) types?|go services?|graceful shutdown|polling loops?|asynchronous tasks?|recursive traversal|code|coding|programming|refactor\w*|unit tests?|debug\w*|bugs?|pull requests?|regex|endpoints?|command.line tools?)\b/i,
+    cue: /空值错误|函数|接口|程序|构建|脚本|开发|报错|算法|软件工程|数据库|依赖包|\b(?:kotlin|swift|api|functions?|scripts?|python|typescript|javascript|react|sql|java|rust|golang|node\.js|bash|powershell|git|cli|programs?)\b/i,
   },
   数据分析: {
     artifact:
-      /数据(?:分析|清洗|处理|可视化|探索|建模)|分析.{0,24}(?:数据|趋势|指标|转化|销量|留存|销售|分布|相关性)|统计分析|回归分析|假设检验|显著性|可视化|散点图|折线图|柱状图|直方图|热力图|\b(?:data (?:analysis|analytics|cleaning|visuali[sz]ation)|analy[sz](?:e|ing) .{0,32}(?:data|sales|trend|metric)|regression|correlation|scatter ?plots?|histograms?|line charts?|bar charts?|a\/b test\w*)\b/i,
-    cue: /数据集|样本量|异常值|离群值|缺失值|空值|均值|中位数|置信区间|转化率|留存率|点击率|漏斗分析|分母口径|趋势|统计|图表|可视化|\b(?:datasets?|outliers?|missing values?|statistics?|analytics|dataframes?|charts?|metrics?|percentiles?|confidence intervals?|(?:retention|conversion|click[- ]through|bounce) rates?|cohort analysis)\b/i,
+      /中位数|加权平均|转化漏斗|客单价|复购率|增长趋势|获客成本|离散程度|离群点|数据(?:分析|清洗|处理|可视化|探索|建模)|分析.{0,24}(?:数据|趋势|指标|转化|销量|留存|销售|分布|相关性)|统计分析|回归分析|假设检验|显著性|可视化|散点图|折线图|柱状图|直方图|热力图|\b(?:medians?|interquartile ranges?|weighted averages?|conversion funnels?|acquisition costs?|group means|seasonality|(?:purchase|response) rates?|(?:analy[sz]e|plot) .{0,14}distribution|data (?:analysis|analytics|cleaning|visuali[sz]ation)|analy[sz](?:e|ing) .{0,32}(?:data|sales|trend|metric)|regression|correlation|scatter ?plots?|histograms?|line charts?|bar charts?|a\/b test\w*)\b/i,
+    cue: /异常点|时间序列|季节性|数据集|样本量|异常值|离群值|缺失值|空值|均值|中位数|置信区间|转化率|留存率|点击率|漏斗分析|分母口径|趋势|统计|图表|可视化|\b(?:forecast|trends?|datasets?|outliers?|missing values?|statistics?|analytics|dataframes?|charts?|metrics?|percentiles?|confidence intervals?|(?:retention|conversion|click[- ]through|bounce) rates?|cohort analysis)\b/i,
   },
   电子表格: {
     artifact:
-      /电子表格|工作簿|工作表|单元格|数据透视表|条件格式|表格公式|冻结[首标]行|\b(?:spreadsheets?|workbooks?|worksheets?|pivot tables?|formulas?|vlookup|xlookup|sumifs?|google sheets|xlsx)\b/i,
+      /标签页|登记表|下拉选项|电子表格|工作簿|工作表|单元格|数据透视表|条件格式|表格公式|冻结[首标]行|\b(?:excel|dropdowns?|spreadsheets?|workbooks?|worksheets?|pivot tables?|formulas?|vlookup|xlookup|sumifs?|google sheets|xlsx)\b/i,
     cue: /表格|透视表|列宽|行高|下拉列表|表头|公式|\b(?:excel|csv)\b/i,
   },
   演示文稿: {
     artifact:
-      /(?:幻灯片|演示(?:文稿|稿|文档)|路演稿|\bpptx?\b)(?:\s*的?\s*(?:文案|讲稿|稿子|文字|脚本|内容))?|\b(?:powerpoint|presentations?|slides?|slideshows?|(?:slide|pitch) decks?|keynote)\b/i,
-    cue: /路演|逐页|每页|演讲者备注|演示大纲|演示材料|\b(?:decks?|speaker notes?)\b/i,
+      /投影片|演讲备注|(?:幻灯片|演示(?:文稿|稿|文档)|路演稿|\bpptx?\b)(?:\s*的?\s*(?:文案|讲稿|稿子|文字|脚本|内容|封面页?|结束页))?|\b(?:(?:introduction|marketing|investor) decks?|powerpoint|presentations?|slides?|slideshows?|(?:slide|pitch) decks?|keynote)\b/i,
+    cue: /演讲备注|路演|逐页|每页|演讲者备注|演示大纲|演示材料|\b(?:presenter notes?|decks?|speaker notes?)\b/i,
   },
   音频: {
     artifact:
-      /音频|播客|配音|录音|配乐|音轨|音效|混音|音乐|乐曲|有声书|歌词|作曲|\b(?:audio|podcasts?|voice[- ]?overs?|voice tracks?|music|songs?|soundtracks?|recordings?|sound effects?|audiobooks?|lyrics|tts)\b/i,
-    cue: /降噪|音量|语音|人声|响度|音质|音色|口播|旁白|伴奏|声道|采样率|\b(?:vocals?|loudness|noise (?:reduction|floor|removal)|de-?nois(?:e|ed|ing)|sound quality|room tone|voice clarity|narration|mixing|mastering|mono|stereo)\b/i,
+      /分轨|来电铃声|混响|广播|电台片头|音频|播客|配音|录音|配乐|音轨|音效|混音|音乐|乐曲|有声书|歌词|作曲|\b(?:wav|mp3|instrumental tracks?|ambient tracks?|narration tracks?|radio (?:jingles?|spots?|intro|station)|reverb|spoken announcements?|crossfades?|audio|podcasts?|voice[- ]?overs?|voice tracks?|music|songs?|soundtracks?|recordings?|sound effects?|audiobooks?|lyrics|tts)\b/i,
+    cue: /低频|雨声|语音提示|降噪|音量|语音|人声|响度|音质|音色|口播|旁白|伴奏|声道|采样率|\b(?:vocals?|loudness|noise (?:reduction|floor|removal)|de-?nois(?:e|ed|ing)|sound quality|room tone|voice clarity|narration|mixing|mastering|mono|stereo)\b/i,
   },
   视频: {
     artifact:
-      /视频|短片|分镜|影片|电影|动画|剪映|预告片|运镜|录像|录影|花絮片|短剧|长镜头|\b(?:videos?|storyboards?|films?|animations?|reels?|footage|trailers?|vlogs?|montage)\b/i,
-    cue: /剪辑|片头|片尾|转场|字幕|镜头(?:的)?(?:运动|切换|语言|转场|顺序|调度|衔接|节奏|时长|剪接)|慢动作|快切|帧率|画幅|剪切|片段时长|\b(?:subtitles?|frame rate|fps|timecodes?|camera movement)\b/i,
+      /延时摄影|录屏|防抖|多机位|视频|短片|分镜|影片|电影|动画|剪映|预告片|运镜|录像|录影|花絮片|短剧|长镜头|\b(?:(?:screen|video) recordings?|mp4|documentar(?:y|ies)|animate|stop motion|handheld shots?|screen capture|videos?|storyboards?|films?|animations?|reels?|footage|trailers?|vlogs?|montage)\b/i,
+    cue: /抖动|剪辑|片头|片尾|转场|字幕|镜头(?:的)?(?:运动|切换|语言|转场|顺序|调度|衔接|节奏|时长|剪接)|慢动作|快切|帧率|画幅(?:比例|尺寸)|剪切|片段时长|\b(?:frozen frames?|subtitles?|frame rate|fps|timecodes?|camera movement)\b/i,
   },
   界面设计: {
     artifact:
-      /界面|网页|网站|落地页|登录页|注册页|交互(?:设计|稿)|线框图|原型图|设计系统|设计稿|组件库|页面设计|导航栏|首页|登录表单|结账页|应用原型|前端设计|\b(?:ui|ux|interfaces?|wireframes?|mock-?ups?|prototypes?|websites?|web ?pages?|landing pages?|design systems?|(?:app|login|checkout|settings|onboarding) screens?|figma)\b/i,
-    cue: /页面|按钮|布局|表单|组件|移动端|响应式|原型|交互|导航|弹窗|仪表盘|\b(?:app|dashboard|navigation|layouts?|buttons?|frontend|components?|responsive|usability)\b/i,
+      /标签栏|标签页设计|侧栏|交互原型|界面|网页|网站|落地页|登录页|注册页|交互(?:设计|稿)|线框图|原型图|设计系统|设计稿|组件库|页面设计|导航栏|首页|登录表单|结账页|应用原型|前端设计|\b(?:(?:admin )?sidebars?|tab bars?|empty states?|widgets?|(?:profile|detail|notification) screens?|(?:checkout|login|cart) pages?|homepages?|ui|ux|interfaces?|wireframes?|mock-?ups?|prototypes?|websites?|web ?pages?|landing pages?|design systems?|(?:app|login|checkout|settings|onboarding) screens?|figma)\b/i,
+    cue: /禁用状态|页面|按钮|布局|表单|组件|移动端|响应式|原型|交互|导航|弹窗|仪表盘|\b(?:interactions?|retry states?|app|dashboard|navigation|layouts?|buttons?|frontend|components?|responsive|usability)\b/i,
   },
   项目管理: {
     artifact:
-      /项目(?:管理|计划|规划|排期|进度|拆解)|排期|里程碑|路线图|任务(?:拆解|分工|分解|管理|清单|优先级)|甘特图|迭代计划|冲刺计划|工作分解|风险清单|\b(?:project (?:management|plans?|schedules?|timelines?)|roadmaps?|milestones?|sprints?|backlogs?|kanban|gantt charts?|work breakdown|task lists?)\b/i,
-    cue: /负责人|分工|优先级|交付日期|工期|依赖关系|验收标准|进度计划|看板|\b(?:dependencies|prioriti[sz]\w*|deadlines?|deliverables?|task breakdown|acceptance criteria)\b/i,
+      /项目(?:范围|看板|资源|进度表)|任务看板|冲刺|关键路径|验收节点|容量规划|执行计划|施工进度|赶工|截止日期|前后依赖|项目(?:管理|计划|规划|排期|进度|拆解)|排期|里程碑|路线图|任务(?:拆解|分工|分解|管理|清单|优先级)|甘特图|迭代计划|冲刺计划|工作分解|风险清单|\b(?:task boards?|project (?:risk|scope|resource)|risk registers?|resource allocation|recovery schedules?|workstreams?|project (?:management|plans?|schedules?|timelines?)|roadmaps?|milestones?|sprints?|backlogs?|kanban|gantt charts?|work breakdown|task lists?)\b/i,
+    cue: /迭代|拖期|负责人|分工|优先级|交付日期|工期|依赖关系|验收标准|进度计划|看板|\b(?:replan|dependencies|prioriti[sz]\w*|deadlines?|deliverables?|task breakdown|acceptance criteria)\b/i,
   },
   会议: {
     artifact:
-      /会议纪要|会议记录|会议议程|开会|议程|会前|会后|例会|晨会|站会|评审会|研讨会|协调会|讨论会|碰头会|启动会|沟通会|汇报会|复盘会|讨论纪要|会谈纪要|\b(?:meeting (?:minutes|notes?|agendas?)|agendas?|standups?|action items?|meeting recaps?)\b/i,
+      /面谈|圆桌讨论|读书会|会员大会|头脑风暴|分组讨论|表决记录|会议纪要|会议记录|会议议程|开会|议程|会前|会后|例会|晨会|站会|评审会|研讨会|协调会|讨论会|碰头会|启动会|沟通会|汇报会|复盘会|讨论纪要|会谈纪要|\b(?:moderator (?:questions?|outlines?)|roundtables?|breakout (?:sessions?|discussions?)|facilitation plans?|brainstorming sessions?|(?:team|coordination) meetings?|meeting (?:minutes|notes?|agendas?)|agendas?|standups?|action items?|meeting recaps?)\b/i,
     cue: /会议|纪要|行动项|参会者|参会人|待办事项|决议|议题|待议事项|待决事项|与会者|\b(?:meetings?|attendees|follow[- ]up actions?|pending decisions?|resolutions? from the meeting)\b/i,
   },
   教学: {
     artifact:
-      /教学|教案|课程|(?:一节|一堂|一门|这堂|这节|两节|几节).{0,24}课|公开课|示范课|学案|课堂|课件|教材|练习题|试卷|测验|考题|出题|备课|讲义|培训计划|辅导|课程大纲|\b(?:teach\w*|lessons?|quizzes|quiz|courses?|syllabus|exercises?|worksheets? for students|curriculum|tutoring|homework|exam questions?)\b/i,
+      /错题|补救练习|填空题|教我|教学生|教.{0,5}(?:高中生|初中生|小学生)|教学|教案|课程|(?:一节|一堂|一门|这堂|这节|两节|几节).{0,24}课|公开课|示范课|学案|课堂|课件|教材|练习题|试卷|测验|考题|出题|备课|讲义|培训计划|辅导|课程大纲|\b(?:practice sets?|classrooms?|literacy class(?:es)?|fill-in-the-blank questions?|teach\w*|lessons?|quizzes|quiz|courses?|syllabus|exercises?|worksheets? for students|curriculum|tutoring|homework|exam questions?)\b/i,
     cue: /学生|初学者|小白|讲解|课堂练习|课后练习|知识点|作业|培训|学习目标|讲给|\b(?:students?|beginners?|learners?|tutorials?|explain .{0,24} to)\b/i,
   },
   研究: {
     artifact:
-      /研究|论文|文献|学术|综述|实验设计|调研|同行评审|引文|参考资料|\b(?:research|papers?|literature|studies|citations?|bibliograph\w*|scholarly|peer review|experiments?)\b/i,
+      /田野调查|证据评估|对照组|对照条件|研究|论文|文献|学术|综述|实验设计|调研|同行评审|引文|参考资料|\b(?:(?:systematic|scoping) reviews?|study|sampling designs?|interview guides?|research|papers?|literature|studies|citations?|bibliograph\w*|scholarly|peer review|experiments?)\b/i,
     cue: /引用|来源|检索|证据|期刊|假设|\b(?:references?|sources?|evidence|hypotheses|journals?)\b/i,
   },
   翻译: {
     artifact:
-      /翻译|译文|中译|英译|口译|漏译|错译|误译|校译|译稿|译成|翻成|翻为|译为|译作|笔译|本地化|\b(?:(?:mis)?translat\w*|untranslated|locali[sz](?:e|ation|ing))\b/i,
+      /译本|翻译|译文|中译|英译|口译|漏译|错译|误译|校译|译稿|译成|翻成|翻为|译为|译作|笔译|本地化|\b(?:retranslat\w*|(?:mis)?translat\w*|untranslated|locali[sz](?:e|ation|ing))\b/i,
     cue: /双语|直译|意译|原文|术语表|信达雅|\b(?:bilingual|glossary|source language|target language)\b/i,
   },
   汇报: {
     artifact:
-      /汇报|周报|日报|月报|年报|季报|述职|总结报告|工作总结|进度报告|项目报告|复盘|\b(?:reports?|status updates?|executive summar(?:y|ies)|retrospectives?)\b/i,
+      /简报|汇报|周报|日报|月报|年报|季报|述职|总结报告|工作总结|进度报告|项目报告|复盘|\b(?:(?:performance|progress|delivery) briefs?|(?:executive|results) briefings?|progress updates?|reports?|status updates?|executive summar(?:y|ies)|retrospectives?)\b/i,
     cue: /报告|交付|总结|摘要|进展|\b(?:summary|summaries|summari[sz]e|briefing|updates?)\b/i,
   },
 }
@@ -123,6 +123,31 @@ function artifact(text: string) {
 // Ambiguous nouns need an accompanying action or signal. Only use these
 // combinations when the requested artifact itself was not identified.
 const contextPairs: [Domain, RegExp, RegExp][] = [
+  ['演示文稿', /路演|演示/, /(?:封面|结束|目录|标题)页/],
+  [
+    '编程',
+    /\b(?:go|kotlin|scala|rust|swift|typescript|python)\b/i,
+    /程序|服务|实现|类型|脚本|函数|\b(?:implement|types?|classes?|services?|functions?)\b/i,
+  ],
+  ['视频', /\b(?:shots?|clip|camera)\b/i, /\b(?:match|color|colour|stabili[sz]e|trim|crop|frames?)\b/i],
+  ['音频', /\b(?:bass|instrumental|drum|vocal|jingle)\b/i, /\b(?:mix|levels?|tracks?|compose|produce)\b/i],
+  ['项目管理', /项目|任务|迭代|人力|物料/, /分配|安排|依赖|推迟|顺序|截止|分派|规划/],
+  [
+    '项目管理',
+    /\b(?:project|tasks?|teams?|allocation)\b/i,
+    /\b(?:replan|allocate|assign|schedule|owners?|rollout|scope|break down|deadlines?)\b/i,
+  ],
+  ['研究', /实验|田野调查/, /设计|检验|对照|条件|控制|评估/],
+  [
+    '数据分析',
+    /留存|转化|退货|毛利|测量值|观测值|读数|客流|到店|销量|访问量|响应率|总量/,
+    /估计|预测|差异|分解|集中|占|流失|分析|对比|异常|升|降低|波动|比较|增长/,
+  ],
+  [
+    '数据分析',
+    /\b(?:samples?|data|averages?|figures?|visits?|margin|returns|satisfaction|rates?|observations?|cohorts?|weights?)\b/i,
+    /\b(?:differences?|estimate|compare|decompose|forecast|skew|distribution|calculate|account for|analy[sz]e|confidence|outliers?)\b/i,
+  ],
   [
     '项目管理',
     /项目|迭代|版本|工程|任务/,
@@ -187,6 +212,49 @@ function classify(input: string): string | undefined {
     )[0]
     .trim()
   if (/(?:口播|旁白|配音)(?:稿|文案|台词|脚本)\s*$/.test(focused)) return '音频'
+  if (
+    /(?:给|向|教)(?:学员|学生|孩子|初学者|新手|小朋友).{0,12}(?:讲解|演示|解释|讲清|讲授|讲讲)/.test(focused)
+  )
+    return '教学'
+  if (
+    /主持人(?:提问|大纲|提纲)|\b(?:meeting decisions?|decisions? and follow[- ]ups?|facilitator notes?)\b/i.test(
+      focused,
+    )
+  )
+    return '会议'
+  if (/\b(?:action plans?|project boards?)\b/i.test(focused)) return '项目管理'
+  if (
+    /\b(?:evaluate|verify|assess|check|compare)\b.{1,100}\bagainst (?:peer[- ]reviewed |primary |published )?(?:research|evidence|literature|studies)\b/i.test(
+      head,
+    )
+  )
+    return '研究'
+  if (
+    /\b(?:retranslate|render .{1,60} (?:in|into) (?:natural |idiomatic )?(?:english|german|french|italian|spanish|japanese|chinese|korean))\b/i.test(
+      head,
+    )
+  )
+    return '翻译'
+  if (
+    /\b(?:draw|illustrate|sketch)\b/i.test(focused) &&
+    !/\b(?:plans?|outlines?|strategies|strategy|workflow|example|theory|ideas?|argument|ui|ux|interface|layout|wireframe|screen|slides?|page|diagram|chart|plot|mockup|conclusions?)\b/i.test(
+      focused,
+    )
+  )
+    return '绘图'
+  if (
+    /\b(?:write|implement|develop|create|define)\b.{0,48}\b(?:validator|typescript types?|tests? for|function|converter)\b/i.test(
+      focused,
+    )
+  )
+    return '编程'
+  if (
+    /^(?:请|帮我|能否)?(?:替|给|为|想要|我想要)?[^,]{0,15}(?:画幅|画一幅|画张|画一张|画出|绘制)/.test(
+      focused,
+    ) &&
+    !/界面|页面|线框|图表|曲线|散点|柱状|折线|表格/.test(focused)
+  )
+    return '绘图'
   if (/(?:一节|一段|一堂|小|微|短)课(?:的)?讲解/.test(focused)) return '教学'
   if (
     /(?:翻译|译成|翻成|翻为|译为|中译|英译|本地化)|\b(?:translate|locali[sz]e)\b/i.test(head) &&
@@ -211,6 +279,29 @@ function classify(input: string): string | undefined {
   )
     return '编程'
   if (/(?:汇报|述职)/.test(head) && /^(?:.{0,12})?(?:讲稿|稿子|发言稿)$/.test(target)) return '汇报'
+  if (/(?:研究|学术|科研|实验)简报/.test(focused)) return '研究'
+  if (
+    /路演.{0,12}(?:封面|结束|标题)页|\bon (?:an? )?(?:single |one )?(?:opening |closing )?slide\b/i.test(
+      focused,
+    )
+  )
+    return '演示文稿'
+  if (
+    /迭代实现|类型守卫|(?:csv|json|xml|yaml)\s*转换器|\b(?:iterative implementation|add tests for|implement .{0,20} in (?:kotlin|swift|rust))\b/i.test(
+      target,
+    )
+  )
+    return '编程'
+  if (/干声|(?:旁白|人声).{0,4}录制/.test(focused)) return '音频'
+  if (/精华片|延时摄影|\btime[- ]lapse\b/i.test(focused)) return '视频'
+  if (/(?:详情页|详情页面|首页|落地页)(?:设计|布局)?$/.test(focused)) return '界面设计'
+  if (
+    /\b(?:compare|calculate|compute|check|measure)\b.{0,42}\b(?:variability|time series|share of|rates?|unique visitors|average|mean|variance)\b/i.test(
+      focused,
+    )
+  )
+    return '数据分析'
+  if (/\b(?:cells?|rows?|columns?)\b.{0,22}\bsheets?\b/i.test(focused)) return '电子表格'
   const name =
     artifact(focused) ??
     contextual(focused) ??
@@ -234,6 +325,45 @@ const onlySource =
   /^(?:请|帮我|请帮我)?(?:根据|结合|参考|基于|利用|依据|围绕|面向|针对|为|由)|^(?:based on|using|from|given|for|with)\b/i
 const excludedOutput =
   /^(?:不用|不要|不必|别|无需|不要再|跳过|不做|不需要|排除|而非|不是|(?:no|not|skip|exclude|without|do not|don['’]t|instead of)\b)/i
+
+// Separate a supplied work from the requested output, including prompts
+// where the medium of the source is more explicit than the result.
+function targetOf(s: string) {
+  const chineseGoal =
+    /(?:,|^)(?:请|帮我|我|据此|麻烦|只|最终|最后|需要|要|希望|请你){0,5}(?:成稿要|成品要|交付物是|交付|给出|拟一|撰写|制作|先做|设计|分析|生成|制定|整理|写一|画一|需要一|要一|给老师|要手机|要逐页|交一)/
+  const zhSource =
+    /^(?:(?:请|帮我)?(?:我给你|我提供|据|参照|素材|材料|根据|以|用|依照|参考|基于|将|把|按|从|依据|围绕))|(?:供参考|供取材|当参考|作参考|是背景|为素材|作案例|内容来源|需求来源|供.{1,6}阅读|里附了)/
+  if (zhSource.test(s)) {
+    const split = s.search(chineseGoal)
+    if (split > 0) return s.slice(split + 1)
+    const action = s.search(
+      /(?:撰写|整理出|生成|制定|安排|列出|列一|判断|教学生|出一套|合成|剪出|录成|改成|拍成|拆成|转化为|实现成|画成|设计成|排成|安排进|翻译成|翻成|译成|算出|算(?:中位|平均)|补单元测试|设计(?:一|这|app|网页|界面)|[画写做](?:个|一|两)|准备给)/i,
+    )
+    if (action > 0) return s.slice(action)
+  }
+  const leading = /^(?:working from|based on|given|using|with|from)\s+[^,]+,\s*(.+)$/i.exec(s)
+  if (leading) return leading[1]
+  const use = /^use .+?\s+(?:(?:as [^,]+?) (?:for |and |to )|to )(.+)$/i.exec(s)
+  if (use) return use[1]
+  if (
+    /^(?:turn|convert|transform|organize|make|distill|adapt|rewrite|summari[sz]e)\b/i.test(s) &&
+    s.includes(' into ')
+  )
+    return s.split(' into ').at(-1)!
+  if (/^(?:translate|locali[sz]e)\b/.test(s)) return s
+  const from = s.split(
+    /\s+(?:inspired by|based on|using|from|according to|around|mentioned in|included in|described in|with (?:the|a)|on the basis of|for the (?:fields|rules|actions)|of (?:the (?:claims|contents|points)|a|an))\s+/i,
+    1,
+  )[0]
+  if (
+    from !== s &&
+    (artifact(from) ||
+      /^(?:write|sketch|draw|draft|design|create|illustrate|build|implement)\b/i.test(from)) &&
+    classify(from)
+  )
+    return from
+  return s
+}
 
 function deliverables(clause: string) {
   let request = clause
@@ -284,7 +414,11 @@ function deliverables(clause: string) {
   const accepted = pieces.filter((s) => !excludedOutput.test(s))
   // An explanation following a request usually describes its subject.
   // "Compare the studies, explain the music effect" asks for one analysis.
-  if (accepted.slice(1).some((s) => /^(?:请)?(?:解释|说明|阐明|探讨|讨论|explain\b|discuss\b)/i.test(s)))
+  if (
+    accepted
+      .slice(1)
+      .some((s) => /^(?:请)?(?:开头|结尾|开篇|解释|说明|阐明|探讨|讨论|explain\b|discuss\b)/i.test(s))
+  )
     return [clause]
   if (
     !accepted.length ||
@@ -303,11 +437,31 @@ function deliverables(clause: string) {
 
 /** Clause text is ephemeral: only canonical domain labels leave retrieval. */
 export function taskParts(text: string): { domain: string; text: string }[] {
-  const chunks = normalize(text.slice(0, 4000)).split(actions, 12)
+  const input = normalize(text.slice(0, 4000))
+  const multiple =
+    /(?:两|三|几|多)(?:件事|个(?:请求|任务|需求)|份(?:东西|成果)|项(?:工作|任务)?[。,:])|分别处理|另一份|第二件|还有件|(?:另外|还有),|(?:two|three|multiple) (?:requests|(?:separate )?(?:tasks|jobs|things))|separately,|independently[.:]|separate (?:favor|request|task)|while you are at it/i.test(
+      input,
+    )
+  const cleaned = multiple
+    ? input
+        .replace(
+          /(?:^|[,。])(?:第[一二三]件(?:事)?是|(?:另)?一份请你|另(?:一项|一份|一个)(?:是|请你)?|还有,|另外,|麻烦你)|(?:^|[.]\s*)(?:first|separately|while you are at it),\s*/gi,
+          '。',
+        )
+        .replace(/(?:另外)?还有件独立的事,|麻烦你|^先|^再/g, '')
+    : input
+  const chunks = cleaned
+    .replace(
+      /^(?:working from|based on|given|using|from)\s+[^,.!?]+,\s*(?=(?:make|draft|create|deliver|write|build|prepare|produce|generate|analy[sz]e)\b)/i,
+      '',
+    )
+    .split(actions, 12)
   const parts = new Map<string, string>()
   let current: string | undefined
   for (const chunk of chunks) {
-    const clause = chunk.replace(/^,|,$/g, '').trim()
+    const raw = chunk.replace(/^,|,$/g, '').trim()
+    const target = targetOf(raw)
+    const clause = target !== raw && classify(target) ? target : raw
     if (!clause) continue
     // A sentence boundary alone is not a new request. Topic, source and
     // example sentences often contain several unrelated artifact names.
@@ -318,6 +472,7 @@ export function taskParts(text: string): { domain: string; text: string }[] {
     )
       continue
     if (
+      !multiple &&
       current &&
       current !== '通用' &&
       !/^(?:(?:请|再|另|还|需要|帮我|顺便|也|先|最后|接着|另外|然后|第二份|第三份|第二项|第三项|单独|分别|同时|并|[,:\s])*(?:给|为|写|做|绘|画|撰写|输出|交付|设计|生成|整理|制作|提供|创建|开发|编|剪|录制|起草|分析|准备|安排|提交|翻译|列出|规划|一[份段张篇套个])|(?:please |also |then )*(?:make|write|create|build|draft|design|prepare|draw|produce|generate|analy[sz]e|compile|translate|edit|deliver|provide|record|summari[sz]e|an? |the )\b)/i.test(

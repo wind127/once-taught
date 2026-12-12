@@ -332,6 +332,13 @@ const opposites = [
   ],
   [/逐字稿|逐字记录|\bverbatim\b/i, /只(?:记|保留)(?:决议|结论|要点)|\bdecisions only\b/i],
   [/先提问|先引导|引导式|\bsocratic\b/i, /直接给(?:出)?答案|先给(?:出)?答案|\banswer first\b/i],
+  [/(?:markdown\s*)?(?:粗体|加粗|粗字|\bbold\b)/i, /常规字重|普通字重|regular weight/i],
+  [/(?:装饰性?)?(?:表情符号|表情包|emoji(?:s)?)/i, /纯文字|\btext.only\b/i],
+  [
+    /无序列表|项目符号列表|\b(?:bulleted|unordered) lists?\b/i,
+    /(?:有序|编号)列表|\b(?:numbered|ordered) lists?\b/i,
+  ],
+  [/(?:markdown\s*)?小标题|\b(?:sub)?headings?\b/i, /一段到底|\bone continuous paragraph\b/i],
 ]
 const negate =
   /(?:不要|不用|不想要|禁止|去掉|取消|避免|别|不留|不需要|无需|无|不使用|不加|不带|不做|不|\b(?:don['’]t|do not|no|without|avoid|skip|remove|exclude)\b)\s*(?:使用|添加|加|采用|保留|用|做|太多|过多|任何|use|add|include|show|keep|any)?\s*(?:(?:视频|音频|表格|页面|界面)的?|(?:the )?(?:audio |video |background )?)?$/i
@@ -518,18 +525,54 @@ function assign(options: Option[], order: string[], limit: number): Match[] {
 const skipHistory =
   /(?:不用|忽略|别用|不使用|不要用|不参考|不再?|不要|无需|别再?|跳过|排除|禁用|关闭)(?:沿用|套用|应用|使用|遵循|参考|采用)?(?:以前|以往|过去|任何|旧|之前|历史|已有|默认|所有|保存|个人|上次|原来|我的|的|过往|以往的|学习到|已学|记住|积累|存储|从前|\s){0,7}(?:偏好|规则|做法|经验|习惯|设置|记忆|模板|风格|建议)|(?:skip|ignore|without|do not use|don['’]t use|disregard|disable) .{0,32}(?:preferences|history|memories|prior rules|previous rules|old rules|saved settings)/i
 
-/** Caller supplies only resources visible in the authorized workspace. */
-export function rank(prompt: string, candidates: Resource[], limit = 3): Match[] {
-  const query = prompt.trim().normalize('NFKC').slice(0, 4000)
+// Keep opt-out recognition independent of domain recognition. A user may
+// explicitly set aside earlier guidance either before or after a new brief.
+const setAside =
+  /(?:(?:不要|不再|别|无需|不必)(?:再)?(?:沿用|参考|使用|套用|用|遵循|应用|考虑|读取|依赖)|不用|停用|关闭|禁用|先放下|跳过)[^。!?;\n]{0,20}(?:偏好|习惯|以往.{0,5}做法|保存的做法|历史.{0,5}规则)|(?:偏好|习惯|历史经验|旧规则).{0,6}(?:放一边|放在一边|先放下|先不用|不作参考|不生效)|\b(?:set aside|turn off|without|disregard|ignore|skip|disable|do not (?:apply|use|follow)|don['’]t (?:apply|use|follow))\b[^.!?;\n]{0,55}\b(?:preferences?|habits?|conventions?|history|memories|past guidance|usual style|saved instructions?)\b/i
+
+// Context about a completed task can introduce an unrelated question. Keep
+// direct requests, technical questions and short task names searchable.
+function incidental(query: string) {
+  if (!/[?？]$/.test(query)) return false
   if (
-    !query ||
-    limit <= 0 ||
+    /帮我|怎么(?:做|写|画|剪|设计)|如何|能否|能(?:不能)?(?:把|改|写|做|画|剪|帮|给)|可(?:不可以|以)(?:把|改|做|写|帮|给)|请(?:帮|做|写|设计|画|分析)|\b(?:how (?:do|can|should|to)|(?:could|can|would) you (?:make|write|help|create|draft|design|edit|explain|compare))\b/i.test(
+      query,
+    )
+  )
+    return false
+  if (
+    /(?:电影院|录音室|研究室|翻译家|(?:数据分析|编程|设计)(?:组|师)|\b(?:recording studio|research lab|(?:analytics|development) team|translator|ui designer|deck of cards|cards? .{0,24}deck|music genre|outside (?:our |the )?classroom)\b)/i.test(
+      query,
+    )
+  )
+    return true
+  const tail = query
+    .split(/[,，;；]/)
+    .at(-1)!
+    .trim()
+  if (tail === query || tasks(tail).length) return false
+  return (
+    /^(?:what|which|how (?:many|long)|should i|would you|shall we|does (?:it|that|this))\b/i.test(tail) ||
+    /(?:什么|哪[些里个]|还是|吗|[多少几]个|多长|你会|推荐.{0,4}风)/.test(tail)
+  )
+}
+
+export function skipRecall(prompt: string) {
+  if (prompt.length > 16000) return true
+  const query = prompt.normalize('NFKC')
+  return (
     skipHistory.test(query) ||
+    setAside.test(query) ||
     /(?:忽略|暂时放下|放下|跳过|不要沿用|不参考|不用|关闭|禁用|不套用|搁置|抛开|不使用)[^。!?;\n]{0,15}(?:偏好|习惯|既有规则|历史规则|历史设置|以往做法)/i.test(
       query,
     )
   )
-    return []
+}
+
+/** Caller supplies only resources visible in the authorized workspace. */
+export function rank(prompt: string, candidates: Resource[], limit = 3): Match[] {
+  const query = prompt.trim().normalize('NFKC').slice(0, 4000)
+  if (!query || limit <= 0 || skipRecall(prompt) || incidental(query)) return []
   const parts = taskParts(query)
   const task = parts.map((p) => p.domain)
   const describe = (text: string) => ({

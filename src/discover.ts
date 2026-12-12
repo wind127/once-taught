@@ -91,7 +91,7 @@ function signature(s: string) {
 }
 
 const hype =
-  /最(?:强|好|佳|顶级|先进|专业|领先)|绝对|保证(?:能|会|有效|成功|提升)|必定|百分之百|100\s*%|全网(?:第[一1]|最)|全球(?:领先|第一|首创)|行业(?:领先|第一|顶尖)|无与伦比|颠覆|革命性|独一无二|完美|顶级|划时代|遥遥领先|史无前例|震撼|无敌|零风险|一劳永逸|永远不会|极致|前所未有|\b(?:best|greatest|ultimate|unrivaled|unbeatable|flawless|guaranteed?|unmatched|revolutionary|perfect|unparalleled|unprecedented|always|never|world[- ](?:leading|class)|game[- ]changing|only|fastest|number one|most advanced|risk[- ]free)\b/i
+  /最(?:强|好|佳|顶级|先进|专业|领先)|绝对|保证(?:能|会|有效|成功|提升)|必定|百分之百|100\s*%|全网(?:第[一1]|最)|全球(?:领先|第一|首创)|行业(?:领先|第一|顶尖)|无与伦比|颠覆|革命性|独一无二|完美|顶级|划时代|遥遥领先|史无前例|震撼|无敌|零风险|一劳永逸|永远不会|极致|前所未有|\b(?:best|greatest|ultimate|unrivaled|unbeatable|flawless|guaranteed?|unmatched|revolutionary|perfect|unparalleled|unprecedented|always|never|world[- ](?:leading|class)|game[- ]changing|world['’]s only|fastest|number one|most advanced|risk[- ]free)\b/i
 const emoji = /\p{Extended_Pictographic}|\p{Regional_Indicator}/u
 const bold = /(?:\*\*[^*\n]+?\*\*|__[^_\n]+?__)/
 const heading = /^ {0,3}#{1,6}[ \t]+\S/m
@@ -112,13 +112,23 @@ export function discover(input: { domain: string; before: string; after: string 
   // A style difference between unrelated works is not evidence of an edit.
   if (shared < 2 || shared < Math.min(a.pairs.size, b.pairs.size) * 0.33) return []
   const codes: EditCode[] = []
+  // Markdown and programming syntax overlap (# comments, __init__ and
+  // multiplication). Restrict source comparisons to executable test signals.
+  const source =
+    domain === '编程' &&
+    [before, after].some((s) =>
+      /^\s*(?:\x60{3}|def\s+\w+|class\s+\w+|function\s+\w+|(?:const|let|var)\s+\w+\s*=|(?:from|import)\s+\w+|\/\/|#include\b)|\b__\w+__\b/m.test(
+        s,
+      ),
+    )
+  if (source && !(tests(after) && !tests(before))) return []
   const added = (fn: (s: string) => boolean) => fn(after) && !fn(before)
   const removed = (re: RegExp) => re.test(before) && !re.test(after)
   if (added(bullets)) codes.push('bullets')
   if (added(numbers)) codes.push('ordered')
-  if (added((s) => heading.test(s))) codes.push('headings')
+  if (!source && added((s) => heading.test(s))) codes.push('headings')
   if (removed(emoji)) codes.push('noEmoji')
-  if (removed(bold)) codes.push('plain')
+  if (!source && removed(bold)) codes.push('plain')
   if (removed(hype)) codes.push('noHype')
   if ((domain === '音频' || domain === '视频') && added(stamps)) codes.push('timecodes')
   if (domain === '编程' && added(tests)) codes.push('tests')
