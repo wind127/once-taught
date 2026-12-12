@@ -404,6 +404,145 @@ kbd {
 .actions {
   gap: 10px;
 }
+.domainbar,
+.domainbar label,
+.quickdomains,
+.choices {
+  display: flex;
+  align-items: center;
+}
+.domainbar {
+  gap: 20px;
+  border-bottom: 1px solid var(--line);
+  padding: 9px 30px;
+  font-size: 13px;
+}
+.domainbar label {
+  position: relative;
+  flex-shrink: 0;
+  color: #414f68;
+}
+.domainbar label svg {
+  position: absolute;
+  pointer-events: none;
+  left: 1px;
+  color: #7683a0;
+}
+.domainbar select {
+  font-size: inherit;
+  font-weight: 550;
+  padding: 5px 2px 5px 24px;
+  width: 133px;
+  border: 0;
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+.quickdomains {
+  min-width: 0;
+  gap: 3px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-left: 1px solid var(--line);
+  padding-left: 13px;
+}
+.quickdomains button,
+.choices button {
+  color: #55647e;
+  font-size: 13px;
+  padding: 5px 11px;
+  flex-shrink: 0;
+  max-width: 14em;
+  overflow: hidden;
+}
+.choices {
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.choices button {
+  border: 1px solid #e2e7f0;
+  padding: 4px 10px;
+}
+.quickdomains button[aria-pressed='true'],
+.choices button[aria-pressed='true'],
+.tags .domain {
+  color: #454acb;
+  background: #eef0ff;
+  border-color: #c5cafa;
+}
+.domainbar .democall {
+  margin-left: auto;
+  color: #4d51cd;
+  font-weight: 550;
+}
+.democall svg {
+  width: 14px;
+}
+.domain-picker {
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.domain-picker legend {
+  padding: 0;
+  font-size: 13px;
+  font-weight: 550;
+}
+.domain-picker legend span {
+  font-weight: 400;
+  color: var(--muted);
+  margin-left: 7px;
+  font-size: 12px;
+}
+.domain-picker .choices {
+  margin: 9px 0 12px;
+}
+.domain-picker small {
+  margin-top: 6px;
+}
+.criteria ol {
+  margin: 0;
+  list-style: none;
+  counter-reset: item;
+  padding: 0;
+}
+.criteria li {
+  counter-increment: item;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  color: #40506a;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+.criteria li::before {
+  content: counter(item);
+  flex-shrink: 0;
+  width: 19px;
+  line-height: 19px;
+  text-align: center;
+  color: #5254bd;
+  font-size: 12px;
+  background: #eef0ff;
+  border-radius: 6px;
+}
+.criteria li + li {
+  margin-top: 6px;
+}
+dialog .criteria {
+  font-size: 13px;
+  margin: 11px 0 6px;
+}
+dialog .criteria h3 {
+  font-size: inherit;
+  margin-bottom: 6px;
+}
+.match > div {
+  min-width: 0;
+}
+.match {
+  width: 100%;
+}
 .navtoggle,
 .back {
   display: none;
@@ -1190,6 +1329,16 @@ dialog small {
   }
 }
 @media (max-width: 975px) {
+  .domainbar {
+    padding: 8px 18px;
+    gap: 10px;
+  }
+  .quickdomains {
+    padding-left: 5px;
+  }
+  .quickdomains button {
+    padding-inline: 8px;
+  }
   .app {
     display: block;
   }
@@ -1248,6 +1397,44 @@ dialog small {
   }
 }
 @media (max-width: 755px) {
+  .expanded .domainbar:has(+ .body) {
+    display: none;
+  }
+  .domainbar {
+    padding: 7px 12px;
+    gap: 5px;
+    font-size: 12px;
+  }
+  .domainbar select {
+    width: 120px;
+  }
+  .domainbar label svg {
+    left: 3px;
+    width: 15px;
+  }
+  .quickdomains {
+    flex: 1;
+    mask-image: linear-gradient(90deg, black calc(100% - 15px), transparent);
+    padding-right: 14px;
+  }
+  .quickdomains button {
+    padding-inline: 6px;
+    font-size: 12px;
+  }
+  .choices button {
+    font-size: 12px;
+    padding: 5px 8px;
+  }
+  .domainbar .democall {
+    gap: 4px;
+  }
+  .popover.form {
+    max-height: calc(100dvh - 215px);
+    overflow-y: auto;
+  }
+  .compare:has(figure p):not(:has(.photo)) {
+    flex-direction: column;
+  }
   .top {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;

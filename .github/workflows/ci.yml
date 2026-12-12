@@ -19,6 +19,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      - run: npm run eval:check
+      - run: npm run eval
       - if: matrix.os == 'ubuntu-latest' && matrix.node == 22
         run: npm run test:ui
         env:

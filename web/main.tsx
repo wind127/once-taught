@@ -43,6 +43,9 @@ import {
   Dialog,
   Badge,
   Compare,
+  Criteria,
+  DomainBar,
+  automatic,
   Blank,
   ActivityIcon,
   Zoom,
@@ -66,12 +69,21 @@ const empty: State = {
 type Modal = 'import' | 'edit' | 'preview' | 'history' | 'settings' | 'zoom' | 'copy' | ''
 const vars = (rule: string) =>
   Array.from(new Set([...rule.matchAll(/\{\{([^{}]{1,30})\}\}/g)].map((m) => m[1])))
+const reusable = (r: Resource) =>
+  [
+    r.rule,
+    r.avoid && '注意事项\n' + r.avoid,
+    r.checks?.length ? '验收标准\n' + r.checks.map((item, i) => i + 1 + '. ' + item).join('\n') : '',
+  ]
+    .filter(Boolean)
+    .join('\n\n')
 function App() {
   const [data, update] = useState<State>(empty),
     [loaded, ready] = useState(false)
   const [page, nav] = useState(0),
     [kind, pick] = useState<Kind | ''>(''),
     [query, search] = useState(''),
+    [domain, setDomain] = useState(''),
     [state, filter] = useState(''),
     [project, workspace] = useState('')
   const [id, select] = useState(''),
@@ -95,17 +107,32 @@ function App() {
   )
   const here = project || projects[0]
   const needle = query.trim().toLowerCase()
-  const rows = resources.filter(
+  const available = resources.filter(
     (r) =>
       (!project || r.project === project || r.scope === 'global') &&
       (!kind || kind === r.kind) &&
       (!state || r.status === state) &&
+      (page !== 1 || r.asset || r.assetBefore || r.before || r.after),
+  )
+  const rows = available.filter(
+    (r) =>
+      (!domain || (domain === automatic ? !r.domains?.length : r.domains?.includes(domain))) &&
       (!needle ||
-        [r.title, r.rule, r.avoid, r.before, r.after, r.evidence, labels[r.kind], ...r.tags]
+        [
+          r.title,
+          r.rule,
+          r.avoid,
+          r.before,
+          r.after,
+          r.evidence,
+          labels[r.kind],
+          ...r.tags,
+          ...(r.domains ?? []),
+          ...(r.checks ?? []),
+        ]
           .join(' ')
           .toLowerCase()
-          .includes(needle)) &&
-      (page !== 1 || r.asset || r.assetBefore || r.before || r.after),
+          .includes(needle)),
   )
   const r = rows.find((r) => r.id === id) ?? rows[0]
   const logs = activity.filter((e) => e.resourceId === r?.id)
@@ -173,12 +200,13 @@ function App() {
   }, [detail, r?.id, id])
   useEffect(() => {
     document.querySelector('.rows')?.scrollTo(0, 0)
-  }, [needle, state, project, kind, page])
+  }, [needle, state, domain, project, kind, page])
   function go(n: number, k: Kind | '' = '') {
     nav(n)
     toggle(false)
     pick(k)
     search('')
+    setDomain('')
     workspace('')
     filter('')
     expand(false)
@@ -224,8 +252,7 @@ function App() {
     notice('已复制到剪贴板')
   }
   const copyRule = (r: Resource, params: Record<string, string>) =>
-    r.rule.replace(/\{\{([^{}]+)\}\}/g, (all, key) => params[key] || all) +
-    (r.avoid ? '\n注意事项\n' + r.avoid : '')
+    reusable(r).replace(/\{\{([^{}]+)\}\}/g, (all, key) => (Object.hasOwn(params, key) && params[key]) || all)
   async function download(format: string) {
     const { text } = await api('export', { format, ids: selected, includeExamples: incl })
     const a = document.createElement('a')
@@ -248,13 +275,19 @@ function App() {
     </button>
   )
   const btnNew = (
-    <button className="primary" onClick={() => edit({ kind: kind || 'experience' })}>
+    <button
+      className="primary"
+      onClick={() =>
+        edit({ kind: kind || 'experience', domains: domain && domain !== automatic ? [domain] : [] })
+      }
+    >
       <Plus />
       添加资源
     </button>
   )
   const clearFilters = () => {
     filter('')
+    setDomain('')
     workspace('')
     showFilters(false)
     expand(false)
@@ -354,7 +387,7 @@ function App() {
                 search(e.target.value)
                 expand(false)
               }}
-              placeholder={page === 2 || page === 3 ? '搜索记录' : '搜索资源、标签或内容'}
+              placeholder={page === 2 || page === 3 ? '搜索记录' : '搜索任务、方法或验收标准'}
             />
             {query ? (
               <button
@@ -375,6 +408,18 @@ function App() {
             {btnNew}
           </div>
         </div>
+        {(page <= 1 || page === 4) && (resources.length > 0 || domain) && (
+          <DomainBar
+            resources={available}
+            value={domain}
+            change={(d) => {
+              setDomain(d)
+              select('')
+              expand(false)
+            }}
+            tryDemo={data.demo && page <= 1 ? () => popup('preview') : undefined}
+          />
+        )}
         {page <= 1 ? (
           <div className="body">
             <section className="index">
@@ -389,7 +434,10 @@ function App() {
                         : '全部资源'}
                 </strong>
                 <span>{rows.length}</span>
-                <button className={state || project ? 'selected' : ''} onClick={() => showFilters(!filters)}>
+                <button
+                  className={state || project || domain ? 'selected' : ''}
+                  onClick={() => showFilters(!filters)}
+                >
                   <SlidersHorizontal />
                   筛选
                 </button>
@@ -444,7 +492,9 @@ function App() {
                         {labels[item.kind]}
                         <i />
                         {item.status === 'active' ? (
-                          item.tags.slice(0, 2).join(' · ') || '已生效'
+                          Array.from(new Set([...(item.domains ?? []), ...item.tags]))
+                            .slice(0, 2)
+                            .join(' · ') || '已生效'
                         ) : (
                           <em>{status[item.status]}</em>
                         )}
@@ -457,7 +507,7 @@ function App() {
                     {resources.length ? (
                       <>
                         <span>没有匹配的资源</span>
-                        {state || project ? (
+                        {state || project || domain ? (
                           <button className="btn" onClick={clearFilters}>
                             重置筛选
                           </button>
@@ -489,7 +539,9 @@ function App() {
                   ) : (
                     <>
                       <h2>从一次有用的纠正开始</h2>
-                      <p>保存一段改稿经验，或者连接助手，让它在下次类似任务中自动使用。</p>
+                      <p>
+                        保存调试方法、数据核对步骤或创作偏好。下次遇到相似任务，助手可以连同验收标准一起复用。
+                      </p>
                       <div className="line">
                         {btnNew}
                         <button className="btn" onClick={() => popup('settings')}>
@@ -511,7 +563,7 @@ function App() {
                       <button
                         title="复制复用方法"
                         onClick={() => {
-                          if (vars(r.rule).length) {
+                          if (vars(reusable(r)).length) {
                             fill({})
                             popup('copy')
                           } else copy(copyRule(r, {}))
@@ -615,27 +667,47 @@ function App() {
                   <section>
                     <h3>复用方法</h3>
                     <p>{r.rule}</p>
-                    {r.tags.length > 0 && (
+                    {r.tags.length > 0 || r.domains?.length ? (
                       <div className="tags">
-                        {r.tags.map((tag) => (
+                        {r.domains?.map((d) => (
                           <button
-                            key={tag}
+                            className="domain"
+                            key={'domain:' + d}
+                            aria-label={'筛选领域 ' + d}
                             onClick={() => {
                               reset()
-                              search(tag)
-                              expand(false)
+                              setDomain(d)
                             }}
                           >
-                            {tag}
+                            {d}
                           </button>
                         ))}
+                        {r.tags
+                          .filter((tag) => !r.domains?.includes(tag))
+                          .map((tag) => (
+                            <button
+                              key={'tag:' + tag}
+                              onClick={() => {
+                                reset()
+                                search(tag)
+                                expand(false)
+                              }}
+                            >
+                              {tag}
+                            </button>
+                          ))}
                       </div>
-                    )}
+                    ) : null}
                   </section>
                   {page === 0 && (r.asset || r.assetBefore || r.before || r.after) && (
                     <section>
                       <h3>作品对照</h3>
                       <Compare r={r} zoom={zoom} />
+                    </section>
+                  )}
+                  {!!r.checks?.length && (
+                    <section>
+                      <Criteria checks={r.checks} />
                     </section>
                   )}
                   {r.avoid && (
@@ -713,7 +785,7 @@ function App() {
                 <input type="checkbox" checked={incl} onChange={(e) => include(e.target.checked)} />
                 包含改前改后文字
               </label>
-              <small>不含图片、路径和学习依据。分享前请核对正文。</small>
+              <small>包含任务领域与验收标准，不含图片、路径和学习依据。分享前请核对正文。</small>
               <div className="line">
                 <strong>已选 {selected.length} 条</strong>
                 <button disabled={!selected.length} className="btn" onClick={() => download('md')}>
@@ -794,7 +866,9 @@ function App() {
           }}
         />
       )}
-      {modal === 'preview' && <Preview {...props} open={open} demo={data.demo} refresh={refresh} />}
+      {modal === 'preview' && (
+        <Preview {...props} domain={domain} open={open} demo={data.demo} refresh={refresh} />
+      )}
       {modal === 'history' && r && (
         <History close={close} versions={versions} restore={(old) => edit({ ...old, version: r.version })} />
       )}
@@ -802,10 +876,13 @@ function App() {
       {modal === 'copy' && r && (
         <Dialog title="填入模板参数" close={close}>
           <div className="form">
-            {vars(r.rule).map((v) => (
+            {vars(reusable(r)).map((v) => (
               <label key={v}>
                 {v}
-                <input value={values[v] || ''} onChange={(e) => fill({ ...values, [v]: e.target.value })} />
+                <input
+                  value={Object.hasOwn(values, v) ? values[v] : ''}
+                  onChange={(e) => fill({ ...values, [v]: e.target.value })}
+                />
               </label>
             ))}
             <p>{copyRule(r, values)}</p>

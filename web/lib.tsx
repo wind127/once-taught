@@ -14,6 +14,8 @@ import {
   Copy,
   ArrowRightLeft,
   Sparkles,
+  Shapes,
+  Play,
 } from 'lucide-react'
 import type { Resource, Activity, Kind, Host, Status } from '../src/types'
 export type State = {
@@ -31,7 +33,7 @@ export const labels = {
   taste: '审美偏好',
   habit: '使用习惯',
   workflow: '工作方法',
-  example: '图文范例',
+  example: '任务范例',
 }
 export const KindIcons = {
   prompt: MessageSquareText,
@@ -43,6 +45,71 @@ export const KindIcons = {
   example: BookImage,
 }
 export const kinds = Object.keys(labels) as Kind[]
+export const automatic = '*'
+export function DomainBar({
+  resources,
+  value,
+  change,
+  tryDemo,
+}: {
+  resources: Resource[]
+  value: string
+  change: (value: string) => void
+  tryDemo?: () => void
+}) {
+  const counts = new Map<string, number>()
+  for (const r of resources) {
+    for (const d of r.domains?.length ? r.domains : [automatic]) {
+      counts.set(d, (counts.get(d) ?? 0) + 1)
+    }
+  }
+  const names = [...counts.keys()]
+  if (value && !counts.has(value)) names.push(value)
+  const label = (d: string) => (d === automatic ? '自动判断' : d)
+  const featured = ['编程', '数据分析', '会议', '视频', '写作', '绘图']
+  const quick = [...new Set([...featured.filter((d) => counts.has(d)), ...names])].slice(0, 6)
+  return (
+    <div className="domainbar">
+      <label>
+        <Shapes />
+        <select aria-label="按任务领域筛选" value={value} onChange={(e) => change(e.target.value)}>
+          <option value="">全部任务领域</option>
+          {names.map((d) => (
+            <option key={d} value={d}>
+              {label(d)}（{counts.get(d) ?? 0}）
+            </option>
+          ))}
+        </select>
+      </label>
+      <div className="quickdomains">
+        {quick.map((d) => (
+          <button key={d} aria-pressed={value === d} onClick={() => change(value === d ? '' : d)}>
+            {label(d)}
+          </button>
+        ))}
+      </div>
+      {tryDemo && (
+        <button className="democall" onClick={tryDemo}>
+          <Play />
+          体验任务
+        </button>
+      )}
+    </div>
+  )
+}
+export function Criteria({ checks }: { checks?: string[] }) {
+  if (!checks?.length) return null
+  return (
+    <div className="criteria">
+      <h3>验收标准</h3>
+      <ol>
+        {checks.map((check, i) => (
+          <li key={i}>{check}</li>
+        ))}
+      </ol>
+    </div>
+  )
+}
 export const status = { active: '已生效', candidate: '待确认', disabled: '已停用' }
 export const source = (s: string) =>
   ({ codex: 'Codex', claude: 'Claude Code', manual: '手动记录', import: '资源包' })[s] || s

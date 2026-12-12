@@ -105,7 +105,7 @@ test('validation checks all rows and rejects private fields, activation, unsuppo
     assert.throws(() => unpack(lib, JSON.stringify(batch), project))
   }
   assert.throws(() => unpack(lib, sample, ''))
-  assert.throws(() => unpack(lib, JSON.stringify({ ...JSON.parse(sample), version: 2 }), project))
+  assert.throws(() => unpack(lib, JSON.stringify({ ...JSON.parse(sample), version: 3 }), project))
   assert.throws(() => unpack(lib, markdown([]).slice(0, -12), project))
   assert.deepEqual(lib.list(), [])
   assert.deepEqual(lib.activity(), [])

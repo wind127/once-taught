@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { clean, normalize, spec, type Library } from './store.js'
+import { clean, methodKey, spec, type Library } from './store.js'
 import type { Kind, Resource } from './types.js'
 
 // This allowlist also keeps future private fields out of portable resources.
@@ -14,21 +14,35 @@ const entry = spec
     after: true,
   })
   .strict()
-const envelope = z
+const legacy = z
   .object({
     format: z.literal('once-taught'),
     version: z.literal(1),
     resources: z.array(entry),
   })
   .strict()
+const extended = entry.extend({ domains: spec.shape.domains, checks: spec.shape.checks })
+const envelope = z.discriminatedUnion('version', [
+  legacy,
+  legacy.extend({ version: z.literal(2), resources: z.array(extended) }),
+])
 
 function portable(resources: Resource[], includeExamples: boolean) {
   return {
     format: 'once-taught',
-    version: 1,
+    version: resources.some((r) => r.domains?.length || r.checks?.length) ? 2 : 1,
     resources: resources.map((resource) => {
-      const { kind, title, rule, tags, avoid, before, after } = clean(resource)
-      return { kind, title, rule, tags, avoid, ...(includeExamples ? { before, after } : {}) }
+      const { kind, title, rule, tags, avoid, before, after, domains, checks } = clean(resource)
+      return {
+        kind,
+        title,
+        rule,
+        tags,
+        avoid,
+        ...(domains.length ? { domains } : {}),
+        ...(checks.length ? { checks } : {}),
+        ...(includeExamples ? { before, after } : {}),
+      }
     }),
   }
 }
@@ -61,6 +75,8 @@ export function markdown(resources: Resource[], includeExamples = false): string
   const parts = [heading, '导入时读取文末的 JSON 数据。请在目标项目确认适用的经验。']
   for (const r of data.resources) {
     parts.push('## ' + inline(r.title), [names[r.kind], ...r.tags.map(inline)].join(' · '), block(r.rule))
+    if (r.domains) parts.push('适用任务 · ' + r.domains.map(inline).join(' / '))
+    if (r.checks) parts.push('验收标准', block(r.checks.join('\n')))
     if (r.avoid) parts.push('注意事项', block(r.avoid))
     if (r.before) parts.push('修改前', block(r.before))
     if (r.after) parts.push('修改后', block(r.after))
@@ -92,11 +108,11 @@ export function unpack(lib: Library, text: string, project: string): Resource[] 
       lib
         .list()
         .filter((r) => r.project === project || r.scope === 'global')
-        .map((r) => normalize(r.rule)),
+        .map(methodKey),
     )
     const added: Resource[] = []
     for (const item of items) {
-      const key = normalize(item.rule)
+      const key = methodKey(item)
       if (seen.has(key)) continue
       seen.add(key)
       added.push(lib.observe({ ...item, signal: 'inferred', scope: 'project' }, project, 'pack', 'import'))

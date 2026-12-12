@@ -1,6 +1,6 @@
 {
   "name": "once-taught",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/wind127/once-taught.git"
@@ -16,7 +16,7 @@
     "local-first",
     "prompt-library"
   ],
-  "description": "Turn creative feedback into reusable guidance across Codex and Claude Code.",
+  "description": "Turn feedback into reusable task-specific guidance and checks across Codex and Claude Code.",
   "license": "MIT",
   "type": "module",
   "engines": {
@@ -41,6 +41,8 @@
     "pretest": "npm run build",
     "test": "tsx --test --test-concurrency=1 tests/*.test.ts",
     "test:ui": "node tests/browser.mjs",
+    "eval": "tsx eval/run.ts",
+    "eval:check": "tsc -p eval/tsconfig.json",
     "format": "prettier --write src tests web/*.tsx web/*.css web/index.html",
     "cli": "node dist/cli.js",
     "prepack": "npm run build"

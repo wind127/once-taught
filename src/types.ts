@@ -1,8 +1,26 @@
 export const kinds = ['prompt', 'experience', 'lesson', 'taste', 'habit', 'workflow', 'example'] as const
 export type Kind = (typeof kinds)[number]
+export const domainNames = [
+  '写作',
+  '绘图',
+  '编程',
+  '数据分析',
+  '电子表格',
+  '演示文稿',
+  '音频',
+  '视频',
+  '界面设计',
+  '项目管理',
+  '会议',
+  '教学',
+  '研究',
+  '翻译',
+  '汇报',
+] as const
+export type Applicability = { domains?: string[]; checks?: string[] }
 export type Host = 'codex' | 'claude'
 export type Status = 'active' | 'candidate' | 'disabled'
-export type Observation = {
+export type Observation = Applicability & {
   kind: Kind
   title: string
   rule: string
@@ -15,19 +33,20 @@ export type Observation = {
   evidence?: string
   asset?: string
 }
-export type Resource = Required<Omit<Observation, 'signal'>> & {
-  id: string
-  project: string
-  status: Status
-  source: string
-  version: number
-  createdAt: string
-  updatedAt: string
-  confirmations: number
-  helpful: number
-  unhelpful: number
-  assetBefore?: string
-}
+export type Resource = Required<Omit<Observation, 'signal' | keyof Applicability>> &
+  Applicability & {
+    id: string
+    project: string
+    status: Status
+    source: string
+    version: number
+    createdAt: string
+    updatedAt: string
+    confirmations: number
+    helpful: number
+    unhelpful: number
+    assetBefore?: string
+  }
 export type Match = { resource: Resource; reason: string }
 export type Activity = {
   id: string
