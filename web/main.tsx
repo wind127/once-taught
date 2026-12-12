@@ -1,0 +1,863 @@
+import { createRoot } from 'react-dom/client'
+import { useState, useEffect, useRef } from 'react'
+import {
+  LibraryBig,
+  Columns2,
+  History as Clock,
+  PackageOpen,
+  Search,
+  Plus,
+  ChevronRight,
+  SlidersHorizontal,
+  ArrowDownToLine,
+  Pencil,
+  Copy,
+  Menu,
+  Settings2,
+  ArrowLeft,
+  X,
+  Pause,
+  Play,
+  Globe2,
+  Folder,
+  ThumbsUp,
+  ThumbsDown,
+  Quote,
+  Wand2,
+  Ellipsis,
+  HardDrive,
+  ArrowLeftRight,
+  Sparkles,
+  CheckCheck,
+  FileInput,
+} from 'lucide-react'
+import {
+  api,
+  KindIcon,
+  labels,
+  kinds,
+  short,
+  source,
+  status,
+  time,
+  Dialog,
+  Badge,
+  Compare,
+  Blank,
+  ActivityIcon,
+  Zoom,
+  type Side,
+  type State,
+} from './lib'
+import { Importer, Editor, Preview, History, type Draft } from './forms'
+import type { Resource, Kind, Activity } from '../src/types'
+import './style.css'
+
+const pages = ['资源库', '作品对照', '学习记录', '复用记录', '资源包']
+const icons = [LibraryBig, Columns2, Sparkles, ArrowLeftRight, PackageOpen]
+const empty: State = {
+  resources: [],
+  workspaces: [],
+  activity: [],
+  conflicts: {},
+  reuseCounts: {},
+  demo: false,
+}
+type Modal = 'import' | 'edit' | 'preview' | 'history' | 'settings' | 'zoom' | 'copy' | ''
+const vars = (rule: string) =>
+  Array.from(new Set([...rule.matchAll(/\{\{([^{}]{1,30})\}\}/g)].map((m) => m[1])))
+function App() {
+  const [data, update] = useState<State>(empty),
+    [loaded, ready] = useState(false)
+  const [page, nav] = useState(0),
+    [kind, pick] = useState<Kind | ''>(''),
+    [query, search] = useState(''),
+    [state, filter] = useState(''),
+    [project, workspace] = useState('')
+  const [id, select] = useState(''),
+    [modal, popup] = useState<Modal>(''),
+    [draft, setDraft] = useState<Draft>({}),
+    [versions, setVersions] = useState<Resource[]>([]),
+    [pic, image] = useState<Side>('after')
+  const [detail, expand] = useState(false),
+    [drawer, toggle] = useState(false),
+    [filters, showFilters] = useState(false),
+    [more, options] = useState(false)
+  const [toast, message] = useState(''),
+    timer = useRef(0)
+  const [selected, mark] = useState<string[]>([]),
+    [incl, include] = useState(false),
+    [values, fill] = useState<Record<string, string>>({})
+  const [votes, vote] = useState<Record<string, string>>({})
+  const { resources, activity, workspaces, conflicts } = data
+  const projects = Array.from(
+    new Set([...workspaces.map((w) => w.project), ...resources.map((r) => r.project), '@local']),
+  )
+  const here = project || projects[0]
+  const needle = query.trim().toLowerCase()
+  const rows = resources.filter(
+    (r) =>
+      (!project || r.project === project || r.scope === 'global') &&
+      (!kind || kind === r.kind) &&
+      (!state || r.status === state) &&
+      (!needle ||
+        [r.title, r.rule, r.avoid, r.before, r.after, r.evidence, labels[r.kind], ...r.tags]
+          .join(' ')
+          .toLowerCase()
+          .includes(needle)) &&
+      (page !== 1 || r.asset || r.assetBefore || r.before || r.after),
+  )
+  const r = rows.find((r) => r.id === id) ?? rows[0]
+  const logs = activity.filter((e) => e.resourceId === r?.id)
+  const candidate = resources.filter((r) => r.status === 'candidate').length
+  const events = activity
+    .filter((e) =>
+      page === 2 ? !['feedback', 'reuse'].includes(e.type) : ['reuse', 'feedback'].includes(e.type),
+    )
+    .filter((e) => !needle || (e.title + e.detail + source(e.source)).toLowerCase().includes(needle))
+  const notice = (s: string) => {
+    message(s)
+    clearTimeout(timer.current)
+    timer.current = window.setTimeout(() => message(''), 3200)
+  }
+  async function refresh() {
+    try {
+      update(await api('state'))
+      ready(true)
+    } catch (e: any) {
+      notice(e.message)
+    }
+  }
+  useEffect(() => {
+    refresh()
+    const onError = (e: PromiseRejectionEvent) => {
+      notice(e.reason?.message || '操作失败')
+      e.preventDefault()
+    }
+    window.addEventListener('unhandledrejection', onError)
+    window.addEventListener('focus', refresh)
+    const interval = setInterval(() => {
+      if (!document.hidden) refresh()
+    }, 15000)
+    return () => {
+      window.removeEventListener('focus', refresh)
+      window.removeEventListener('unhandledrejection', onError)
+      clearInterval(interval)
+    }
+  }, [])
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !modal) {
+        toggle(false)
+        showFilters(false)
+        options(false)
+      }
+      if ((e.metaKey || e.ctrlKey) && e.key === 'k' && !modal) {
+        e.preventDefault()
+        document.querySelector<HTMLInputElement>('#search')?.focus()
+      }
+    }
+    window.addEventListener('keydown', key)
+    return () => window.removeEventListener('keydown', key)
+  }, [modal])
+  useEffect(() => {
+    document.title = pages[page] + ' · OnceTaught'
+  }, [page])
+  useEffect(() => {
+    document.querySelector('.inspector')?.scrollTo(0, 0)
+    options(false)
+  }, [r?.id, page])
+  useEffect(() => {
+    // A background refresh can move the open item out of the filtered collection.
+    if (detail && r?.id !== id) expand(false)
+  }, [detail, r?.id, id])
+  useEffect(() => {
+    document.querySelector('.rows')?.scrollTo(0, 0)
+  }, [needle, state, project, kind, page])
+  function go(n: number, k: Kind | '' = '') {
+    nav(n)
+    toggle(false)
+    pick(k)
+    search('')
+    workspace('')
+    filter('')
+    expand(false)
+    select('')
+    options(false)
+    showFilters(false)
+  }
+  const close = () => popup('')
+  const open = (i: string) => {
+    go(0)
+    select(i)
+    expand(true)
+    close()
+  }
+  const edit = (d: Draft) => {
+    setDraft(d)
+    popup('edit')
+  }
+  const saved = async (item: Resource) => {
+    await refresh()
+    open(item.id)
+  }
+  async function flip(item: Resource) {
+    const value = item.status === 'active' ? 'disabled' : 'active'
+    await saved(
+      await api('save', {
+        resource: item,
+        id: item.id,
+        project: item.project,
+        status: value,
+        version: item.version,
+      }),
+    )
+    notice(value === 'active' ? '已启用，后续任务可以复用' : '已停用，不再提供给助手')
+  }
+  const zoom = (side: Side) => {
+    image(side)
+    popup('zoom')
+  }
+  const copy = async (text: string) => {
+    await navigator.clipboard.writeText(text)
+    close()
+    notice('已复制到剪贴板')
+  }
+  const copyRule = (r: Resource, params: Record<string, string>) =>
+    r.rule.replace(/\{\{([^{}]+)\}\}/g, (all, key) => params[key] || all) +
+    (r.avoid ? '\n注意事项\n' + r.avoid : '')
+  async function download(format: string) {
+    const { text } = await api('export', { format, ids: selected, includeExamples: incl })
+    const a = document.createElement('a')
+    a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }))
+    a.download = 'once-taught.' + format
+    a.click()
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000)
+  }
+  async function feedback(e: Activity, helpful: boolean) {
+    await api('vote', { event: e.id, helpful })
+    vote({ ...votes, [e.id]: helpful ? 'yes' : 'no' })
+    await refresh()
+    notice('已记录你的反馈')
+  }
+  const props = { close, notice, projects, project: here }
+  const btnImport = (
+    <button className="btn" onClick={() => popup('import')}>
+      <FileInput />
+      导入
+    </button>
+  )
+  const btnNew = (
+    <button className="primary" onClick={() => edit({ kind: kind || 'experience' })}>
+      <Plus />
+      添加资源
+    </button>
+  )
+  const clearFilters = () => {
+    filter('')
+    workspace('')
+    showFilters(false)
+    expand(false)
+  }
+  const reset = () => {
+    clearFilters()
+    search('')
+    pick('')
+  }
+  const pickRow = (item: Resource) => {
+    select(item.id)
+    expand(true)
+  }
+  if (!loaded)
+    return (
+      <div className="blank">
+        {toast || '正在打开资源库…'}
+        {toast && (
+          <button className="btn" onClick={() => location.reload()}>
+            重新载入
+          </button>
+        )}
+      </div>
+    )
+  return (
+    <div className={'app ' + (drawer ? 'drawer ' : '') + (detail ? 'expanded' : '')}>
+      {drawer && <button className="mask navmask" aria-label="关闭导航" onClick={() => toggle(false)} />}
+      <aside>
+        <button className="brand" onClick={() => go(0)}>
+          <img src="/mark.svg" alt="" />
+          OnceTaught
+        </button>
+        <nav>
+          {pages.map((label, i) => {
+            const Icon = icons[i]
+            return (
+              <button className={page === i && !kind ? 'current' : ''} key={i} onClick={() => go(i)}>
+                <Icon />
+                {label}
+                {i === 2 && candidate > 0 && <b>{candidate}</b>}
+              </button>
+            )
+          })}
+        </nav>
+        <h4>资源类型</h4>
+        <nav className="kinds">
+          {kinds.map((k) => (
+            <button key={k} className={k === kind ? 'current' : ''} onClick={() => go(0, k)}>
+              <KindIcon kind={k} />
+              {labels[k]}
+              <span>{resources.filter((r) => r.kind === k).length}</span>
+            </button>
+          ))}
+        </nav>
+        <div className="bottom">
+          <button
+            className="simulate"
+            onClick={() => {
+              toggle(false)
+              popup('preview')
+            }}
+          >
+            <Wand2 />
+            试试自动复用
+          </button>
+          <button
+            className="settings"
+            onClick={() => {
+              toggle(false)
+              popup('settings')
+            }}
+          >
+            <span className="storage">
+              <HardDrive />
+            </span>
+            <span>
+              {data.demo ? '演示资源库' : '本地资源库'}
+              <small>{data.demo ? '仅本次运行' : workspaces.length + ' 个助手连接'}</small>
+            </span>
+            <Settings2 />
+          </button>
+        </div>
+      </aside>
+      <main>
+        <div className="top">
+          <button className="navtoggle" aria-label="导航" onClick={() => toggle(true)}>
+            <Menu />
+          </button>
+          <h1>{kind ? labels[kind] : pages[page]}</h1>
+          <div className="search">
+            <Search />
+            <input
+              aria-label="搜索"
+              id="search"
+              value={query}
+              onChange={(e) => {
+                search(e.target.value)
+                expand(false)
+              }}
+              placeholder={page === 2 || page === 3 ? '搜索记录' : '搜索资源、标签或内容'}
+            />
+            {query ? (
+              <button
+                aria-label="清空搜索"
+                onClick={() => {
+                  search('')
+                  expand(false)
+                }}
+              >
+                <X />
+              </button>
+            ) : (
+              <kbd>Ctrl K</kbd>
+            )}
+          </div>
+          <div className="actions">
+            {btnImport}
+            {btnNew}
+          </div>
+        </div>
+        {page <= 1 ? (
+          <div className="body">
+            <section className="index">
+              <div className="rowhead">
+                <strong>
+                  {state
+                    ? status[state as keyof typeof status]
+                    : page === 1
+                      ? '对照作品'
+                      : kind
+                        ? labels[kind]
+                        : '全部资源'}
+                </strong>
+                <span>{rows.length}</span>
+                <button className={state || project ? 'selected' : ''} onClick={() => showFilters(!filters)}>
+                  <SlidersHorizontal />
+                  筛选
+                </button>
+                {filters && (
+                  <>
+                    <button aria-label="关闭筛选" className="mask" onClick={() => showFilters(false)} />
+                    <div className="popover form">
+                      <label>
+                        状态
+                        <select value={state} onChange={(e) => filter(e.target.value)}>
+                          <option value="">全部状态</option>
+                          {Object.entries(status).map(([v, l]) => (
+                            <option key={v} value={v}>
+                              {l}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                      <label>
+                        项目及通用经验
+                        <select value={project} onChange={(e) => workspace(e.target.value)}>
+                          <option value="">全部项目</option>
+                          {projects.map((p) => (
+                            <option key={p} value={p}>
+                              {short(p)}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                      <div className="line">
+                        <button onClick={clearFilters}>重置</button>
+                        <button className="primary" onClick={() => showFilters(false)}>
+                          完成
+                        </button>
+                      </div>
+                    </div>
+                  </>
+                )}
+              </div>
+              <div className="rows">
+                {rows.map((item) => (
+                  <button
+                    className={'row ' + (r?.id === item.id ? 'highlight' : '')}
+                    key={item.id}
+                    onClick={() => pickRow(item)}
+                  >
+                    <KindIcon kind={item.kind} box />
+                    <div>
+                      <strong>{item.title}</strong>
+                      <p>{item.rule}</p>
+                      <small>
+                        {labels[item.kind]}
+                        <i />
+                        {item.status === 'active' ? (
+                          item.tags.slice(0, 2).join(' · ') || '已生效'
+                        ) : (
+                          <em>{status[item.status]}</em>
+                        )}
+                      </small>
+                    </div>
+                  </button>
+                ))}
+                {!rows.length && (
+                  <Blank>
+                    {resources.length ? (
+                      <>
+                        <span>没有匹配的资源</span>
+                        {state || project ? (
+                          <button className="btn" onClick={clearFilters}>
+                            重置筛选
+                          </button>
+                        ) : (
+                          <button className="btn" onClick={() => go(0)}>
+                            查看全部
+                          </button>
+                        )}
+                      </>
+                    ) : (
+                      <>
+                        <span>还没有资源</span>
+                        {btnImport}
+                      </>
+                    )}
+                  </Blank>
+                )}
+              </div>
+            </section>
+            <article className="inspector" key={r?.id}>
+              <button className="back" onClick={() => expand(false)}>
+                <ArrowLeft />
+                返回列表
+              </button>
+              {!r ? (
+                <Blank>
+                  {resources.length ? (
+                    '调整筛选条件，查看相关资源。'
+                  ) : (
+                    <>
+                      <h2>从一次有用的纠正开始</h2>
+                      <p>保存一段改稿经验，或者连接助手，让它在下次类似任务中自动使用。</p>
+                      <div className="line">
+                        {btnNew}
+                        <button className="btn" onClick={() => popup('settings')}>
+                          连接助手
+                        </button>
+                      </div>
+                    </>
+                  )}
+                </Blank>
+              ) : (
+                <>
+                  <div className="detailbar">
+                    <span className={'type ' + r.kind}>
+                      <KindIcon kind={r.kind} />
+                      {labels[r.kind]}
+                    </span>
+                    <Badge value={r.status} />
+                    <div className="tools">
+                      <button
+                        title="复制复用方法"
+                        onClick={() => {
+                          if (vars(r.rule).length) {
+                            fill({})
+                            popup('copy')
+                          } else copy(copyRule(r, {}))
+                        }}
+                      >
+                        <Copy />
+                        复制
+                      </button>
+                      <button title="编辑资源" onClick={() => edit(r)}>
+                        <Pencil />
+                        编辑
+                      </button>
+                      <button aria-label="更多操作" onClick={() => options(!more)}>
+                        <Ellipsis />
+                      </button>
+                    </div>
+                    {more && (
+                      <>
+                        <button className="mask" aria-label="关闭操作" onClick={() => options(false)} />
+                        <div className="popover menu">
+                          <button
+                            onClick={async () => {
+                              options(false)
+                              setVersions(await api('history', { id: r.id }))
+                              popup('history')
+                            }}
+                          >
+                            <Clock />
+                            版本记录
+                          </button>
+                          <button
+                            onClick={() => {
+                              options(false)
+                              mark([...new Set([...selected, r.id])])
+                              go(4)
+                            }}
+                          >
+                            <PackageOpen />
+                            加入资源包
+                          </button>
+                          <button
+                            onClick={() => {
+                              options(false)
+                              flip(r)
+                            }}
+                          >
+                            {r.status === 'active' ? (
+                              <>
+                                <Pause />
+                                停用资源
+                              </>
+                            ) : (
+                              <>
+                                <Play />
+                                启用资源
+                              </>
+                            )}
+                          </button>
+                        </div>
+                      </>
+                    )}
+                  </div>
+                  <h2>{r.title}</h2>
+                  <div className="meta">
+                    {r.scope === 'global' ? (
+                      <>
+                        <Globe2 />
+                        跨项目通用
+                      </>
+                    ) : (
+                      <>
+                        <Folder />
+                        {short(r.project)}
+                      </>
+                    )}
+                    <i />
+                    更新于 {time(r.updatedAt)}
+                    <i />
+                    累计提供 {data.reuseCounts[r.id] ?? 0} 次
+                  </div>
+                  {r.status !== 'active' && (
+                    <div className="warning">
+                      <span>
+                        {r.status === 'candidate'
+                          ? '确认后，助手才能复用这条经验。'
+                          : '已停用，不会再提供给助手。'}
+                      </span>
+                      <button className="btn" onClick={() => flip(r)}>
+                        启用
+                      </button>
+                    </div>
+                  )}
+                  {conflicts[r.id]?.map((key) => (
+                    <button className="warning" key={key} onClick={() => open(key)}>
+                      可能与「{resources.find((b) => b.id === key)?.title}」冲突 <ChevronRight />
+                    </button>
+                  ))}
+                  {page === 1 && (r.asset || r.assetBefore || r.before || r.after) && (
+                    <Compare r={r} zoom={zoom} verbose />
+                  )}
+                  <section>
+                    <h3>复用方法</h3>
+                    <p>{r.rule}</p>
+                    {r.tags.length > 0 && (
+                      <div className="tags">
+                        {r.tags.map((tag) => (
+                          <button
+                            key={tag}
+                            onClick={() => {
+                              reset()
+                              search(tag)
+                              expand(false)
+                            }}
+                          >
+                            {tag}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </section>
+                  {page === 0 && (r.asset || r.assetBefore || r.before || r.after) && (
+                    <section>
+                      <h3>作品对照</h3>
+                      <Compare r={r} zoom={zoom} />
+                    </section>
+                  )}
+                  {r.avoid && (
+                    <section>
+                      <h3>避免事项</h3>
+                      <p>{r.avoid}</p>
+                    </section>
+                  )}
+                  {r.evidence && (
+                    <section>
+                      <h3>学习依据</h3>
+                      <div className="evidence">
+                        <Quote />
+                        <p>{r.evidence}</p>
+                      </div>
+                    </section>
+                  )}
+                  <section className="recent">
+                    <h3>最近动态</h3>
+                    {logs.slice(0, 5).map((e) => (
+                      <div className="entry" key={e.id}>
+                        <ActivityIcon type={e.type} />
+                        <span>
+                          {source(e.source)} · {e.detail}
+                        </span>
+                        <small>{time(e.time)}</small>
+                      </div>
+                    ))}
+                  </section>
+                </>
+              )}
+            </article>
+          </div>
+        ) : page === 4 ? (
+          <div className="page">
+            <h2>组合你的资源包</h2>
+            <p>选择想要复用的资源，导出到另一台设备或与他人分享。</p>
+            <div className="packtools">
+              <label className="check">
+                <input
+                  type="checkbox"
+                  checked={!!rows.length && rows.every((r) => selected.includes(r.id))}
+                  onChange={(e) =>
+                    mark(
+                      e.target.checked
+                        ? Array.from(new Set([...selected, ...rows.map((r) => r.id)]))
+                        : selected.filter((key) => !rows.some((r) => r.id === key)),
+                    )
+                  }
+                />
+                选择当前列表
+              </label>
+              <button onClick={() => mark([])}>清空</button>
+            </div>
+            {rows.map((item) => (
+              <label key={item.id} className="packrow">
+                <input
+                  type="checkbox"
+                  checked={selected.includes(item.id)}
+                  onChange={(e) =>
+                    mark(e.target.checked ? [...selected, item.id] : selected.filter((i) => i !== item.id))
+                  }
+                />
+                <KindIcon box kind={item.kind} />
+                <span>
+                  <strong>{item.title}</strong>
+                  <small>{item.rule}</small>
+                </span>
+                <Badge value={item.status} />
+              </label>
+            ))}
+            {!rows.length && <Blank>没有可选择的资源</Blank>}
+            <div className="export">
+              <label className="check">
+                <input type="checkbox" checked={incl} onChange={(e) => include(e.target.checked)} />
+                包含改前改后文字
+              </label>
+              <small>不含图片、路径和学习依据。分享前请核对正文。</small>
+              <div className="line">
+                <strong>已选 {selected.length} 条</strong>
+                <button disabled={!selected.length} className="btn" onClick={() => download('md')}>
+                  Markdown
+                </button>
+                <button disabled={!selected.length} className="primary" onClick={() => download('json')}>
+                  <ArrowDownToLine />
+                  导出 JSON
+                </button>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="page">
+            <h2>{page === 2 ? '从反馈中学到的经验' : '提供给助手的经验'}</h2>
+            <p>
+              {page === 2
+                ? '单次选择保留为候选。你可以随时查看依据、修改或停用。'
+                : '提供给助手不代表被采纳。你的反馈会影响下次匹配的排序。'}
+            </p>
+            {page === 2 && candidate > 0 && (
+              <button
+                className="warning"
+                onClick={() => {
+                  go(0)
+                  filter('candidate')
+                }}
+              >
+                {candidate} 条资源待确认
+                <ChevronRight />
+              </button>
+            )}
+            {events.map((e) => (
+              <div className="log" key={e.id}>
+                <ActivityIcon type={e.type} />
+                <button onClick={() => open(e.resourceId)}>
+                  <strong>{e.title}</strong>
+                  <span>{e.detail}</span>
+                  <small>
+                    {source(e.source)}　{short(e.project)}　{time(e.time)}
+                  </small>
+                </button>
+                {e.type === 'reuse' && (
+                  <div className="rate">
+                    <button
+                      className={votes[e.id] === 'yes' ? 'chosen' : ''}
+                      onClick={() => feedback(e, true)}
+                    >
+                      <ThumbsUp />
+                      有效
+                    </button>
+                    <button
+                      className={votes[e.id] === 'no' ? 'chosen' : ''}
+                      onClick={() => feedback(e, false)}
+                    >
+                      <ThumbsDown />
+                      不适用
+                    </button>
+                  </div>
+                )}
+                <button aria-label="查看详情" onClick={() => open(e.resourceId)}>
+                  <ChevronRight />
+                </button>
+              </div>
+            ))}
+            {!events.length && <Blank>暂无记录</Blank>}
+          </div>
+        )}
+      </main>
+      {modal === 'edit' && <Editor {...props} initial={draft} saved={saved} />}
+      {modal === 'import' && (
+        <Importer
+          {...props}
+          done={async (rs) => {
+            await refresh()
+            if (rs.length) open(rs[0].id)
+            else close()
+          }}
+        />
+      )}
+      {modal === 'preview' && <Preview {...props} open={open} demo={data.demo} refresh={refresh} />}
+      {modal === 'history' && r && (
+        <History close={close} versions={versions} restore={(old) => edit({ ...old, version: r.version })} />
+      )}
+      {modal === 'zoom' && r && <Zoom r={r} initial={pic} close={close} />}
+      {modal === 'copy' && r && (
+        <Dialog title="填入模板参数" close={close}>
+          <div className="form">
+            {vars(r.rule).map((v) => (
+              <label key={v}>
+                {v}
+                <input value={values[v] || ''} onChange={(e) => fill({ ...values, [v]: e.target.value })} />
+              </label>
+            ))}
+            <p>{copyRule(r, values)}</p>
+            <button className="primary" onClick={() => copy(copyRule(r, values))}>
+              <Copy />
+              复制结果
+            </button>
+          </div>
+        </Dialog>
+      )}
+      {modal === 'settings' && (
+        <Dialog title="资源库与助手连接" close={close}>
+          <div className="form">
+            <p>
+              {data.demo
+                ? '当前为独立演示库，示例和修改仅在本次服务运行期间保留。退出后运行 npm start 即可使用本地库。'
+                : '资料保存在本机。仅在主动连接的工作区启用学习。跨项目偏好会作为上下文发送给当前助手。'}
+            </p>
+            {workspaces.map((w) => (
+              <div key={w.host + w.project} className="entry">
+                <CheckCheck />
+                <strong>{source(w.host)}</strong>
+                <small>{w.project}</small>
+              </div>
+            ))}
+            {!data.demo && (
+              <>
+                <h3>在项目根目录运行</h3>
+                <small>
+                  把 PATH 换成目标工作区。连接后，请在助手中检查并信任 Hook 与 MCP。断开时把 connect 替换为
+                  disconnect。
+                </small>
+                {['codex', 'claude'].map((host) => {
+                  const command = 'node dist/cli.js connect ' + host + ' --workspace "PATH"'
+                  return (
+                    <button key={host} className="code" onClick={() => copy(command)}>
+                      {command}
+                      <Copy />
+                    </button>
+                  )
+                })}
+              </>
+            )}
+          </div>
+        </Dialog>
+      )}
+      {toast && (
+        <div className="toast" role="status">
+          {toast}
+        </div>
+      )}
+    </div>
+  )
+}
+createRoot(document.getElementById('root')!).render(<App />)

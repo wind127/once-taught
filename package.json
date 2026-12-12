@@ -1,0 +1,67 @@
+{
+  "name": "once-taught",
+  "version": "0.2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wind127/once-taught.git"
+  },
+  "homepage": "https://github.com/wind127/once-taught#readme",
+  "bugs": {
+    "url": "https://github.com/wind127/once-taught/issues"
+  },
+  "keywords": [
+    "codex",
+    "claude-code",
+    "mcp",
+    "local-first",
+    "prompt-library"
+  ],
+  "description": "Turn creative feedback into reusable guidance across Codex and Claude Code.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.17.0"
+  },
+  "bin": {
+    "once-taught": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "ui",
+    "docs",
+    "examples",
+    "README.zh-CN.md",
+    "CHANGELOG.md",
+    "CONTRIBUTING.md"
+  ],
+  "scripts": {
+    "build": "tsc && tsc -p web/tsconfig.json && vite build web --outDir ../ui --emptyOutDir",
+    "start": "node dist/cli.js serve",
+    "demo": "node dist/cli.js serve --demo",
+    "pretest": "npm run build",
+    "test": "tsx --test --test-concurrency=1 tests/*.test.ts",
+    "test:ui": "node tests/browser.mjs",
+    "format": "prettier --write src tests web/*.tsx web/*.css web/index.html",
+    "cli": "node dist/cli.js",
+    "prepack": "npm run build"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.26.0",
+    "jsonc-parser": "^3.3.1",
+    "smol-toml": "^1.4.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "lucide-react": "^0.553.0",
+    "playwright-core": "^1.56.1",
+    "prettier": "^3.10.2",
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1",
+    "tsx": "^4.20.3",
+    "typescript": "~5.9.3",
+    "vite": "^6.4.1"
+  }
+}
