@@ -27,7 +27,7 @@
 **直接试用**　从 [GitHub Releases](https://github.com/wind127/once-taught/releases/latest) 下载 `.tgz` 安装包和 `SHA256SUMS`，按[安装及升级指南](docs/install.md)核对文件。在一个空目录中运行下面的命令。将安装包放在该目录即可，无需解压。
 
 ~~~sh
-npm install --prefix . --ignore-scripts ./once-taught-0.5.1.tgz
+npm install --prefix . --ignore-scripts ./once-taught-0.5.2.tgz
 npx --no-install once-taught serve --demo
 ~~~
 

@@ -27,7 +27,7 @@ You need Node.js 22.17+ and npm. Installation needs access to the npm registry. 
 For a prebuilt install, download the tarball and `SHA256SUMS` from [GitHub Releases](https://github.com/wind127/once-taught/releases/latest), [verify the checksum](docs/install.md), then run these commands in a fresh directory containing the tarball.
 
 ~~~sh
-npm install --prefix . --ignore-scripts ./once-taught-0.5.1.tgz
+npm install --prefix . --ignore-scripts ./once-taught-0.5.2.tgz
 npx --no-install once-taught serve --demo
 ~~~
 

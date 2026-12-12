@@ -16,6 +16,6 @@ For UI changes include desktop and phone checks. For protocol changes update the
 
 Run `npm run test:package` before releasing. It builds a tarball, installs it with production dependencies in a temporary directory, exercises the installed CLI and checks the demo assets. It requires access to npm or a populated cache.
 
-For maintainers, update both package versions, the changelog and install examples. Verify the default branch run before pushing an annotated release tag matching the package version, for example `v0.5.1`. Tag notes become the public release notes. The release job runs only after the test matrix passes and attaches the tested tarball and SHA-256 checksum to GitHub Releases. It does not publish to npm.
+For maintainers, update both package versions, the changelog and install examples. Verify the default branch run before pushing an annotated release tag matching the package version, for example `v0.5.2`. Tag notes become the public release notes. The release job runs only after the test matrix passes and attaches the tested tarball and SHA-256 checksum to GitHub Releases. It does not publish to npm.
 
 To contribute, open a focused pull request describing the user problem, behavior change, tests and remaining limitations. By contributing, you agree to license your contribution under the project's MIT license.

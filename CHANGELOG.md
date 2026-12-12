@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.2 · 2026-12-12
+
+- First prebuilt GitHub Release for the 0.5.1 fixes below. The earlier tag passed tests, then the release tool rejected the combination of repository and tag-note options. The workflow now reads the verified tag into a notes file. Application behavior and data formats are unchanged from 0.5.1.
+
 ## 0.5.1 · 2026-12-12
 
 - **Review previously exported packs before sharing.** Earlier CLI exports with `--examples` could include excerpts from other projects' global methods. Re-export to a new filename. The CLI now includes examples only from the named workspace, or from standalone resources if no workspace is specified. The browser requires a single source project for examples.

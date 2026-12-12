@@ -6,12 +6,12 @@
 
 准备 Node.js 22.17 或更高版本和 npm。用 `node --version` 检查当前版本。想体验功能可选预构建安装包，想复现评测请用源码。安装依赖需要联网或已有的 npm 缓存。演示不需要模型密钥。
 
-在空目录中放入同一版本的 `once-taught-0.5.1.tgz` 和 `SHA256SUMS`。以下三种校验方法选一种。文件名和摘要都要一致。校验失败就停止安装，检查版本和下载来源。
+在空目录中放入同一版本的 `once-taught-0.5.2.tgz` 和 `SHA256SUMS`。以下三种校验方法选一种。文件名和摘要都要一致。校验失败就停止安装，检查版本和下载来源。
 
 ### Windows PowerShell
 
 ~~~powershell
-$file = 'once-taught-0.5.1.tgz'
+$file = 'once-taught-0.5.2.tgz'
 $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $file).Hash.ToLowerInvariant()
 if ((Get-Content -LiteralPath SHA256SUMS -Raw).Trim() -cne "$hash  $file") { throw 'Checksum mismatch' }
 ~~~
@@ -31,12 +31,12 @@ shasum -a 256 -c SHA256SUMS
 ### 运行预构建版本
 
 ~~~sh
-npm install --prefix . --ignore-scripts ./once-taught-0.5.1.tgz
+npm install --prefix . --ignore-scripts ./once-taught-0.5.2.tgz
 npx --no-install once-taught --version
 npx --no-install once-taught serve --demo
 ~~~
 
-第一条命令将包安装到当前目录。第二条应显示 `0.5.1`。打开 [127.0.0.1:4273](http://127.0.0.1:4273)，选择「改稿提炼 → 会议 → 填入示例 → 提炼经验」。演示在内存中运行，按 Ctrl+C 停止。需要保存时，用 `npx --no-install once-taught serve` 打开[个人库](http://127.0.0.1:4272)。演示中的修改不会自动转入个人库。
+第一条命令将包安装到当前目录。第二条应显示 `0.5.2`。打开 [127.0.0.1:4273](http://127.0.0.1:4273)，选择「改稿提炼 → 会议 → 填入示例 → 提炼经验」。演示在内存中运行，按 Ctrl+C 停止。需要保存时，用 `npx --no-install once-taught serve` 打开[个人库](http://127.0.0.1:4272)。演示中的修改不会自动转入个人库。
 
 进入安装目录后，可以用 `npx --no-install once-taught` 替换源码说明中的 `node dist/cli.js`。随包示例位于 `node_modules/once-taught/examples/`。安装目录、Node 路径和项目路径都会影响助手接入，请在[连接](connections.md)之前确定安装位置。
 
@@ -45,7 +45,7 @@ npx --no-install once-taught serve --demo
 ~~~sh
 git clone https://github.com/wind127/once-taught.git
 cd once-taught
-git switch --detach v0.5.1
+git switch --detach v0.5.2
 npm ci
 npm test
 npm run benchmark:verify
@@ -59,7 +59,7 @@ npm run study
 1. 关闭助手、网页服务和旧 MCP 进程。默认资料目录是用户主目录下的 `.once-taught`。若曾设置 `--home` 或 `ONCE_TAUGHT_HOME`，请使用对应目录。先把整个目录复制到独立、私有的位置，保留原有安装包。备份包括数据库及其附属文件、素材副本和接入记录。引用的项目原图需另外保留。导出的资源包只包含部分字段，无法恢复历史和反馈。
 2. 原地升级时，在原安装目录执行新版安装命令。若安装目录、Node 路径或项目位置需要改变，请在移动前用旧版逐个执行 [disconnect](connections.md)，再从新位置接入。改动前也要备份项目内的助手设置。
 3. **所有连接同一资料库的助手都要升级。** v0.4 和 v0.5 共用结构版本 4，旧程序仍能打开文件，也可能推荐过期内容。更早的库首次打开时自动迁移到结构版本 4，旧工具凭据会失效。升级后用 `npx --no-install once-taught init` 确认资料目录，逐个运行 `doctor`，核对 `configured` 和 `registered`。重启助手，再检查历史版本、有效期和反馈。
-4. 旧版用 `--examples` 导出的短例可能来自其他项目。请检查已有文件，必要时用 0.5.1 [重新导出](format.md)。更新应用不会改写旧文件。
+4. 旧版用 `--examples` 导出的短例可能来自其他项目。请检查已有文件，必要时用 0.5.2 [重新导出](format.md)。更新应用不会改写旧文件。
 
 ## 恢复备份
 
