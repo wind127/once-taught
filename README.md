@@ -1,12 +1,21 @@
 # OnceTaught
 
-[简体中文](README.zh-CN.md) · [Cross-model study](docs/study.md) · [Unseen prompts](docs/validation.md) · [Changelog](CHANGELOG.md) · [CI](https://github.com/wind127/once-taught/actions/workflows/ci.yml) · MIT
+**Keep your corrections when you switch between Codex and Claude Code.**
 
-**Teach one assistant a better way to do something. Use it again in the other.**
+You moved the coffee cup to the left so the headline would fit. Next week, the brief is for a tea poster. Should you have to explain the layout again?
+
+OnceTaught saves the instruction in a local library and can suggest it when a connected assistant sees a similar task. You choose the projects it applies to and how to check the result. For this poster, the test is simple. **Is there still room for the headline?**
+
+[Try the offline demo](#try-it-offline) · [Connect your assistants](#use-your-own-library) · [See the evidence](#evaluation) · [简体中文](README.zh-CN.md)
+
+![The demo library pairs two coffee posters with a rule about lighting and space for a headline](docs/preview.png)
+
+*The photos are AI-generated examples. [See what Claude Code would receive for the tea poster](docs/poster-handoff.png).*
+
+<details>
+<summary>See examples for coding, meetings, video editing and other tasks</summary>
 
 Tell Codex to reproduce bugs with a failing test before fixing them. Next week, when you open another bug in Claude Code, OnceTaught can supply that method along with your review criteria. For example, ask for the same test result before and after the fix.
-
-OnceTaught is a local library for feedback, templates, working methods, preferences and examples. A resource can specify **when to apply it**, **which projects may use it** and **how to check the result**.
 
 | Task | Reusable method | A check you can verify |
 | --- | --- | --- |
@@ -18,13 +27,16 @@ OnceTaught is a local library for feedback, templates, working methods, preferen
 
 The matcher recognizes [15 task domains](docs/learning.md) in English and Chinese. Define your own with “From now on, for [Field Notes], preserve the original timestamps.” Mention “field notes” in a later request or add aliases in the editor. [Seven sample workflows](examples/multitask.json) are ready to import.
 
-![Review reusable methods suggested from a draft and its revision](docs/discovery.png)
+</details>
 
 ## Try it offline
 
 You need Node.js 22.17+ and npm. Installation needs access to the npm registry. The running demo uses no network services or model keys.
 
-For a prebuilt install, download the tarball and `SHA256SUMS` from [GitHub Releases](https://github.com/wind127/once-taught/releases/latest), [verify the checksum](docs/install.md), then run these commands in a fresh directory containing the tarball.
+<details>
+<summary>Use the prebuilt release</summary>
+
+Download the tarball and `SHA256SUMS` from [GitHub Releases](https://github.com/wind127/once-taught/releases/latest), [verify the checksum](docs/install.md), then run these commands in a fresh directory containing the tarball.
 
 ~~~sh
 npm install --prefix . --ignore-scripts ./once-taught-0.5.2.tgz
@@ -32,6 +44,8 @@ npx --no-install once-taught serve --demo
 ~~~
 
 With the tarball, use `npx --no-install once-taught serve` for your private library and substitute `npx --no-install once-taught` for `node dist/cli.js` below. Development and evaluation require the source tree.
+
+</details>
 
 To run from source, clone and build the project.
 
@@ -42,7 +56,9 @@ npm ci
 npm run quickstart
 ~~~
 
-If you downloaded a ZIP, extract it and start at the `npm ci` step. Open [the demo](http://127.0.0.1:4273). The current interface is in Simplified Chinese. Choose **试试自动复用 → 双助手演示 → 运行演示**. Edit the first request, then check which guidance reaches the second assistant. This runs the local learning and retrieval code with simulated turns. Restarting the demo resets it.
+If you downloaded a ZIP, extract it and start at the `npm ci` step. Open [the demo](http://127.0.0.1:4273). The interface is in Simplified Chinese. Choose **试试自动复用 → 双助手演示 → 绘图 → 运行演示**. The first message sets the lighting and headline placement in Codex. The second asks Claude Code for a tea poster. Look for the instruction and its acceptance checks in the result.
+
+These are simulated conversations using the real local learning and retrieval code. The demo calls no model and generates no images. Restarting it resets the sample library.
 
 ## Use your own library
 
@@ -60,6 +76,8 @@ node dist/cli.js doctor claude --workspace "../studio"
 Restart each assistant and review hook and MCP permissions. Try “From now on, start product descriptions with a concrete event.” In a new session with the other assistant, request a product description and provide an event. Review the suggestions under **复用记录**. To stop, run the same commands with `disconnect` in place of `connect` and restart the assistants. Saved resources stay local.
 
 ## What gets learned
+
+![Choose which changes to keep from a before-and-after comparison of a sample notice](docs/discovery.png)
 
 Try **改稿提炼 → 填入示例 → 提炼经验** in the demo. Select the changes you want and click **存入待确认**. Activate a candidate after you review it. The comparison saves only suggested methods and checks from a fixed catalog. The excerpts stay out of the database. Try the same comparison on a [sample edit](examples/edit.json) with `node dist/cli.js discover examples/edit.json`.
 
@@ -94,7 +112,8 @@ Two models each won 10 of 14 paired comparisons with guidance derived from revis
 
 Run `npm run benchmark:check` and `npm run study` to recompute results locally. A full clone also supports `npm run benchmark:verify` to replay both historical engines and enforce the same regression checks. No API keys are required.
 
-### Earlier comparisons
+<details>
+<summary>Earlier comparisons</summary>
 
 **Do the outputs improve?** For 32 synthetic prompts across 12 domains, the same model produced answers with and without retrieved preferences. In two label-blind judging rounds, the assisted answer won 24 of 27 applicable pairs, tied twice and lost once. The other five prompts tested irrelevant or explicitly declined guidance. Preference checks rose from 20% to 100%, while objective requirements fell from 108/108 to 106/108. One voiceover put an essential fact only in a production cue. Read [the answers and judgments](docs/outcome-cases.md) and [the separate follow-up](docs/recheck.md).
 
@@ -104,10 +123,12 @@ Run `npm run ab` and `npm run ab:recheck` to replay retrieval and recompute the 
 
 See the [baseline, first blind scores and regression results](docs/benchmark.md) and [evaluation protocol](docs/evaluation.md). With a full Git clone, `npm run eval:report` reproduces the comparison using pinned historical engines.
 
+</details>
+
 ## Development
 
 - `npm test` builds the application, then runs isolated storage, learning, HTTP, adapter, hook and MCP tests.
 - `npm run test:ui` drives a local browser after building. It defaults to Edge on Windows and Chrome elsewhere. Override with `OT_BROWSER`.
 - See [architecture](docs/architecture.md), [learning rules](docs/learning.md), [MCP](docs/mcp.md) and [contributing](CONTRIBUTING.md).
 
-[MIT license](LICENSE). The demo photos are AI-generated illustrations of a fictional preference. Your library stays yours.
+[Changelog](CHANGELOG.md) · [CI](https://github.com/wind127/once-taught/actions/workflows/ci.yml) · [MIT license](LICENSE)

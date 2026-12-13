@@ -1,12 +1,21 @@
 # OnceTaught
 
-[English](README.md) · [跨模型对照](docs/study.md) · [独立复验](docs/validation.md) · [更新记录](CHANGELOG.md) · [自动测试](https://github.com/wind127/once-taught/actions/workflows/ci.yml) · MIT 开源
+**在 Codex 里改过的细节，换到 Claude Code 还要再说一遍吗？**
 
-**这次教给 AI 的，下次换个助手也能用。**
+上次做咖啡海报，你把杯子挪到左边，才给右边的标题腾出了地方。这次换个助手做茶具海报，你希望它也记得这件事。
+
+OnceTaught 把这条要求存进本地经验库。已接入的助手遇到同类任务时，可以收到这条建议。你决定哪些项目能用、怎么验收。比如换了主体后，**标题区还有没有被道具挡住？**
+
+[本机试玩](#先试一次) · [接入两个助手](#开始使用) · [查看评测](#评测) · [English](README.md)
+
+![演示库把咖啡海报的两版构图与用光、留白要求和验收标准放在一起](docs/preview.png)
+
+*图中照片是 AI 生成的示例。[看做茶具海报时 Claude Code 会收到什么](docs/poster-handoff.png)。*
+
+<details>
+<summary>看看编程、会议、视频剪辑等任务怎样复用经验</summary>
 
 你在 Codex 里说过“以后修复代码缺陷，先用一个失败用例复现问题”。下周换到 Claude Code 修另一个问题，OnceTaught 可以把这条做法带过去。你还可以加一条验收标准，要求说明同一用例在修复前后的结果。
-
-这是一个本地运行的 AI 经验库。它能保存提示词、教训、习惯、审美、工作方法和范例。你决定一条经验适合什么任务、在哪些项目可用、如何检查结果。
 
 | 任务 | 值得保留的经验 | 下次可核对的结果 |
 | --- | --- | --- |
@@ -18,18 +27,23 @@
 
 支持 [15 个中英文任务领域](docs/learning.md)，也可以在对话里教一个新领域。例如“以后做【苗圃巡检】时，先核对地块编号，再记录浇水情况。”下次提到“苗圃巡检”即可匹配。不同叫法可以在资源里添加为别名。
 
-![本机对照两版内容，选择下次值得复用的经验](docs/discovery.png)
+</details>
 
 ## 先试一次
 
 安装 Node.js 22.17 或更高版本。安装依赖时需要访问 npm，演示本身不需要联网或 API Key。
 
-**直接试用**　从 [GitHub Releases](https://github.com/wind127/once-taught/releases/latest) 下载 `.tgz` 安装包和 `SHA256SUMS`，按[安装及升级指南](docs/install.md)核对文件。在一个空目录中运行下面的命令。将安装包放在该目录即可，无需解压。
+<details>
+<summary>使用预构建安装包</summary>
+
+从 [GitHub Releases](https://github.com/wind127/once-taught/releases/latest) 下载 `.tgz` 安装包和 `SHA256SUMS`，按[安装及升级指南](docs/install.md)核对文件。将安装包放进空目录，在该目录运行下面的命令，无需解压。
 
 ~~~sh
 npm install --prefix . --ignore-scripts ./once-taught-0.5.2.tgz
 npx --no-install once-taught serve --demo
 ~~~
+
+</details>
 
 **从源码运行**　后面的开发和评测命令使用源码目录。已下载源码 ZIP 的用户请解压并进入项目根目录，从 `npm ci` 开始。
 
@@ -40,9 +54,13 @@ npm ci
 npm run quickstart
 ~~~
 
-打开[演示资源库](http://127.0.0.1:4273)，点左下方的 **试试自动复用 → 双助手演示 → 运行演示**。可以改写第一句反馈，查看另一个助手会收到哪些经验。这里使用真实的提炼和匹配程序，模拟两次对话，不调用在线模型。重启演示服务后恢复初始数据。
+打开[演示资源库](http://127.0.0.1:4273)，点左下方的 **试试自动复用 → 双助手演示 → 绘图 → 运行演示**。第一句告诉 Codex 要自然侧光、标题放右边。第二句只请 Claude Code 设计茶具海报。看看推荐结果里有没有刚教过的要求，哪条验收标准能帮你检查留白。
+
+这里用真实的本地提炼和匹配程序模拟两次对话，不调用模型，也不生成图片。重启演示服务后恢复初始数据。
 
 ### 从自己改过的内容开始
+
+![演示库对照两版报名须知，选中分行和去掉表情两条做法，暂不采纳去掉粗体的建议](docs/discovery.png)
 
 打开「改稿提炼」，选择「会议」，点「填入示例」和「提炼经验」。初稿要求补齐调研问卷、汇总反馈，定稿多了“负责人”和“截止日期”。系统会建议你以后给会议行动项补齐这两个字段，材料中没有的标为待定。新经验先存入待确认，手动启用后才能在下一次任务中使用。
 
@@ -124,7 +142,8 @@ node dist/cli.js disconnect claude --workspace "../studio"
 
 两种生成模型的带经验组各有 10/14 道主任务胜出，其中 8 道共同胜出。偏好验收项达成率分别为 90.6% 和 87.5%，后者没有达到 90% 的目标。模拟反馈不能代替真人试用。可用[配对试用工具](docs/trial.md)单独记录再次纠正和已知错误复发。
 
-### v0.4 与更早的对照
+<details>
+<summary>v0.4 与更早的对照</summary>
 
 **加入经验，成品会变好吗？** 同一模型在 12 个领域完成 32 对合成任务。两轮匿名模型评审中，有适用经验的 27 对里，带经验组 24 胜、2 平、1 负，另有 5 道无关或明确拒绝历史偏好的题。偏好验收项达成率从 20% 升至 100%，客观条件达成从 108/108 降到 106/108。一段口播把必要事实只写在了音效提示里。可查看[首轮报告](docs/outcomes.md)、[逐份成品与理由](docs/outcome-cases.md)和[修正后的单独复测](docs/recheck.md)。
 
@@ -133,6 +152,8 @@ node dist/cli.js disconnect claude --workspace "../studio"
 **选到了合适的经验吗？** 运行 `npm run eval`，可复跑 455 条合成输入和 21 项情景检查。最后一批样本首次盲测中，首位命中 49/51，学习分类正确 46/62，主要漏掉了对具体版本的纠正。修复后在同一批样本上分别为 51/51 和 56/62。
 
 [方法和局限](docs/evaluation.md) · [逐组基线、盲测与回归结果](docs/benchmark.md)
+
+</details>
 
 ## 数据与局限
 
@@ -144,6 +165,6 @@ node dist/cli.js disconnect claude --workspace "../studio"
 
 ## 文档
 
-[学习机制](docs/learning.md) · [架构与数据流](docs/architecture.md) · [MCP 工具](docs/mcp.md) · [资源包](docs/format.md) · [贡献指南](CONTRIBUTING.md) · [MIT 许可](LICENSE)
+[学习机制](docs/learning.md) · [架构与数据流](docs/architecture.md) · [MCP 工具](docs/mcp.md) · [资源包](docs/format.md) · [贡献指南](CONTRIBUTING.md) · [更新记录](CHANGELOG.md) · [自动测试](https://github.com/wind127/once-taught/actions/workflows/ci.yml) · [MIT 许可](LICENSE)
 
 演示中的照片由 AI 生成，文字案例和反馈均为虚构。
