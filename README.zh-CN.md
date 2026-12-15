@@ -4,7 +4,7 @@
 
 如果你经常换助手做设计、改稿或写代码，OnceTaught 可以把你反复强调的做法和验收标准保存在本机。你决定哪些项目能用，接入的助手遇到同类任务时就能查到这些建议。
 
-[一键部署](#一键部署-prompt) · [本机试玩](#先试一次) · [接入两个助手](#开始使用) · [评测](#评测) · [English](README.md)
+[一键部署](#一键部署-prompt) · [个人库部署](#个人库部署) · [可选演示](#先试一次) · [接入两个助手](#开始使用) · [评测](#评测) · [English](README.md)
 
 | 初稿 · 道具占满画面 | 采纳稿 · 右侧留给标题 |
 | :---: | :---: |
@@ -14,26 +14,31 @@
 
 ## 一键部署 Prompt
 
-复制给能操作本机终端的 AI 助手。演示数据只在内存中，无需模型密钥。
+复制给能操作本机终端的 AI 助手，无需额外模型密钥。
 
 ```text
-在新目录安装 https://github.com/wind127/once-taught，运行 npm run quickstart，验证后给我演示地址，不改助手配置。
+按 https://github.com/wind127/once-taught 的 README.zh-CN.md「个人库部署」安装，沿用配置，只问缺项，验证个人库和我授权的助手接入。
 ```
 
-## 先试一次
+### 个人库部署
 
-需要 Git、Node.js 22.17+ 和 npm。首次安装依赖需联网。已下载源码 ZIP 的用户解压后进入项目目录，从 `npm ci` 开始。
+选择固定安装位置，沿用已有资料库（`ONCE_TAUGHT_HOME`，默认 `~/.once-taught`）。首次安装需 Git、Node.js 22.17+ 和 npm。已有源码请保留本地改动。
 
 ~~~sh
 git clone https://github.com/wind127/once-taught.git
 cd once-taught
 npm ci
-npm run quickstart
+npm run build
+npm start
 ~~~
 
-打开[演示资源库](http://127.0.0.1:4273)，点 **试试自动复用 → 双助手演示 → 绘图 → 运行演示**。给 Codex 的反馈里提到了自然侧光和标题位置，给 Claude Code 的新任务只要求设计茶具海报。看它收到的建议里有没有「右侧留白」。
+1. 验证[个人资源库](http://127.0.0.1:4272)能打开、重启后资源仍在。只保存本人确认的经验。交付访问地址、资料目录和重启命令。按 `Ctrl+C` 停止，下次回到安装目录运行 `npm start`。
+2. 需要自动复用时，只补问未指定的可信项目目录和助手。按[接入步骤](#开始使用)只连接获准的助手，保留已有 Hook 和 MCP 设置。Hook 会读取提交的提示词，建议可能发送给助手使用的模型。未授权的项目不接入。
+3. 检查 `doctor` 输出的 `configured` 和 `registered` 均为 `true`。重启对应助手后核对权限。若仍需用户授权，在个人库运行结果旁单列提示。
 
-演示用本地提炼和匹配程序模拟两次对话，不调用模型或生成图片。按 `Ctrl+C` 停止，下次用 `npm run demo` 重新载入初始示例。
+## 先试一次
+
+**可选演示。** 构建后运行 `npm run demo`，打开[独立演示库](http://127.0.0.1:4273)，选择 **试试自动复用 → 双助手演示 → 绘图 → 运行演示**。看 Claude Code 收到的建议里有没有「右侧留白」。演示使用本地匹配程序，不调用模型，重启后重置内存里的示例。
 
 <details>
 <summary>也可以使用预构建安装包</summary>
@@ -42,7 +47,7 @@ npm run quickstart
 
 ~~~sh
 npm install --prefix . --ignore-scripts ./once-taught-0.5.2.tgz
-npx --no-install once-taught serve --demo
+npx --no-install once-taught serve
 ~~~
 
 </details>

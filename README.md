@@ -4,7 +4,7 @@
 
 If you switch between assistants for design, writing or code, OnceTaught keeps your corrections and examples in a local library. Pick where a rule applies and how to check it. A connected assistant can then retrieve it on a similar task.
 
-[One-click setup](#one-click-setup-prompt) · [Run the demo](#try-it-offline) · [Connect your assistants](#use-your-own-library) · [Evaluation](#evaluation) · [简体中文](README.zh-CN.md)
+[One-click setup](#one-click-setup-prompt) · [Personal setup](#personal-setup) · [Optional demo](#try-it-offline) · [Connect your assistants](#use-your-own-library) · [Evaluation](#evaluation) · [简体中文](README.zh-CN.md)
 
 | First draft • nowhere for a headline | Approved • clear space on the right |
 | :---: | :---: |
@@ -14,26 +14,31 @@ These AI-generated images illustrate a rule in the [sample library](docs/preview
 
 ## One-click setup prompt
 
-Paste into an assistant with local terminal access. The demo uses an in-memory library and needs no model key.
+Paste into an assistant with local terminal access. No extra model key is needed.
 
 ```text
-Install https://github.com/wind127/once-taught in a new folder. Run npm run quickstart, verify the demo URL and leave assistant settings untouched.
+Use “Personal setup” in the https://github.com/wind127/once-taught README. Ask only for missing inputs. Verify my library and approved connections.
 ```
 
-## Try it offline
+### Personal setup
 
-Install Git, Node.js 22.17+ and npm. Fetching dependencies needs registry access. If you have a source ZIP, extract it and start with `npm ci` in the project folder.
+Use a stable installation folder and the existing private library (`ONCE_TAUGHT_HOME`, otherwise `~/.once-taught`). For a fresh install, use Git, Node.js 22.17+ and npm. Keep local edits when reusing a checkout.
 
 ~~~sh
 git clone https://github.com/wind127/once-taught.git
 cd once-taught
 npm ci
-npm run quickstart
+npm run build
+npm start
 ~~~
 
-Open [the demo](http://127.0.0.1:4273). In the Chinese UI, choose **试试自动复用 → 双助手演示 → 绘图 → 运行演示**. Codex gets the lighting and headline instructions. Claude Code gets only a request for a tea poster. Look for the rule about leaving the right side clear.
+1. Verify the [personal library](http://127.0.0.1:4272) opens and preserves resources after a restart. Only save a real correction the user approves. Return the URL, data path and restart command. Stop with `Ctrl+C` and run `npm start` in the same folder next time.
+2. For automatic reuse, confirm only missing details about the trusted workspace and chosen assistants. Follow [connection steps](#use-your-own-library) for those assistants only. Preserve existing hooks and MCP settings. A hook reads submitted prompts and suggestions can reach the assistant’s model. Skip unapproved projects.
+3. Check that `doctor` reports both `configured` and `registered` as `true`. Restart the assistant and review its permissions. Report any remaining approval separately from library readiness.
 
-The simulation uses the real local matcher without calling a model or generating images. Stop with `Ctrl+C`. Restart with `npm run demo` to reset the samples.
+## Try it offline
+
+**Optional demo.** After building, run `npm run demo` and open [the separate demo library](http://127.0.0.1:4273). In the Chinese UI, choose **试试自动复用 → 双助手演示 → 绘图 → 运行演示**. Look for the rule about leaving the right side clear. The simulation uses the real matcher without a model. Restarting resets its in-memory samples.
 
 <details>
 <summary>Use the prebuilt release instead</summary>
@@ -42,10 +47,10 @@ Download the tarball and `SHA256SUMS` from [GitHub Releases](https://github.com/
 
 ~~~sh
 npm install --prefix . --ignore-scripts ./once-taught-0.5.2.tgz
-npx --no-install once-taught serve --demo
+npx --no-install once-taught serve
 ~~~
 
-With the tarball, use `npx --no-install once-taught serve` for your private library and substitute `npx --no-install once-taught` for `node dist/cli.js` below. Development and evaluation require the source tree.
+With the tarball, substitute `npx --no-install once-taught` for `node dist/cli.js` below. Development and evaluation require the source tree.
 
 </details>
 
