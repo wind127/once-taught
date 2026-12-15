@@ -1,16 +1,51 @@
 # OnceTaught
 
-**在 Codex 里改过的细节，换到 Claude Code 还要再说一遍吗？**
+**在 Codex 里改过的咖啡海报，能帮 Claude Code 做好下一张茶具海报吗？**
 
-上次做咖啡海报，你把杯子挪到左边，才给右边的标题腾出了地方。这次换个助手做茶具海报，你希望它也记得这件事。
+如果你经常换助手做设计、改稿或写代码，OnceTaught 可以把你反复强调的做法和验收标准保存在本机。你决定哪些项目能用，接入的助手遇到同类任务时就能查到这些建议。
 
-OnceTaught 把这条要求存进本地经验库。已接入的助手遇到同类任务时，可以收到这条建议。你决定哪些项目能用、怎么验收。比如换了主体后，**标题区还有没有被道具挡住？**
+[一键部署](#一键部署-prompt) · [本机试玩](#先试一次) · [接入两个助手](#开始使用) · [评测](#评测) · [English](README.md)
 
-[本机试玩](#先试一次) · [接入两个助手](#开始使用) · [查看评测](#评测) · [English](README.md)
+| 初稿 · 道具占满画面 | 采纳稿 · 右侧留给标题 |
+| :---: | :---: |
+| ![咖啡杯和周围道具占满整幅画面](web/public/coffee-before.png) | ![杯子放到左边，右侧留出干净的标题区](web/public/coffee-after.png) |
 
-![演示库把咖啡海报的两版构图与用光、留白要求和验收标准放在一起](docs/preview.png)
+两张图是[演示库](docs/preview.png)里的 AI 生成示例。换成茶具后，[看 Claude Code 收到的构图建议](docs/poster-handoff.png)。
 
-*图中照片是 AI 生成的示例。[看做茶具海报时 Claude Code 会收到什么](docs/poster-handoff.png)。*
+## 一键部署 Prompt
+
+复制给能操作本机终端的 AI 助手。演示数据只在内存中，无需模型密钥。
+
+```text
+在新目录安装 https://github.com/wind127/once-taught，运行 npm run quickstart，验证后给我演示地址，不改助手配置。
+```
+
+## 先试一次
+
+需要 Git、Node.js 22.17+ 和 npm。首次安装依赖需联网。已下载源码 ZIP 的用户解压后进入项目目录，从 `npm ci` 开始。
+
+~~~sh
+git clone https://github.com/wind127/once-taught.git
+cd once-taught
+npm ci
+npm run quickstart
+~~~
+
+打开[演示资源库](http://127.0.0.1:4273)，点 **试试自动复用 → 双助手演示 → 绘图 → 运行演示**。给 Codex 的反馈里提到了自然侧光和标题位置，给 Claude Code 的新任务只要求设计茶具海报。看它收到的建议里有没有「右侧留白」。
+
+演示用本地提炼和匹配程序模拟两次对话，不调用模型或生成图片。按 `Ctrl+C` 停止，下次用 `npm run demo` 重新载入初始示例。
+
+<details>
+<summary>也可以使用预构建安装包</summary>
+
+从 [GitHub Releases](https://github.com/wind127/once-taught/releases/latest) 下载 `.tgz` 安装包和 `SHA256SUMS`，按[安装及升级指南](docs/install.md)核对文件。将安装包放进空目录，在该目录运行下面的命令，无需解压。
+
+~~~sh
+npm install --prefix . --ignore-scripts ./once-taught-0.5.2.tgz
+npx --no-install once-taught serve --demo
+~~~
+
+</details>
 
 <details>
 <summary>看看编程、会议、视频剪辑等任务怎样复用经验</summary>
@@ -28,35 +63,6 @@ OnceTaught 把这条要求存进本地经验库。已接入的助手遇到同类
 支持 [15 个中英文任务领域](docs/learning.md)，也可以在对话里教一个新领域。例如“以后做【苗圃巡检】时，先核对地块编号，再记录浇水情况。”下次提到“苗圃巡检”即可匹配。不同叫法可以在资源里添加为别名。
 
 </details>
-
-## 先试一次
-
-安装 Node.js 22.17 或更高版本。安装依赖时需要访问 npm，演示本身不需要联网或 API Key。
-
-<details>
-<summary>使用预构建安装包</summary>
-
-从 [GitHub Releases](https://github.com/wind127/once-taught/releases/latest) 下载 `.tgz` 安装包和 `SHA256SUMS`，按[安装及升级指南](docs/install.md)核对文件。将安装包放进空目录，在该目录运行下面的命令，无需解压。
-
-~~~sh
-npm install --prefix . --ignore-scripts ./once-taught-0.5.2.tgz
-npx --no-install once-taught serve --demo
-~~~
-
-</details>
-
-**从源码运行**　后面的开发和评测命令使用源码目录。已下载源码 ZIP 的用户请解压并进入项目根目录，从 `npm ci` 开始。
-
-~~~sh
-git clone https://github.com/wind127/once-taught.git
-cd once-taught
-npm ci
-npm run quickstart
-~~~
-
-打开[演示资源库](http://127.0.0.1:4273)，点左下方的 **试试自动复用 → 双助手演示 → 绘图 → 运行演示**。第一句告诉 Codex 要自然侧光、标题放右边。第二句只请 Claude Code 设计茶具海报。看看推荐结果里有没有刚教过的要求，哪条验收标准能帮你检查留白。
-
-这里用真实的本地提炼和匹配程序模拟两次对话，不调用模型，也不生成图片。重启演示服务后恢复初始数据。
 
 ### 从自己改过的内容开始
 

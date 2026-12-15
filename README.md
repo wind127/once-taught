@@ -1,16 +1,53 @@
 # OnceTaught
 
-**Keep your corrections when you switch between Codex and Claude Code.**
+**You told Codex to leave room for a headline. Does Claude Code need the same reminder?**
 
-You moved the coffee cup to the left so the headline would fit. Next week, the brief is for a tea poster. Should you have to explain the layout again?
+If you switch between assistants for design, writing or code, OnceTaught keeps your corrections and examples in a local library. Pick where a rule applies and how to check it. A connected assistant can then retrieve it on a similar task.
 
-OnceTaught saves the instruction in a local library and can suggest it when a connected assistant sees a similar task. You choose the projects it applies to and how to check the result. For this poster, the test is simple. **Is there still room for the headline?**
+[One-click setup](#one-click-setup-prompt) · [Run the demo](#try-it-offline) · [Connect your assistants](#use-your-own-library) · [Evaluation](#evaluation) · [简体中文](README.zh-CN.md)
 
-[Try the offline demo](#try-it-offline) · [Connect your assistants](#use-your-own-library) · [See the evidence](#evaluation) · [简体中文](README.zh-CN.md)
+| First draft • nowhere for a headline | Approved • clear space on the right |
+| :---: | :---: |
+| ![Cup and props fill the frame](web/public/coffee-before.png) | ![Cup on the left with a clear background for the headline](web/public/coffee-after.png) |
 
-![The demo library pairs two coffee posters with a rule about lighting and space for a headline](docs/preview.png)
+These AI-generated images illustrate a rule in the [sample library](docs/preview.png). Now ask for a **tea** poster. [See which layout advice reaches Claude Code](docs/poster-handoff.png).
 
-*The photos are AI-generated examples. [See what Claude Code would receive for the tea poster](docs/poster-handoff.png).*
+## One-click setup prompt
+
+Paste into an assistant with local terminal access. The demo uses an in-memory library and needs no model key.
+
+```text
+Install https://github.com/wind127/once-taught in a new folder. Run npm run quickstart, verify the demo URL and leave assistant settings untouched.
+```
+
+## Try it offline
+
+Install Git, Node.js 22.17+ and npm. Fetching dependencies needs registry access. If you have a source ZIP, extract it and start with `npm ci` in the project folder.
+
+~~~sh
+git clone https://github.com/wind127/once-taught.git
+cd once-taught
+npm ci
+npm run quickstart
+~~~
+
+Open [the demo](http://127.0.0.1:4273). In the Chinese UI, choose **试试自动复用 → 双助手演示 → 绘图 → 运行演示**. Codex gets the lighting and headline instructions. Claude Code gets only a request for a tea poster. Look for the rule about leaving the right side clear.
+
+The simulation uses the real local matcher without calling a model or generating images. Stop with `Ctrl+C`. Restart with `npm run demo` to reset the samples.
+
+<details>
+<summary>Use the prebuilt release instead</summary>
+
+Download the tarball and `SHA256SUMS` from [GitHub Releases](https://github.com/wind127/once-taught/releases/latest), [verify the checksum](docs/install.md), then run these commands in a fresh directory containing the tarball.
+
+~~~sh
+npm install --prefix . --ignore-scripts ./once-taught-0.5.2.tgz
+npx --no-install once-taught serve --demo
+~~~
+
+With the tarball, use `npx --no-install once-taught serve` for your private library and substitute `npx --no-install once-taught` for `node dist/cli.js` below. Development and evaluation require the source tree.
+
+</details>
 
 <details>
 <summary>See examples for coding, meetings, video editing and other tasks</summary>
@@ -28,37 +65,6 @@ Tell Codex to reproduce bugs with a failing test before fixing them. Next week, 
 The matcher recognizes [15 task domains](docs/learning.md) in English and Chinese. Define your own with “From now on, for [Field Notes], preserve the original timestamps.” Mention “field notes” in a later request or add aliases in the editor. [Seven sample workflows](examples/multitask.json) are ready to import.
 
 </details>
-
-## Try it offline
-
-You need Node.js 22.17+ and npm. Installation needs access to the npm registry. The running demo uses no network services or model keys.
-
-<details>
-<summary>Use the prebuilt release</summary>
-
-Download the tarball and `SHA256SUMS` from [GitHub Releases](https://github.com/wind127/once-taught/releases/latest), [verify the checksum](docs/install.md), then run these commands in a fresh directory containing the tarball.
-
-~~~sh
-npm install --prefix . --ignore-scripts ./once-taught-0.5.2.tgz
-npx --no-install once-taught serve --demo
-~~~
-
-With the tarball, use `npx --no-install once-taught serve` for your private library and substitute `npx --no-install once-taught` for `node dist/cli.js` below. Development and evaluation require the source tree.
-
-</details>
-
-To run from source, clone and build the project.
-
-~~~sh
-git clone https://github.com/wind127/once-taught.git
-cd once-taught
-npm ci
-npm run quickstart
-~~~
-
-If you downloaded a ZIP, extract it and start at the `npm ci` step. Open [the demo](http://127.0.0.1:4273). The interface is in Simplified Chinese. Choose **试试自动复用 → 双助手演示 → 绘图 → 运行演示**. The first message sets the lighting and headline placement in Codex. The second asks Claude Code for a tea poster. Look for the instruction and its acceptance checks in the result.
-
-These are simulated conversations using the real local learning and retrieval code. The demo calls no model and generates no images. Restarting it resets the sample library.
 
 ## Use your own library
 
