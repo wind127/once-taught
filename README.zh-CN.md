@@ -4,7 +4,9 @@
 
 如果你经常换助手做设计、改稿或写代码，OnceTaught 可以把你反复强调的做法和验收标准保存在本机。你决定哪些项目能用，接入的助手遇到同类任务时就能查到这些建议。
 
-[一键部署](#一键部署-prompt) · [个人库部署](#个人库部署) · [可选演示](#先试一次) · [接入两个助手](#开始使用) · [评测](#评测) · [English](README.md)
+[一键部署](#一键部署-prompt) · [个人库部署](#个人库部署) · [可选演示](#先试一次) · [接入两个助手](#开始使用) · [评测](#评测) · [English](README.md) · **简体中文**
+
+![privacy](https://img.shields.io/badge/privacy-local--first-007f72?style=flat-square) ![stack](https://img.shields.io/badge/stack-TypeScript%20%7C%20MCP-3265bc?style=flat-square) [![release](https://img.shields.io/badge/release-v0.5.2-2b7a4b?style=flat-square)](https://github.com/wind127/once-taught/releases/tag/v0.5.2) [![license](https://img.shields.io/badge/license-MIT-536579?style=flat-square)](LICENSE) [![CI](https://github.com/wind127/once-taught/actions/workflows/ci.yml/badge.svg)](https://github.com/wind127/once-taught/actions/workflows/ci.yml)
 
 | 初稿 · 道具占满画面 | 采纳稿 · 右侧留给标题 |
 | :---: | :---: |

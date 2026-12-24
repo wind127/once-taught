@@ -4,7 +4,9 @@
 
 If you switch between assistants for design, writing or code, OnceTaught keeps your corrections and examples in a local library. Pick where a rule applies and how to check it. A connected assistant can then retrieve it on a similar task.
 
-[One-click setup](#one-click-setup-prompt) · [Personal setup](#personal-setup) · [Optional demo](#try-it-offline) · [Connect your assistants](#use-your-own-library) · [Evaluation](#evaluation) · [简体中文](README.zh-CN.md)
+[One-click setup](#one-click-setup-prompt) · [Personal setup](#personal-setup) · [Optional demo](#try-it-offline) · [Connect your assistants](#use-your-own-library) · [Evaluation](#evaluation) · **English** · [简体中文](README.zh-CN.md)
+
+![privacy](https://img.shields.io/badge/privacy-local--first-007f72?style=flat-square) ![stack](https://img.shields.io/badge/stack-TypeScript%20%7C%20MCP-3265bc?style=flat-square) [![release](https://img.shields.io/badge/release-v0.5.2-2b7a4b?style=flat-square)](https://github.com/wind127/once-taught/releases/tag/v0.5.2) [![license](https://img.shields.io/badge/license-MIT-536579?style=flat-square)](LICENSE) [![CI](https://github.com/wind127/once-taught/actions/workflows/ci.yml/badge.svg)](https://github.com/wind127/once-taught/actions/workflows/ci.yml)
 
 | First draft • nowhere for a headline | Approved • clear space on the right |
 | :---: | :---: |
