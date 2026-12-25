@@ -48,20 +48,36 @@ export function Rate({
   return (
     <div className="rate" aria-busy={busy}>
       <div role="group" aria-label="复用评价">
-        <button disabled={busy} aria-pressed={helpful === true} onClick={() => submit({ helpful: true })}>
+        <button
+          className="rate-pos"
+          disabled={busy}
+          aria-pressed={helpful === true}
+          onClick={() => submit({ helpful: true })}
+        >
           <ThumbsUp />
           有效
         </button>
-        <button disabled={busy} aria-pressed={helpful === false} onClick={() => submit({ helpful: false })}>
+        <button
+          className="rate-neg"
+          disabled={busy}
+          aria-pressed={helpful === false}
+          onClick={() => submit({ helpful: false })}
+        >
           <ThumbsDown />
           不适用
         </button>
       </div>
       <div role="group" aria-label="纠正标记">
-        <button disabled={busy} aria-pressed={corrected === true} onClick={() => submit({ corrected: true })}>
+        <button
+          className="rate-warn"
+          disabled={busy}
+          aria-pressed={corrected === true}
+          onClick={() => submit({ corrected: true })}
+        >
           需要再次纠正
         </button>
         <button
+          className="rate-pos"
           disabled={busy}
           aria-pressed={corrected === false}
           onClick={() => submit({ corrected: false })}
@@ -70,6 +86,7 @@ export function Rate({
         </button>
         {corrected !== undefined && (
           <button
+            className="rate-clear"
             disabled={busy}
             aria-label="清除纠正标记"
             title="清除纠正标记"
@@ -240,7 +257,7 @@ function Review({
                   <Shapes />
                   限定领域
                 </button>
-                <button onClick={() => disable(r)}>
+                <button className="review-disable" onClick={() => disable(r)}>
                   <Pause />
                   停用
                 </button>

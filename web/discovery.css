@@ -1,8 +1,8 @@
 .discovery {
-  padding-top: 32px;
+  padding-top: 30px;
 }
 .discovery > p {
-  margin-bottom: 20px;
+  margin-bottom: 18px;
 }
 .draft-controls,
 .draft-controls label,
@@ -26,135 +26,175 @@
 .draft-controls,
 .discovery-save label {
   font-size: 13px;
-  color: #4a5b73;
+  color: var(--text-secondary);
 }
 .discovery select {
-  padding: 6px 9px;
+  padding: 5.5px 10px;
   font-size: 13px;
-  min-width: 112px;
+  min-width: 114px;
 }
 .fill-sample {
-  color: var(--blue);
+  color: var(--accent-ink);
+  font-size: 13px;
+  font-weight: 550;
+  padding: 5px 10px;
+  background: var(--accent-soft);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+}
+.fill-sample:hover {
+  background: var(--accent-soft-hover);
+  border-color: var(--accent-border);
+  color: var(--accent-ink);
 }
 .drafts {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
+  gap: 16px;
   margin: 12px 0 16px;
 }
 .drafts label {
-  border: 1px solid #dce1eb;
-  border-radius: 10px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  background: var(--bg-canvas);
+  box-shadow: var(--shadow-xs);
   overflow: hidden;
+  transition:
+    border-color 0.16s var(--ease-out),
+    box-shadow 0.16s var(--ease-out);
+}
+.drafts label:hover:not(:focus-within) {
+  border-color: var(--border-strong);
 }
 .drafts span {
-  background: var(--side);
-  color: #4d5f79;
-  padding: 10px 16px;
-  border-bottom: 1px solid var(--line);
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  padding: 9px 15px;
+  border-bottom: 1px solid var(--border-subtle);
   font-weight: 600;
-  font-size: 13px;
+  font-size: 12.5px;
 }
 .drafts label:last-child span {
-  color: #19755e;
-  background: #ecf8f4;
+  color: var(--pos-fg);
+  background: var(--pos-bg);
+  border-bottom-color: var(--pos-border);
 }
 .drafts small {
   margin-left: auto;
-  font-weight: 400;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
+  opacity: 0.85;
 }
 .drafts textarea {
   display: block;
   width: 100%;
   border: 0;
   border-radius: 0;
-  padding: 12px 16px;
-  min-height: 108px;
-  line-height: 1.78;
+  padding: 12px 15px;
+  min-height: 112px;
+  line-height: 1.75;
   font-family: inherit;
   box-shadow: none;
 }
 .drafts label:focus-within {
-  border-color: #9097fa;
-  box-shadow: 0 0 0 3px #5357d817;
+  border-color: var(--accent-focus);
+  box-shadow: 0 0 0 3px var(--accent-ring);
 }
 .extract-bar {
   margin-bottom: 24px;
 }
 .extract-bar p {
-  color: #62728a;
+  color: var(--text-tertiary);
   line-height: 1.6;
   font-size: 13px;
 }
 .extract-bar p svg {
-  color: #518572;
+  color: var(--pos-fg);
 }
 .discoveries {
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--border-subtle);
 }
 .discoveries h3 {
-  margin: 22px 0 9px;
-  font-size: 17px;
+  margin: 22px 0 12px;
+  font-size: 16px;
+  font-weight: 600;
   scroll-margin: 20px 160px;
 }
 .discoveries h3 small {
   margin-left: 10px;
-  font-weight: 400;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
 }
 .suggestion {
   display: grid;
   grid-template-columns: auto minmax(0, 32%) 1fr;
   align-items: start;
   gap: 14px;
-  padding: 15px 14px;
-  border-radius: 8px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-canvas);
   cursor: pointer;
   scroll-margin-bottom: 150px;
+  transition:
+    background-color 0.14s var(--ease-out),
+    border-color 0.14s var(--ease-out),
+    box-shadow 0.14s var(--ease-out);
 }
 .suggestion + .suggestion {
-  margin-top: 3px;
+  margin-top: 8px;
 }
 .suggestion:hover,
 .resolution:hover {
-  background: var(--side);
+  background: var(--bg-subtle);
+  border-color: var(--border-strong);
 }
 .suggestion:has(input:checked) {
-  background: #f2f4ff;
+  background: #f5f6ff;
+  border-color: var(--accent-border);
+  box-shadow: var(--shadow-xs);
 }
 .suggestion input {
   margin-top: 3px;
 }
 .suggestion strong {
   font-size: 14px;
-  line-height: 1.7;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.65;
 }
 .suggestion small {
-  font-size: 13px;
-  color: #687591;
-  margin-top: 4px;
+  font-size: 12.5px;
+  color: var(--text-tertiary);
+  margin-top: 3px;
 }
 .suggestion strong + small {
   display: block;
 }
 .proposal {
   line-height: 1.7;
+  color: var(--text-secondary);
 }
 .proposal small {
   align-items: flex-start;
-  gap: 5px;
+  gap: 6px;
+  margin-top: 6px;
 }
 .proposal small svg {
-  margin-top: 2px;
-  color: #6a73a5;
+  margin-top: 3px;
+  color: var(--accent-ink);
+  width: 14px;
+  height: 14px;
 }
 .discovery-save {
   position: sticky;
   bottom: 0;
-  margin-top: 10px;
-  background: white;
-  padding: 12px 0 20px;
-  border-top: 1px solid var(--line);
+  margin-top: 14px;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  padding: 13px 0 20px;
+  border-top: 1px solid var(--border-subtle);
 }
 .discovery-save > div {
   margin-top: 8px;
@@ -170,7 +210,7 @@
 }
 .discovery [role='alert'],
 .resolve [role='alert'] {
-  color: #a14329;
+  color: var(--neg-fg);
 }
 .expiry-field {
   display: grid;
@@ -179,22 +219,29 @@
 }
 .expiry-field .btn {
   align-self: end;
-  height: 45px;
+  height: 42px;
 }
 .expiry-field small {
   grid-column: 1/-1;
 }
 .badge.expired {
-  color: #a14d30;
-  background: #fff1e9;
+  color: var(--neg-fg);
+  background: var(--neg-bg);
+  border-color: var(--neg-border);
 }
 .compare-action.similar {
-  color: #444abf;
-  background: #f2f4ff;
+  color: var(--accent-ink);
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+}
+.compare-action.similar:hover {
+  background: var(--accent-soft-hover);
+  color: var(--accent-ink);
 }
 .compare-action span:last-child {
   flex-shrink: 0;
   font-size: 13px;
+  font-weight: 550;
   gap: 4px;
 }
 .resolve .resolution {
@@ -202,21 +249,27 @@
   align-items: flex-start;
   padding: 15px;
   gap: 13px;
-  border-radius: 10px;
-  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-default);
+  background: var(--bg-canvas);
   cursor: pointer;
   font-weight: 400;
+  transition:
+    border-color 0.14s var(--ease-out),
+    background-color 0.14s var(--ease-out),
+    box-shadow 0.14s var(--ease-out);
 }
 .resolution:has(input:checked) {
-  border-color: #a7afff;
-  background: #f6f7ff;
+  border-color: var(--accent-focus);
+  background: #f5f6ff;
+  box-shadow: var(--shadow-xs);
 }
 .resolution input {
   flex-shrink: 0;
   margin: 3px 0 0;
   width: 16px;
   height: 16px;
-  accent-color: var(--blue);
+  accent-color: var(--accent);
 }
 .resolution > div {
   flex: 1;
@@ -230,6 +283,7 @@
 .resolution strong {
   line-height: 1.6;
   font-size: 14px;
+  font-weight: 600;
 }
 .resolution p {
   margin-top: 7px;
@@ -239,10 +293,10 @@
 }
 @media (min-height: 811px) {
   aside nav:not(.kinds) button {
-    padding-block: 9px;
+    padding-block: 8.5px;
   }
   aside .bottom {
-    padding-top: 16px;
+    padding-top: 14px;
   }
 }
 @media (max-width: 755px) {
@@ -274,7 +328,7 @@
   .suggestion {
     grid-template-columns: auto minmax(0, 1fr);
     gap: 5px 10px;
-    padding: 12px 8px;
+    padding: 12px 10px;
   }
   .proposal {
     grid-column: 2;
