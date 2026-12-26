@@ -79,8 +79,27 @@ jobs:
           file="once-taught-${GITHUB_REF_NAME#v}.tgz"
           sha256sum -c SHA256SUMS
           test "$(git rev-parse HEAD)" = "$(git rev-parse "refs/tags/$GITHUB_REF_NAME^{commit}")"
-          git for-each-ref --format='%(contents)' "refs/tags/$GITHUB_REF_NAME" > "$RUNNER_TEMP/notes.md"
-          test -s "$RUNNER_TEMP/notes.md"
-          gh release create "$GITHUB_REF_NAME" "$file" SHA256SUMS --repo "$GITHUB_REPOSITORY" \
-            --verify-tag --title "OnceTaught $GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/notes.md"
+          # A release created in the GitHub UI can trigger this tag push.
+          # GraphQL returns null for an absent release and fails on API errors.
+          state=$(gh api graphql -f owner="$GITHUB_REPOSITORY_OWNER" -f name="${GITHUB_REPOSITORY#*/}" \
+            -f tag="$GITHUB_REF_NAME" -f query='query($owner:String!, $name:String!, $tag:String!) {
+              repository(owner:$owner, name:$name) { release(tagName:$tag) { isDraft isPrerelease } }
+            }' --jq '.data.repository.release |
+              if . == null then "missing" elif .isDraft or .isPrerelease then "preview" else "published" end')
+          if [[ "$state" == missing ]]; then
+            git for-each-ref --format='%(contents)' "refs/tags/$GITHUB_REF_NAME" > "$RUNNER_TEMP/notes.md"
+            test -s "$RUNNER_TEMP/notes.md"
+            gh release create "$GITHUB_REF_NAME" "$file" SHA256SUMS --repo "$GITHUB_REPOSITORY" \
+              --verify-tag --title "OnceTaught $GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/notes.md"
+          elif [[ "$state" == published ]]; then
+            existing=$(mktemp -d)
+            gh release download "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
+              --pattern "$file" --pattern SHA256SUMS --dir "$existing"
+            cmp "$file" "$existing/$file"
+            cmp SHA256SUMS "$existing/SHA256SUMS"
+            echo "Existing release matches the verified package."
+          else
+            echo "::error::Expected a stable release for $GITHUB_REF_NAME, got $state."
+            exit 1
+          fi
           gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json url,tagName,assets
