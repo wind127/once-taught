@@ -1,12 +1,10 @@
 # OnceTaught
 
-**在 Codex 里改过的咖啡海报，能帮 Claude Code 做好下一张茶具海报吗？**
+[English](README.md) · **简体中文** · [一键部署](#一键部署-prompt) · [试用演示](#先试一次) · [接入助手](#开始使用) · [评测](#评测)
 
-如果你经常换助手做设计、改稿或写代码，OnceTaught 可以把你反复强调的做法和验收标准保存在本机。你决定哪些项目能用，接入的助手遇到同类任务时就能查到这些建议。
+**「右边留给标题。」在 Codex 里改过一次，换到 Claude Code 还能用。**
 
-[一键部署](#一键部署-prompt) · [个人库部署](#个人库部署) · [可选演示](#先试一次) · [接入两个助手](#开始使用) · [评测](#评测) · [English](README.md) · **简体中文**
-
-![privacy](https://img.shields.io/badge/privacy-local--first-007f72?style=flat-square) ![stack](https://img.shields.io/badge/stack-TypeScript%20%7C%20MCP-3265bc?style=flat-square) [![release](https://img.shields.io/badge/release-v0.5.2-2b7a4b?style=flat-square)](https://github.com/wind127/once-taught/releases/tag/v0.5.2) [![license](https://img.shields.io/badge/license-MIT-536579?style=flat-square)](LICENSE) [![CI](https://github.com/wind127/once-taught/actions/workflows/ci.yml/badge.svg)](https://github.com/wind127/once-taught/actions/workflows/ci.yml)
+设计师、作者和开发者常常要向不同助手重复同一条修改意见。用 OnceTaught 把改法、示例和适用项目记在本机，下次遇到相似任务，已接入的助手就能找到这条建议。
 
 | 初稿 · 道具占满画面 | 采纳稿 · 右侧留给标题 |
 | :---: | :---: |
@@ -16,27 +14,25 @@
 
 ## 一键部署 Prompt
 
-复制给能操作本机终端的 AI 助手，无需额外模型密钥。
+复制给能操作终端的 AI 助手。启动资料库无需密钥，也无需先接入 Codex 或 Claude Code。
 
 ```text
-按 https://github.com/wind127/once-taught 的 README.zh-CN.md「个人库部署」安装，沿用配置，只问缺项，验证个人库和我授权的助手接入。
+请在本机安装 https://github.com/wind127/once-taught，保留已有资料，验证个人库能打开后给我地址。
 ```
 
 ### 个人库部署
 
 选择固定安装位置，沿用已有资料库（`ONCE_TAUGHT_HOME`，默认 `~/.once-taught`）。首次安装需 Git、Node.js 22.17+ 和 npm。已有源码请保留本地改动。
 
-~~~sh
+```sh
 git clone https://github.com/wind127/once-taught.git
 cd once-taught
 npm ci
 npm run build
 npm start
-~~~
+```
 
-1. 验证[个人资源库](http://127.0.0.1:4272)能打开、重启后资源仍在。只保存本人确认的经验。交付访问地址、资料目录和重启命令。按 `Ctrl+C` 停止，下次回到安装目录运行 `npm start`。
-2. 需要自动复用时，只补问未指定的可信项目目录和助手。按[接入步骤](#开始使用)只连接获准的助手，保留已有 Hook 和 MCP 设置。Hook 会读取提交的提示词，建议可能发送给助手使用的模型。未授权的项目不接入。
-3. 检查 `doctor` 输出的 `configured` 和 `registered` 均为 `true`。重启对应助手后核对权限。若仍需用户授权，在个人库运行结果旁单列提示。
+验证[个人资源库](http://127.0.0.1:4272)能打开、重启后资源仍在。只保存本人确认的经验。交付访问地址、资料目录和重启命令。按 `Ctrl+C` 停止，下次回到安装目录运行 `npm start`。
 
 ## 先试一次
 
@@ -48,7 +44,7 @@ npm start
 从 [GitHub Releases](https://github.com/wind127/once-taught/releases/latest) 下载 `.tgz` 安装包和 `SHA256SUMS`，按[安装及升级指南](docs/install.md)核对文件。将安装包放进空目录，在该目录运行下面的命令，无需解压。
 
 ~~~sh
-npm install --prefix . --ignore-scripts ./once-taught-0.5.2.tgz
+npm install --prefix . --ignore-scripts ./once-taught-0.5.3.tgz
 npx --no-install once-taught serve
 ~~~
 
@@ -94,6 +90,14 @@ node dist/cli.js discover examples/edit.json
 3. 编辑一条方法，增加任务别名或验收标准，再用新说法测试匹配。
 
 ## 开始使用
+
+<details>
+<summary>限定授权项目并验证助手接入</summary>
+
+1. 需要自动复用时，只补问未指定的可信项目目录和助手。按[接入步骤](#开始使用)只连接获准的助手，保留已有 Hook 和 MCP 设置。Hook 会读取提交的提示词，建议可能发送给助手使用的模型。未授权的项目不接入。
+2. 检查 `doctor` 输出的 `configured` 和 `registered` 均为 `true`。重启对应助手后核对权限。若仍需用户授权，在个人库运行结果旁单列提示。
+
+</details>
 
 从旧版升级时，先关闭旧进程并备份整个资料目录。v0.5 沿用 v0.4 的数据库结构，但旧客户端仍可能推荐已过期的经验。请[同时升级所有接入端](docs/install.md)。如果曾用旧版加 `--examples` 导出，请在分享前检查文件中是否夹带其他项目的改稿短例。
 
@@ -181,3 +185,5 @@ node dist/cli.js disconnect claude --workspace "../studio"
 [学习机制](docs/learning.md) · [架构与数据流](docs/architecture.md) · [MCP 工具](docs/mcp.md) · [资源包](docs/format.md) · [贡献指南](CONTRIBUTING.md) · [更新记录](CHANGELOG.md) · [自动测试](https://github.com/wind127/once-taught/actions/workflows/ci.yml) · [MIT 许可](LICENSE)
 
 演示中的照片由 AI 生成，文字案例和反馈均为虚构。
+
+![privacy](https://img.shields.io/badge/privacy-local--first-007f72?style=flat-square) ![stack](https://img.shields.io/badge/stack-TypeScript%20%7C%20MCP-3265bc?style=flat-square) [![release](https://img.shields.io/badge/release-v0.5.3-2b7a4b?style=flat-square)](https://github.com/wind127/once-taught/releases/tag/v0.5.3) [![license](https://img.shields.io/badge/license-MIT-536579?style=flat-square)](LICENSE) [![CI](https://github.com/wind127/once-taught/actions/workflows/ci.yml/badge.svg)](https://github.com/wind127/once-taught/actions/workflows/ci.yml)

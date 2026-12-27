@@ -1,12 +1,10 @@
 # OnceTaught
 
-**You told Codex to leave room for a headline. Does Claude Code need the same reminder?**
+**English** · [简体中文](README.zh-CN.md) · [Quick start](#one-click-setup-prompt) · [Try the demo](#try-it-offline) · [Connect your assistants](#use-your-own-library) · [Evaluation](#evaluation)
 
-If you switch between assistants for design, writing or code, OnceTaught keeps your corrections and examples in a local library. Pick where a rule applies and how to check it. A connected assistant can then retrieve it on a similar task.
+**“Leave the right side clear for the headline.” Tell Codex once. Reuse it in Claude Code.**
 
-[One-click setup](#one-click-setup-prompt) · [Personal setup](#personal-setup) · [Optional demo](#try-it-offline) · [Connect your assistants](#use-your-own-library) · [Evaluation](#evaluation) · **English** · [简体中文](README.zh-CN.md)
-
-![privacy](https://img.shields.io/badge/privacy-local--first-007f72?style=flat-square) ![stack](https://img.shields.io/badge/stack-TypeScript%20%7C%20MCP-3265bc?style=flat-square) [![release](https://img.shields.io/badge/release-v0.5.2-2b7a4b?style=flat-square)](https://github.com/wind127/once-taught/releases/tag/v0.5.2) [![license](https://img.shields.io/badge/license-MIT-536579?style=flat-square)](LICENSE) [![CI](https://github.com/wind127/once-taught/actions/workflows/ci.yml/badge.svg)](https://github.com/wind127/once-taught/actions/workflows/ci.yml)
+If you switch AI assistants between drafts, save the correction, a good example and the projects it applies to in one local library. OnceTaught finds the rule again when a similar request comes up.
 
 | First draft • nowhere for a headline | Approved • clear space on the right |
 | :---: | :---: |
@@ -16,27 +14,25 @@ These AI-generated images illustrate a rule in the [sample library](docs/preview
 
 ## One-click setup prompt
 
-Paste into an assistant with local terminal access. No extra model key is needed.
+Paste into a local coding assistant. No model key or connection to Codex or Claude Code is required to start.
 
 ```text
-Use “Personal setup” in the https://github.com/wind127/once-taught README. Ask only for missing inputs. Verify my library and approved connections.
+Install https://github.com/wind127/once-taught locally, preserve my library and return its URL after checking that it opens.
 ```
 
 ### Personal setup
 
 Use a stable installation folder and the existing private library (`ONCE_TAUGHT_HOME`, otherwise `~/.once-taught`). For a fresh install, use Git, Node.js 22.17+ and npm. Keep local edits when reusing a checkout.
 
-~~~sh
+```sh
 git clone https://github.com/wind127/once-taught.git
 cd once-taught
 npm ci
 npm run build
 npm start
-~~~
+```
 
-1. Verify the [personal library](http://127.0.0.1:4272) opens and preserves resources after a restart. Only save a real correction the user approves. Return the URL, data path and restart command. Stop with `Ctrl+C` and run `npm start` in the same folder next time.
-2. For automatic reuse, confirm only missing details about the trusted workspace and chosen assistants. Follow [connection steps](#use-your-own-library) for those assistants only. Preserve existing hooks and MCP settings. A hook reads submitted prompts and suggestions can reach the assistant’s model. Skip unapproved projects.
-3. Check that `doctor` reports both `configured` and `registered` as `true`. Restart the assistant and review its permissions. Report any remaining approval separately from library readiness.
+Verify the [personal library](http://127.0.0.1:4272) opens and preserves resources after a restart. Only save a real correction the user approves. Return the URL, data path and restart command. Stop with `Ctrl+C` and run `npm start` in the same folder next time.
 
 ## Try it offline
 
@@ -48,7 +44,7 @@ npm start
 Download the tarball and `SHA256SUMS` from [GitHub Releases](https://github.com/wind127/once-taught/releases/latest), [verify the checksum](docs/install.md), then run these commands in a fresh directory containing the tarball.
 
 ~~~sh
-npm install --prefix . --ignore-scripts ./once-taught-0.5.2.tgz
+npm install --prefix . --ignore-scripts ./once-taught-0.5.3.tgz
 npx --no-install once-taught serve
 ~~~
 
@@ -74,6 +70,14 @@ The matcher recognizes [15 task domains](docs/learning.md) in English and Chines
 </details>
 
 ## Use your own library
+
+<details>
+<summary>Connect only approved projects and check that each hook works</summary>
+
+1. For automatic reuse, confirm only missing details about the trusted workspace and chosen assistants. Follow [connection steps](#use-your-own-library) for those assistants only. Preserve existing hooks and MCP settings. A hook reads submitted prompts and suggestions can reach the assistant’s model. Skip unapproved projects.
+2. Check that `doctor` reports both `configured` and `registered` as `true`. Restart the assistant and review its permissions. Report any remaining approval separately from library readiness.
+
+</details>
 
 Run `npm start` and open [the private library](http://127.0.0.1:4272). The browser is for reviewing and curating resources. Hooks and MCP work even when the browser and server are closed.
 
@@ -145,3 +149,5 @@ See the [baseline, first blind scores and regression results](docs/benchmark.md)
 - See [architecture](docs/architecture.md), [learning rules](docs/learning.md), [MCP](docs/mcp.md) and [contributing](CONTRIBUTING.md).
 
 [Changelog](CHANGELOG.md) · [CI](https://github.com/wind127/once-taught/actions/workflows/ci.yml) · [MIT license](LICENSE)
+
+![privacy](https://img.shields.io/badge/privacy-local--first-007f72?style=flat-square) ![stack](https://img.shields.io/badge/stack-TypeScript%20%7C%20MCP-3265bc?style=flat-square) [![release](https://img.shields.io/badge/release-v0.5.3-2b7a4b?style=flat-square)](https://github.com/wind127/once-taught/releases/tag/v0.5.3) [![license](https://img.shields.io/badge/license-MIT-536579?style=flat-square)](LICENSE) [![CI](https://github.com/wind127/once-taught/actions/workflows/ci.yml/badge.svg)](https://github.com/wind127/once-taught/actions/workflows/ci.yml)
