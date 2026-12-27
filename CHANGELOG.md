@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.5.3](https://github.com/wind127/once-taught/releases/tag/v0.5.3) · 2026-12-26
+
+- Updated the workspace layout, reuse feedback log, impact charts and README previews.
+
 ## 0.5.2 · 2026-12-12
 
 - First prebuilt GitHub Release for the 0.5.1 fixes below. The earlier tag passed tests, then the release tool rejected the combination of repository and tag-note options. The workflow now reads the verified tag into a notes file. Application behavior and data formats are unchanged from 0.5.1.
