@@ -1,3 +1,4 @@
+import { useEnglish } from './language'
 import { useState, useRef, useEffect, type FormEvent } from 'react'
 import { Upload, FileUp, ChevronRight, FolderOpen, Check, Wand2, X } from 'lucide-react'
 import { domainNames, type Resource, type Match } from '../src/types'
@@ -30,9 +31,10 @@ function Projects({
   set: (s: string) => void
   disabled?: boolean
 }) {
+  const en = useEnglish()
   return (
     <label>
-      所属项目
+      {en ? 'Project' : '所属项目'}
       <select value={project} disabled={disabled} onChange={(e) => set(e.target.value)}>
         {projects.map((p) => (
           <option key={p} value={p}>
@@ -366,6 +368,7 @@ export function Importer({
   project,
   done,
 }: Sheet & { done: (rs: Resource[]) => Promise<void> }) {
+  const en = useEnglish()
   const [p, choose] = useState(project),
     [err, error] = useState('')
   const [mode, setMode] = useState<'text' | 'pack'>('text'),
@@ -375,7 +378,7 @@ export function Importer({
   const text = drafts[mode]
   async function read(file?: File) {
     if (!file) return
-    if (file.size > 4 * 1024 * 1024) return error('文件不能超过 4 MB')
+    if (file.size > 4 * 1024 * 1024) return error(en ? 'Files must be 4 MB or smaller.' : '文件不能超过 4 MB')
     setBusy(true)
     try {
       const t = await file.text()
@@ -385,20 +388,30 @@ export function Importer({
       if (next === 'text') setItems([])
       error('')
     } catch {
-      error('文件读取失败，请重新选择或直接粘贴内容。')
+      error(
+        en
+          ? 'Could not read the file. Choose another file or paste text.'
+          : '文件读取失败，请重新选择或直接粘贴内容。',
+      )
     } finally {
       setBusy(false)
     }
   }
   async function process() {
     if (busy) return
-    if (mode === 'text' && text.length > 50000) return error('对话选段请控制在 5 万个字符以内。')
+    if (mode === 'text' && text.length > 50000)
+      return error(en ? 'Use at most 50,000 characters per excerpt.' : '对话选段请控制在 5 万个字符以内。')
     try {
       setBusy(true)
       error('')
       if (mode === 'text' && !items.length) {
         const rs = await api('extract', { text })
-        if (!rs.length) error('没有识别到明确偏好。可尝试“以后写文章从具体事件开头”，或手动添加资源。')
+        if (!rs.length)
+          error(
+            en
+              ? 'No clear preference found. Try “From now on, for [Field Notes], keep the timestamps.” or add a resource manually.'
+              : '没有识别到明确偏好。可尝试“以后写文章从具体事件开头”，或手动添加资源。',
+          )
         setItems(rs)
         return
       }
@@ -420,7 +433,15 @@ export function Importer({
             })
       const added = await api('import', { project: p, text: input })
       await done(added)
-      notice(added.length ? '新增 ' + added.length + ' 条待确认资源' : '没有新增资源，已略过重复项')
+      notice(
+        added.length
+          ? en
+            ? added.length + ' pending review'
+            : '新增 ' + added.length + ' 条待确认资源'
+          : en
+            ? 'Nothing added. Duplicates were skipped.'
+            : '没有新增资源，已略过重复项',
+      )
     } catch (e: any) {
       error(e.message)
     } finally {
@@ -428,10 +449,10 @@ export function Importer({
     }
   }
   return (
-    <Dialog title="导入资源" close={close}>
+    <Dialog title={en ? 'Import resources' : '导入资源'} close={close}>
       <div className="form">
         <div className="segments">
-          {['对话选段', '资源包'].map((name, i) => (
+          {[en ? 'Conversation excerpt' : '对话选段', en ? 'Resource pack' : '资源包'].map((name, i) => (
             <button
               key={name}
               disabled={busy}
@@ -447,7 +468,13 @@ export function Importer({
         </div>
         <Projects projects={projects} project={p} set={choose} disabled={busy} />
         <label>
-          {mode === 'text' ? '粘贴用户说过的要求或纠正，每行一条' : '粘贴 OnceTaught 导出的 JSON 或 Markdown'}
+          {mode === 'text'
+            ? en
+              ? 'Paste requests or corrections, one per line'
+              : '粘贴用户说过的要求或纠正，每行一条'
+            : en
+              ? 'Paste a OnceTaught JSON or Markdown export'
+              : '粘贴 OnceTaught 导出的 JSON 或 Markdown'}
           <textarea
             rows={6}
             readOnly={busy}
@@ -457,12 +484,20 @@ export function Importer({
               if (mode === 'text') setItems([])
               error('')
             }}
-            placeholder={mode === 'text' ? '以后做数据分析先核对统计口径。' : '也可以从本机选择资源包。'}
+            placeholder={
+              mode === 'text'
+                ? en
+                  ? 'From now on, for [Field Notes], keep the timestamps.'
+                  : '以后做数据分析先核对统计口径。'
+                : en
+                  ? 'Or select a resource pack on this device.'
+                  : '也可以从本机选择资源包。'
+            }
           />
         </label>
         <label className="btn">
           <FolderOpen />
-          选择本地文件
+          {en ? 'Choose a local file' : '选择本地文件'}
           <input
             type="file"
             className="file-input"
@@ -474,8 +509,18 @@ export function Importer({
             }}
           />
         </label>
-        {mode === 'text' && <small>自定义任务可写成“以后【展厅导览】时，每站留一个观察问题”。</small>}
-        <small>仅处理你选择的文字，导入后需确认才会生效。原始对话不会入库。</small>
+        {mode === 'text' && (
+          <small>
+            {en
+              ? 'For a custom task, try “From now on, for [Field Notes], keep the timestamps.”'
+              : '自定义任务可写成“以后【展厅导览】时，每站留一个观察问题”。'}
+          </small>
+        )}
+        <small>
+          {en
+            ? 'Only the selected text is processed. Review and enable imported rules before reuse. Original conversations are not saved.'
+            : '仅处理你选择的文字，导入后需确认才会生效。原始对话不会入库。'}
+        </small>
         {mode === 'text' &&
           items.map((r, i) => (
             <div className="line result" key={i}>
@@ -485,24 +530,26 @@ export function Importer({
                 {!!r.domains?.length && <small>{r.domains.join(' · ')}</small>}
                 <Criteria checks={r.checks} />
               </span>
-              <button onClick={() => setItems(items.filter((_, j) => j !== i))}>略过</button>
+              <button onClick={() => setItems(items.filter((_, j) => j !== i))}>
+                {en ? 'Skip' : '略过'}
+              </button>
             </div>
           ))}
         <footer>
           {err && <p role="alert">{err}</p>}
           <button disabled={busy} onClick={close}>
-            取消
+            {en ? 'Cancel' : '取消'}
           </button>
           <button disabled={busy || !text.trim()} className="primary" onClick={process}>
             {mode === 'text' && !items.length ? (
               <>
                 <Wand2 />
-                提炼选段
+                {en ? 'Extract rules' : '提炼选段'}
               </>
             ) : (
               <>
                 <FileUp />
-                导入待确认
+                {en ? 'Import for review' : '导入待确认'}
               </>
             )}
           </button>
@@ -563,6 +610,19 @@ const tasks = [
     feedback: '以后写产品介绍用短句，第一段只写一个使用场景。',
   },
 ]
+const sampleNames: Record<string, string> = {
+  编程: 'Coding',
+  数据分析: 'Data',
+  会议: 'Meetings',
+  音频: 'Audio',
+  视频: 'Video',
+  演示文稿: 'Slides',
+  教学: 'Teaching',
+  展览策划: 'Exhibitions',
+  绘图: 'Design',
+  写作: 'Writing',
+}
+
 export function Preview({
   close,
   projects,
@@ -572,6 +632,7 @@ export function Preview({
   domain,
   refresh,
 }: Sheet & { open: (s: string) => void; domain: string; demo: boolean; refresh: () => Promise<void> }) {
+  const en = useEnglish()
   const preset =
     (
       {
@@ -621,7 +682,7 @@ export function Preview({
     }
   }
   return (
-    <Dialog title="试试自动复用" close={close}>
+    <Dialog title={en ? 'Try reuse' : '试试自动复用'} close={close}>
       <div className="form">
         {demo && (
           <div className="segments">
@@ -633,7 +694,7 @@ export function Preview({
                 clear()
               }}
             >
-              预览匹配
+              {en ? 'Preview matches' : '预览匹配'}
             </button>
             <button
               className={simulate ? 'chosen' : ''}
@@ -643,15 +704,15 @@ export function Preview({
                 clear()
               }}
             >
-              双助手演示
+              {en ? 'Two assistants' : '双助手演示'}
             </button>
           </div>
         )}
         {demo && (
-          <div className="choices" role="group" aria-label="任务示例">
+          <div className="choices" role="group" aria-label={en ? 'Sample tasks' : '任务示例'}>
             {tasks.map((t) => (
               <button
-                key={t.domain}
+                key={en ? (sampleNames[t.domain] ?? t.domain) : t.domain}
                 disabled={busy}
                 aria-pressed={(simulate ? second : q) === t.task}
                 onClick={() => {
@@ -670,7 +731,7 @@ export function Preview({
         {simulate ? (
           <>
             <label>
-              在 {from} 里给出反馈
+              {en ? `Feedback for ${from}` : `在 ${from} 里给出反馈`}
               <textarea
                 rows={2}
                 value={first}
@@ -683,7 +744,7 @@ export function Preview({
               />
             </label>
             <label>
-              在 {to} 里提出新任务
+              {en ? `New task for ${to}` : `在 ${to} 里提出新任务`}
               <textarea
                 rows={2}
                 value={second}
@@ -695,7 +756,11 @@ export function Preview({
                 maxLength={2000}
               />
             </label>
-            <small>两次提交模拟两个独立会话。只更新演示库，不会调用模型。</small>
+            <small>
+              {en
+                ? 'This simulates two separate conversations. Only the demo library changes. No model is called.'
+                : '两次提交模拟两个独立会话。只更新演示库，不会调用模型。'}
+            </small>
             <div className="line">
               <button
                 className="btn"
@@ -705,7 +770,7 @@ export function Preview({
                   clear()
                 }}
               >
-                交换助手
+                {en ? 'Swap assistants' : '交换助手'}
               </button>
               <button
                 className="primary"
@@ -713,12 +778,12 @@ export function Preview({
                 onClick={() => run()}
               >
                 <Wand2 />
-                运行演示
+                {en ? 'Run demo' : '运行演示'}
               </button>
             </div>
             {learned && (
               <>
-                <h3>{from} 识别到的反馈</h3>
+                <h3>{en ? `Feedback detected by ${from}` : `${from} 识别到的反馈`}</h3>
                 {learned.length ? (
                   learned.map((item) => (
                     <div className="line" key={item.id}>
@@ -727,9 +792,13 @@ export function Preview({
                     </div>
                   ))
                 ) : (
-                  <p>未识别到明确反馈，可试试“以后写作使用短句”。</p>
+                  <p>
+                    {en
+                      ? 'No clear feedback found. Try “From now on, for [Writing], use short sentences.”'
+                      : '未识别到明确反馈，可试试“以后写作使用短句”。'}
+                  </p>
                 )}
-                <h3>提供给 {to} 的经验</h3>
+                <h3>{en ? `Rules for ${to}` : `提供给 ${to} 的经验`}</h3>
               </>
             )}
           </>
@@ -745,12 +814,14 @@ export function Preview({
               }}
             />
             <label>
-              新任务
+              {en ? 'New task' : '新任务'}
               <textarea
                 rows={3}
                 value={q}
                 readOnly={busy}
-                placeholder="例如，整理会议纪要，列出后续行动项。"
+                placeholder={
+                  en ? 'Summarize the meeting and list action items.' : '例如，整理会议纪要，列出后续行动项。'
+                }
                 onChange={(e) => {
                   set(e.target.value)
                   clear()
@@ -759,16 +830,18 @@ export function Preview({
               />
             </label>
             <div className="line">
-              <small>仅预览匹配结果，不向模型发送内容。</small>
+              <small>
+                {en ? 'Preview only. No content is sent to a model.' : '仅预览匹配结果，不向模型发送内容。'}
+              </small>
               <button className="primary" disabled={busy || !q.trim()} onClick={() => run()}>
                 <Wand2 />
-                查看结果
+                {en ? 'View matches' : '查看结果'}
               </button>
             </div>
           </>
         )}
         {err && <p role="alert">{err}</p>}
-        {hits?.length === 0 && <p>没有匹配到已生效的资源。</p>}
+        {hits?.length === 0 && <p>{en ? 'No active resources matched.' : '没有匹配到已生效的资源。'}</p>}
         {hits?.map(({ resource: r, reason }) => (
           <button className="match" key={r.id} onClick={() => open(r.id)}>
             <div>

@@ -1,3 +1,4 @@
+import { toggleLanguage, useEnglish } from './language'
 import { createRoot } from 'react-dom/client'
 import { useState, useEffect, useRef } from 'react'
 import {
@@ -108,6 +109,18 @@ const reusable = (r: Resource) =>
     .filter(Boolean)
     .join('\n\n')
 function App() {
+  const en = useEnglish()
+  const displayFilters = en
+    ? {
+        active: 'Active',
+        candidate: 'Pending',
+        disabled: 'Disabled',
+        expired: 'Expired',
+        duplicate: 'Similar',
+        conflict: 'Possible conflict',
+      }
+    : filtersByState
+  const pageNames = en ? ['Library', 'Comparison', 'Learning', 'Reuse', 'Results', 'Packs', 'Extract'] : pages
   const [data, update] = useState<State>(empty),
     [loaded, ready] = useState(false)
   const [page, nav] = useState(0),
@@ -242,8 +255,9 @@ function App() {
     return () => window.removeEventListener('keydown', key)
   }, [modal])
   useEffect(() => {
-    document.title = pages[page] + ' · OnceTaught'
-  }, [page])
+    document.documentElement.lang = en ? 'en' : 'zh-CN'
+    document.title = pageNames[page] + ' · OnceTaught'
+  }, [page, en])
   useEffect(() => {
     document.querySelector('.inspector')?.scrollTo(0, 0)
     options(false)
@@ -327,7 +341,15 @@ function App() {
         version: item.version,
       }),
     )
-    notice(value === 'active' ? '已启用，后续任务可以复用' : '已停用，不再提供给助手')
+    notice(
+      value === 'active'
+        ? en
+          ? 'Enabled for future tasks'
+          : '已启用，后续任务可以复用'
+        : en
+          ? 'Disabled. Assistants will no longer receive this rule.'
+          : '已停用，不再提供给助手',
+    )
   }
   const zoom = (side: Side) => {
     image(side)
@@ -357,7 +379,7 @@ function App() {
   const btnImport = (
     <button className="btn" onClick={() => popup('import')}>
       <FileInput />
-      导入
+      {en ? 'Import' : '导入'}
     </button>
   )
   const btnNew = (
@@ -368,7 +390,7 @@ function App() {
       }
     >
       <Plus />
-      添加资源
+      {en ? 'Add resource' : '添加资源'}
     </button>
   )
   const clearFilters = () => {
@@ -412,13 +434,13 @@ function App() {
             return (
               <button className={page === i && !kind ? 'current' : ''} key={i} onClick={() => go(i)}>
                 <Icon />
-                {pages[i]}
+                {pageNames[i]}
                 {i === 2 && candidate > 0 && <b>{candidate}</b>}
               </button>
             )
           })}
         </nav>
-        <h4>资源类型</h4>
+        <h4>{en ? 'Resource types' : '资源类型'}</h4>
         <nav className="kinds">
           {kinds.map((k) => (
             <button key={k} className={k === kind ? 'current' : ''} onClick={() => go(0, k)}>
@@ -437,7 +459,7 @@ function App() {
             }}
           >
             <Wand2 />
-            试试自动复用
+            {en ? 'Try reuse' : '试试自动复用'}
           </button>
           <button
             className="settings"
@@ -450,8 +472,10 @@ function App() {
               <HardDrive />
             </span>
             <span>
-              {data.demo ? '演示资源库' : '本地资源库'}
-              <small>{data.demo ? '仅本次运行' : workspaces.length + ' 个助手连接'}</small>
+              {data.demo ? (en ? 'Demo library' : '演示资源库') : en ? 'Local library' : '本地资源库'}
+              <small>
+                {data.demo ? (en ? 'This session only' : '仅本次运行') : workspaces.length + ' 个助手连接'}
+              </small>
             </span>
             <Settings2 />
           </button>
@@ -459,26 +483,37 @@ function App() {
       </aside>
       <main>
         <div className="top">
-          <button className="navtoggle" aria-label="导航" onClick={() => toggle(true)}>
+          <button className="navtoggle" aria-label={en ? 'Navigation' : '导航'} onClick={() => toggle(true)}>
             <Menu />
           </button>
-          <h1>{kind ? labels[kind] : pages[page]}</h1>
+          <h1>{kind ? labels[kind] : pageNames[page]}</h1>
+          <button className="btn ui-language" onClick={toggleLanguage}>
+            {en ? '中文' : 'English'}
+          </button>
           {page !== 4 && page !== 6 && (
             <div className="search">
               <Search />
               <input
-                aria-label="搜索"
+                aria-label={en ? 'Search' : '搜索'}
                 id="search"
                 value={query}
                 onChange={(e) => {
                   search(e.target.value)
                   expand(false)
                 }}
-                placeholder={page === 2 || page === 3 ? '搜索记录' : '搜索任务、方法或验收标准'}
+                placeholder={
+                  page === 2 || page === 3
+                    ? en
+                      ? 'Search history'
+                      : '搜索记录'
+                    : en
+                      ? 'Search tasks, rules or criteria'
+                      : '搜索任务、方法或验收标准'
+                }
               />
               {query ? (
                 <button
-                  aria-label="清空搜索"
+                  aria-label={en ? 'Clear search' : '清空搜索'}
                   onClick={() => {
                     search('')
                     expand(false)
@@ -495,23 +530,23 @@ function App() {
             {page === 6 ? (
               <button className="btn" onClick={candidates}>
                 <LibraryBig />
-                查看待确认
+                {en ? 'Review pending' : '查看待确认'}
               </button>
             ) : page === 4 ? (
               <>
                 <button className="btn" onClick={() => popup('trial')}>
                   <CircleHelp />
-                  试用说明
+                  {en ? 'Trial guide' : '试用说明'}
                 </button>
                 <button className="primary" onClick={() => go(3)}>
                   <ArrowLeftRight />
-                  查看记录
+                  {en ? 'View history' : '查看记录'}
                 </button>
               </>
             ) : page === 3 ? (
               <button className="primary" onClick={() => go(4)}>
                 <ChartColumn />
-                查看效果
+                {en ? 'View results' : '查看效果'}
               </button>
             ) : (
               <>
@@ -539,12 +574,14 @@ function App() {
               <div className="rowhead">
                 <strong>
                   {state
-                    ? filtersByState[state as keyof typeof filtersByState]
+                    ? displayFilters[state as keyof typeof filtersByState]
                     : page === 1
                       ? '对照作品'
                       : kind
                         ? labels[kind]
-                        : '全部资源'}
+                        : en
+                          ? 'All resources'
+                          : '全部资源'}
                 </strong>
                 <span>{rows.length}</span>
                 <button
@@ -552,17 +589,17 @@ function App() {
                   onClick={() => showFilters(!filters)}
                 >
                   <SlidersHorizontal />
-                  筛选
+                  {en ? 'Filter' : '筛选'}
                 </button>
                 {filters && (
                   <>
                     <button aria-label="关闭筛选" className="mask" onClick={() => showFilters(false)} />
                     <div className="popover form">
                       <label>
-                        状态
+                        {en ? 'Status' : '状态'}
                         <select value={state} onChange={(e) => filter(e.target.value)}>
-                          <option value="">全部状态</option>
-                          {Object.entries(filtersByState).map(([v, l]) => (
+                          <option value="">{en ? 'All statuses' : '全部状态'}</option>
+                          {Object.entries(displayFilters).map(([v, l]) => (
                             <option key={v} value={v}>
                               {l}
                             </option>
@@ -581,9 +618,9 @@ function App() {
                         </select>
                       </label>
                       <div className="line">
-                        <button onClick={clearFilters}>重置</button>
+                        <button onClick={clearFilters}>{en ? 'Reset' : '重置'}</button>
                         <button className="primary" onClick={() => showFilters(false)}>
-                          完成
+                          {en ? 'Done' : '完成'}
                         </button>
                       </div>
                     </div>
@@ -605,13 +642,17 @@ function App() {
                         {labels[item.kind]}
                         <i />
                         {expired.has(item.id) ? (
-                          <em>已过期</em>
+                          <em>{en ? 'Expired' : '已过期'}</em>
                         ) : item.status === 'active' ? (
                           Array.from(new Set([...(item.domains ?? []), ...item.tags]))
                             .slice(0, 2)
-                            .join(' · ') || '已生效'
+                            .join(' · ') || (en ? 'Active' : '已生效')
                         ) : (
-                          <em>{status[item.status]}</em>
+                          <em>
+                            {en
+                              ? { active: 'Active', candidate: 'Pending', disabled: 'Disabled' }[item.status]
+                              : status[item.status]}
+                          </em>
                         )}
                       </small>
                     </div>
@@ -621,20 +662,20 @@ function App() {
                   <Blank>
                     {resources.length ? (
                       <>
-                        <span>没有匹配的资源</span>
+                        <span>{en ? 'No matching resources' : '没有匹配的资源'}</span>
                         {state || project || domain ? (
                           <button className="btn" onClick={clearFilters}>
-                            重置筛选
+                            {en ? 'Reset filters' : '重置筛选'}
                           </button>
                         ) : (
                           <button className="btn" onClick={() => go(0)}>
-                            查看全部
+                            {en ? 'Show all' : '查看全部'}
                           </button>
                         )}
                       </>
                     ) : (
                       <>
-                        <span>还没有资源</span>
+                        <span>{en ? 'No resources yet' : '还没有资源'}</span>
                         {btnImport}
                         <button className="btn" onClick={() => go(6)}>
                           <FileDiff />
@@ -649,7 +690,7 @@ function App() {
             <article className="inspector" key={r?.id}>
               <button className="back" onClick={() => expand(false)}>
                 <ArrowLeft />
-                返回列表
+                {en ? 'Back to list' : '返回列表'}
               </button>
               {!r ? (
                 <Blank>
@@ -680,7 +721,7 @@ function App() {
                     <Badge value={expired.has(r.id) ? 'expired' : r.status} />
                     <div className="tools">
                       <button
-                        title="复制复用方法"
+                        title={en ? 'Copy rule' : '复制复用方法'}
                         onClick={() => {
                           if (vars(reusable(r)).length) {
                             fill({})
@@ -689,19 +730,23 @@ function App() {
                         }}
                       >
                         <Copy />
-                        复制
+                        {en ? 'Copy' : '复制'}
                       </button>
-                      <button title="编辑资源" onClick={() => edit(r)}>
+                      <button title={en ? 'Edit resource' : '编辑资源'} onClick={() => edit(r)}>
                         <Pencil />
-                        编辑
+                        {en ? 'Edit' : '编辑'}
                       </button>
-                      <button aria-label="更多操作" onClick={() => options(!more)}>
+                      <button aria-label={en ? 'More actions' : '更多操作'} onClick={() => options(!more)}>
                         <Ellipsis />
                       </button>
                     </div>
                     {more && (
                       <>
-                        <button className="mask" aria-label="关闭操作" onClick={() => options(false)} />
+                        <button
+                          className="mask"
+                          aria-label={en ? 'Close actions' : '关闭操作'}
+                          onClick={() => options(false)}
+                        />
                         <div className="popover menu">
                           <button
                             onClick={async () => {
@@ -711,7 +756,7 @@ function App() {
                             }}
                           >
                             <Clock />
-                            版本记录
+                            {en ? 'History' : '版本记录'}
                           </button>
                           <button
                             disabled={expired.has(r.id)}
@@ -722,7 +767,7 @@ function App() {
                             }}
                           >
                             <PackageOpen />
-                            加入资源包
+                            {en ? 'Add to pack' : '加入资源包'}
                           </button>
                           <button
                             disabled={expired.has(r.id) && r.status !== 'active'}
@@ -734,12 +779,12 @@ function App() {
                             {r.status === 'active' ? (
                               <>
                                 <Pause />
-                                停用资源
+                                {en ? 'Disable rule' : '停用资源'}
                               </>
                             ) : (
                               <>
                                 <Play />
-                                启用资源
+                                {en ? 'Enable rule' : '启用资源'}
                               </>
                             )}
                           </button>
@@ -752,7 +797,7 @@ function App() {
                     {r.scope === 'global' ? (
                       <>
                         <Globe2 />
-                        跨项目通用
+                        {en ? 'Across projects' : '跨项目通用'}
                       </>
                     ) : (
                       <>
@@ -774,7 +819,7 @@ function App() {
                   {expired.has(r.id) ? (
                     <div className="warning">
                       <span>
-                        已过期，停止推荐。
+                        {en ? 'Expired. No longer suggested.' : '已过期，停止推荐。'}
                         {r.status === 'active' ? '续期后恢复推荐。' : '续期后还需手动启用。'}
                       </span>
                       <button
@@ -784,7 +829,7 @@ function App() {
                           popup('renew')
                         }}
                       >
-                        更新有效期
+                        {en ? 'Change expiry' : '更新有效期'}
                       </button>
                     </div>
                   ) : (
@@ -792,11 +837,15 @@ function App() {
                       <div className="warning">
                         <span>
                           {r.status === 'candidate'
-                            ? '确认后，助手才能复用这条经验。'
-                            : '已停用，不会再提供给助手。'}
+                            ? en
+                              ? 'Review this rule before enabling it for future tasks.'
+                              : '确认后，助手才能复用这条经验。'
+                            : en
+                              ? 'Disabled. Assistants will not receive this rule.'
+                              : '已停用，不会再提供给助手。'}
                         </span>
                         <button className="btn" onClick={() => flip(r)}>
-                          启用
+                          {en ? 'Enable' : '启用'}
                         </button>
                       </div>
                     )
@@ -807,7 +856,7 @@ function App() {
                     <Compare r={r} zoom={zoom} verbose />
                   )}
                   <section>
-                    <h3>复用方法</h3>
+                    <h3>{en ? 'Rule' : '复用方法'}</h3>
                     <p>{r.rule}</p>
                     {r.tags.length > 0 || r.domains?.length ? (
                       <div className="tags">
@@ -843,7 +892,7 @@ function App() {
                   </section>
                   {page === 0 && (r.asset || r.assetBefore || r.before || r.after) && (
                     <section>
-                      <h3>作品对照</h3>
+                      <h3>{en ? 'Comparison' : '作品对照'}</h3>
                       <Compare r={r} zoom={zoom} />
                     </section>
                   )}
@@ -854,13 +903,13 @@ function App() {
                   )}
                   {r.avoid && (
                     <section>
-                      <h3>避免事项</h3>
+                      <h3>{en ? 'Avoid' : '避免事项'}</h3>
                       <p>{r.avoid}</p>
                     </section>
                   )}
                   {r.evidence && (
                     <section>
-                      <h3>学习依据</h3>
+                      <h3>{en ? 'Evidence' : '学习依据'}</h3>
                       <div className="evidence">
                         <Quote />
                         <p>{r.evidence}</p>

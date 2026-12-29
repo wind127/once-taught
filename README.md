@@ -36,6 +36,8 @@ Verify the [personal library](http://127.0.0.1:4272) opens and preserves resourc
 
 ## Try it offline
 
+**Language in source builds.** Select **English** in the toolbar or in a dialog. Use **Import → Conversation excerpt → Extract rules → Import for review**, read the rule and choose **Enable**. Check a matching task under **Try reuse → Preview matches**. Switching keeps your drafts and original rules. Sample text and some other panels remain Chinese. The prebuilt 0.5.3 package predates this option.
+
 **Optional demo.** After building, run `npm run demo` and open [the separate demo library](http://127.0.0.1:4273). In the Chinese UI, choose **试试自动复用 → 双助手演示 → 绘图 → 运行演示**. Look for the rule about leaving the right side clear. The simulation uses the real matcher without a model. Restarting resets its in-memory samples.
 
 <details>

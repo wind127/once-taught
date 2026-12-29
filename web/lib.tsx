@@ -1,3 +1,4 @@
+import { toggleLanguage, useEnglish } from './language'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import {
   MessageSquareText,
@@ -101,10 +102,11 @@ export function DomainBar({
   )
 }
 export function Criteria({ checks }: { checks?: string[] }) {
+  const en = useEnglish()
   if (!checks?.length) return null
   return (
     <div className="criteria">
-      <h3>验收标准</h3>
+      <h3>{en ? 'Acceptance criteria' : '验收标准'}</h3>
       <ol>
         {checks.map((check, i) => (
           <li key={i}>{check}</li>
@@ -145,10 +147,17 @@ export function KindIcon({ kind, box = false }: { kind: Kind; box?: boolean }) {
   )
 }
 export function Badge({ value }: { value: Status | 'expired' }) {
+  const en = useEnglish()
   return (
     <span className={'badge ' + value}>
       <i />
-      {value === 'expired' ? '已过期' : status[value]}
+      {value === 'expired'
+        ? en
+          ? 'Expired'
+          : '已过期'
+        : en
+          ? { active: 'Active', candidate: 'Pending', disabled: 'Disabled' }[value]
+          : status[value]}
     </span>
   )
 }
@@ -169,6 +178,7 @@ export function Dialog({
   close: () => void
   children: ReactNode
 }) {
+  const en = useEnglish()
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => {
     const el = ref.current!
@@ -187,7 +197,8 @@ export function Dialog({
       <div className="dialogbody">
         <header>
           <h2>{title}</h2>
-          <button onClick={close} aria-label="关闭">
+          <button onClick={toggleLanguage}>{en ? '中文' : 'English'}</button>
+          <button onClick={close} aria-label={en ? 'Close' : '关闭'}>
             <X />
           </button>
         </header>
