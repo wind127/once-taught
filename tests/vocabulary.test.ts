@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { tasks } from '../src/domains.js'
+import { applies, tasks } from '../src/domains.js'
 
 test('recognize specific artifacts even with a generic task verb', () => {
   const samples = [
@@ -31,4 +31,11 @@ test('actions disambiguate subject nouns without making them global aliases', ()
   for (const [prompt, domain] of samples) assert.deepEqual(tasks(prompt), [domain], prompt)
   for (const prompt of ['有新项目。', 'The two samples are here.', '这是一种差异。'])
     assert.deepEqual(tasks(prompt), [], prompt)
+})
+
+test('custom labels respect non-BMP digits without treating emoji as word characters', () => {
+  const domains = ['atlas']
+  assert.deepEqual(applies('atlas𐒠', domains), [])
+  assert.deepEqual(applies('𐒠atlas', domains), [])
+  assert.deepEqual(applies('🌐atlas🌐', domains), domains)
 })

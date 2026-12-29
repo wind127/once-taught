@@ -546,11 +546,13 @@ export function tasks(text: string): string[] {
 
 function containsPhrase(query: string, label: string) {
   // Literal comparison: a custom alias may include punctuation such as C++.
-  const latin = /[\p{Script=Latin}\p{N}_]/u
+  // Read complete code points at both boundaries (e.g. a supplementary digit).
+  const startsWord = /^[\p{Script=Latin}\p{N}_]/u
+  const endsWord = /[\p{Script=Latin}\p{N}_]$/u
   for (let i = query.indexOf(label); i !== -1; i = query.indexOf(label, i + 1)) {
     const end = i + label.length
-    if (latin.test(label[0]) && i > 0 && latin.test(query[i - 1])) continue
-    if (latin.test(label.at(-1)!) && end < query.length && latin.test(query[end])) continue
+    if (startsWord.test(label) && endsWord.test(query.slice(Math.max(0, i - 2), i))) continue
+    if (endsWord.test(label) && startsWord.test(query.slice(end, end + 2))) continue
     if (!excluded.test(query.slice(0, i))) return true
   }
   return false
