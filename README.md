@@ -6,13 +6,13 @@
 
 If you switch AI assistants between drafts, save the correction, a good example and the projects it applies to in one local library. OnceTaught finds the rule again when a similar request comes up.
 
-| First draft • nowhere for a headline | Approved • clear space on the right |
-| :---: | :---: |
-| ![Cup and props fill the frame](web/public/coffee-before.png) | ![Cup on the left with a clear background for the headline](web/public/coffee-after.png) |
+[![The local library keeps the original coffee poster beside the approved version, with the cup moved left to leave room for a headline. Click to see the rule applied to a tea poster.](docs/preview.png)](docs/poster-handoff.png)
 
-These AI-generated images illustrate a rule in the [sample library](docs/preview.png). Now ask for a **tea** poster. [See which layout advice reaches Claude Code](docs/poster-handoff.png).
+Compare the full-size AI-generated [first draft](web/public/coffee-before.png) and [approved layout](web/public/coffee-after.png). [See the same rule reach Claude Code](docs/poster-handoff.png) when the demo changes the brief from coffee to **tea**.
 
-## One-click setup prompt
+<a id="one-click-setup-prompt"></a>
+
+## Quick start
 
 Paste into a local coding assistant. No model key or connection to Codex or Claude Code is required to start.
 
@@ -48,7 +48,15 @@ npm install --prefix . --ignore-scripts ./once-taught-0.5.3.tgz
 npx --no-install once-taught serve
 ~~~
 
-With the tarball, substitute `npx --no-install once-taught` for `node dist/cli.js` below. Development and evaluation require the source tree.
+**Using the tarball?** In the installation folder, use `npx --no-install once-taught serve` for `npm start` and `npx --no-install once-taught serve --demo` for `npm run demo`. For any `node dist/cli.js` command below, use `npx --no-install once-taught` instead. Development and evaluation require the source tree.
+
+To preview the meeting example in a second terminal, run this from that same installation folder. The bundled [sample edit](examples/edit.json) adds an owner and a deadline to a follow-up item.
+
+~~~sh
+npx --no-install once-taught discover node_modules/once-taught/examples/edit.json
+~~~
+
+Look for `"code": "owner"` in the result. The suggestion asks who is responsible and when the item is due.
 
 </details>
 
@@ -96,7 +104,9 @@ Restart each assistant and review hook and MCP permissions. Try “From now on, 
 
 ![Choose which changes to keep from a before-and-after comparison of a sample notice](docs/discovery.png)
 
-Try **改稿提炼 → 填入示例 → 提炼经验** in the demo. Select the changes you want and click **存入待确认**. Activate a candidate after you review it. The comparison saves only suggested methods and checks from a fixed catalog. The excerpts stay out of the database. Try the same comparison on a [sample edit](examples/edit.json) with `node dist/cli.js discover examples/edit.json`.
+Try **改稿提炼 → 填入示例 → 提炼经验** in the demo. Select the changes you want and click **存入待确认**. Activate a candidate after you review it. The comparison saves only suggested methods and checks from a fixed catalog. The excerpts stay out of the database.
+
+From the **source checkout**, try the [meeting edit](examples/edit.json) with `node dist/cli.js discover examples/edit.json`. With the tarball, use the bundled example command under “Use the prebuilt release instead” above. Both return `"code": "owner"`.
 
 The comparison recognizes changes such as a new deadline and owner, numbered steps, timecodes and test assertions. It needs two related text excerpts. A connected assistant can supply them with `discover_edits`. Availability depends on which versions the host can see. [Review similar methods, choose between conflicts or set an end date](docs/lifecycle.md). An expired rule stays in your library and stops appearing in suggestions.
 

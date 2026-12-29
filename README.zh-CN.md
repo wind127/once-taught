@@ -6,13 +6,13 @@
 
 设计师、作者和开发者常常要向不同助手重复同一条修改意见。用 OnceTaught 把改法、示例和适用项目记在本机，下次遇到相似任务，已接入的助手就能找到这条建议。
 
-| 初稿 · 道具占满画面 | 采纳稿 · 右侧留给标题 |
-| :---: | :---: |
-| ![咖啡杯和周围道具占满整幅画面](web/public/coffee-before.png) | ![杯子放到左边，右侧留出干净的标题区](web/public/coffee-after.png) |
+[![资料库并排展示咖啡海报的初稿和采纳稿，杯子移到左边，右侧留给标题。点击查看同一条建议如何用到茶具海报。](docs/preview.png)](docs/poster-handoff.png)
 
-两张图是[演示库](docs/preview.png)里的 AI 生成示例。换成茶具后，[看 Claude Code 收到的构图建议](docs/poster-handoff.png)。
+打开 AI 生成的[初稿原图](web/public/coffee-before.png)和[采纳稿原图](web/public/coffee-after.png)对照构图。演示中把咖啡换成**茶具**后，[看 Claude Code 如何收到同一条建议](docs/poster-handoff.png)。
 
-## 一键部署 Prompt
+<a id="一键部署-prompt"></a>
+
+## 快速开始
 
 复制给能操作终端的 AI 助手。启动资料库无需密钥，也无需先接入 Codex 或 Claude Code。
 
@@ -48,6 +48,16 @@ npm install --prefix . --ignore-scripts ./once-taught-0.5.3.tgz
 npx --no-install once-taught serve
 ~~~
 
+**使用安装包时**，在安装目录运行 `npx --no-install once-taught serve` 启动个人库，运行 `npx --no-install once-taught serve --demo` 启动演示库，分别对应源码版的 `npm start` 和 `npm run demo`。后文的 `node dist/cli.js` 都要换成 `npx --no-install once-taught`。开发和评测需要源码。
+
+另开终端，在同一安装目录运行下面的命令预览会议改稿。安装包自带的[样例](examples/edit.json)给跟进项补上了负责人和截止日期。
+
+~~~sh
+npx --no-install once-taught discover node_modules/once-taught/examples/edit.json
+~~~
+
+在输出中查找 `"code": "owner"`。这条建议会提醒你明确行动项的负责人和截止日期。
+
 </details>
 
 <details>
@@ -75,11 +85,13 @@ npx --no-install once-taught serve
 
 可以对照文字、代码、音视频制作说明等短片段。系统通过可观察的改动提出建议，无法仅凭一次选择读懂个人意图。改稿提炼不会将两版原文写入资源库。若宿主能看到两个版本，也可以通过 [MCP](docs/mcp.md) 自动提交脱敏短段。
 
-不打开网页也能预览示例。
+不打开网页也能预览[会议改稿样例](examples/edit.json)。下方命令在**源码根目录**运行。使用安装包时，请按上方「也可以使用预构建安装包」中的命令预览。
 
 ~~~sh
 node dist/cli.js discover examples/edit.json
 ~~~
+
+源码版和安装包都应返回 `"code": "owner"`。
 
 「相似经验」可以合并验收标准。「可能冲突」允许选用一条并停用另一条。给临时规则设置「有效期至」，到期后停止匹配，旧版本仍可查。详见[从改稿到复用](docs/lifecycle.md)。
 
@@ -101,7 +113,7 @@ node dist/cli.js discover examples/edit.json
 
 从旧版升级时，先关闭旧进程并备份整个资料目录。v0.5 沿用 v0.4 的数据库结构，但旧客户端仍可能推荐已过期的经验。请[同时升级所有接入端](docs/install.md)。如果曾用旧版加 `--examples` 导出，请在分享前检查文件中是否夹带其他项目的改稿短例。
 
-下面按源码安装介绍。使用安装包时，将 `npm start` 换为 `npx --no-install once-taught serve`，将 `node dist/cli.js` 换为 `npx --no-install once-taught`。
+下面按源码安装介绍。使用安装包时，请沿用上方安装步骤中的命令。
 
 运行 `npm start`，打开[本地资源库](http://127.0.0.1:4272)。和演示库相互独立。可以手动添加资源，或通过「导入」选择[跨任务资源包](examples/multitask.json)或[写作示例](examples/writing.json)。导入的经验需要确认才会生效。未接入项目时，“独立收藏”里的项目内经验只用于本地整理。需要跨项目使用时请明确改为通用，或移到已连接的项目。
 
