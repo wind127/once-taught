@@ -334,12 +334,13 @@ export class Library {
   }
   activity(resources?: Resource[]) {
     const byId = resources && new Map(resources.map((r) => [r.id, r]))
+    const digests = new Map<string, string>()
     return this.db
       .prepare('SELECT data FROM activity ORDER BY rowid DESC LIMIT 500')
       .all()
       .map((row) => JSON.parse(String(row.data)) as Activity)
       .map((e) =>
-        byId && e.type === 'reuse' && !this.currentEvent(e, byId.get(e.resourceId))
+        byId && e.type === 'reuse' && !this.currentEvent(e, byId.get(e.resourceId), digests)
           ? { ...e, outdated: true }
           : e,
       )
@@ -375,12 +376,21 @@ export class Library {
       .prepare("UPDATE activity SET data=? WHERE json_extract(data,'$.id')=?")
       .run(JSON.stringify(e), e.id)
   }
+  private updateFeedback(r: Resource) {
+    // Votes and corrections belong to the current version. They do not change
+    // the order of the library or any fields in the search index.
+    const json = JSON.stringify(r)
+    this.db.prepare('UPDATE resources SET data=? WHERE id=?').run(json, r.id)
+    this.db.prepare('UPDATE revisions SET data=? WHERE id=? AND version=?').run(json, r.id, r.version)
+  }
   correction(eventId: string, corrected: boolean | null) {
     return this.transaction(() => {
       const e = this.delivery(eventId)
-      if (corrected === null) delete e.corrected
-      else e.corrected = corrected
-      this.updateDelivery(e)
+      if ((e.corrected ?? null) !== corrected) {
+        if (corrected === null) delete e.corrected
+        else e.corrected = corrected
+        this.updateDelivery(e)
+      }
       if (e.domain) {
         // Recompute this one indexed slice so a v4 mark, an undo and a
         // repeated click all contribute exactly once to the current method.
@@ -405,7 +415,7 @@ export class Library {
           if (Object.keys(all).length) r.domainCorrections = all
           else delete r.domainCorrections
         }
-        this.put(r)
+        this.updateFeedback(r)
       }
       return e
     })
@@ -434,14 +444,25 @@ export class Library {
     const terms = tokens([r.title, ...r.tags, r.rule].join(' '))
     this.db.prepare('INSERT INTO terms VALUES (?,?)').run(r.id, [...new Set([...labels, ...terms])].join(' '))
   }
-  private put(r: Resource) {
+  private put(r: Resource, previous?: Resource) {
     const json = JSON.stringify(r)
     this.db
       .prepare('INSERT OR REPLACE INTO resources VALUES (?,?,?,?)')
       .run(r.id, r.project, fingerprint(r.scope === 'global' ? '' : r.project, r), json)
     this.db.prepare('INSERT OR REPLACE INTO revisions VALUES (?,?,?)').run(r.id, r.version, json)
-    this.db.prepare('DELETE FROM terms WHERE id=?').run(r.id)
-    this.db.prepare('DELETE FROM resource_domains WHERE id=?').run(r.id)
+    if (previous) {
+      // FTS5 has no index on the resource ID. Avoid scanning the whole table
+      // for a new resource or an edit that only changes its metadata.
+      if (
+        previous.title === r.title &&
+        previous.rule === r.rule &&
+        JSON.stringify(previous.tags) === JSON.stringify(r.tags) &&
+        JSON.stringify(previous.domains ?? []) === JSON.stringify(r.domains ?? [])
+      )
+        return r
+      this.db.prepare('DELETE FROM terms WHERE id=?').run(r.id)
+      this.db.prepare('DELETE FROM resource_domains WHERE id=?').run(r.id)
+    }
     this.indexResource(r)
     return r
   }
@@ -487,7 +508,7 @@ export class Library {
         delete r.domainCorrections
         r.feedbackEpoch = r.version
       }
-      this.put(r)
+      this.put(r, old)
       this.log(
         'edit',
         r,
@@ -582,7 +603,7 @@ export class Library {
       }
       if (r.project === project)
         for (const k of ['before', 'after', 'asset', 'evidence'] as const) if (!r[k]) r[k] = fields[k]
-      this.put(r)
+      this.put(r, old)
       const why = {
         explicit: '明确的长期要求',
         correction: '独立会话纠正 ' + n + ' 次',
@@ -595,6 +616,7 @@ export class Library {
     })
   }
   search(project: string, prompt: string, limit = 3, skip: string[] = []) {
+    if (limit <= 0 || !prompt.trim() || skipRecall(prompt)) return []
     const query = [...new Set(tokens(prompt))]
       .filter((w) => /[\p{L}\p{N}]/u.test(w))
       .slice(0, 80)
@@ -673,7 +695,7 @@ export class Library {
       }
       this.updateDelivery({ ...e, helpful })
       this.db.prepare('INSERT OR REPLACE INTO votes VALUES (?,?,?)').run(id, key, +helpful)
-      this.put(r)
+      this.updateFeedback(r)
       this.log('feedback', r, source, helpful ? '反馈有效' : '反馈不适用', project)
       return r
     })
